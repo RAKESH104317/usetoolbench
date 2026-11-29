@@ -747,6 +747,14 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(f,h);
  }
 
+ // Native advertising below homepage tools, before footer.
+ {
+ const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
+ const native='<section aria-label="Advertisement" style="max-width:960px;margin:24px auto;padding:12px"><p style="text-align:center">Advertisement</p><script async="async" data-cfasync="false" src="https://bauval.org/21/968cd5f00c9d2436d8461034555fde99"></script><div id="container-968cd5f00c9d2436d8461034555fde99"></div></section>';
+ if(!h.includes('id="container-968cd5f00c9d2436d8461034555fde99"')){if(/<footer\b/i.test(h))h=h.replace(/<footer\b/i,native+'<footer');else h=h.replace(/<\/body>/i,native+'</body>');}
+ fs.writeFileSync(f,h);
+ }
+
  // Wide-screen side placement, one size selected per page load.
  {
  const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
