@@ -804,3 +804,30 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(!h.includes('id="ut-tool-guide"'))h=h.replace(/<\/body>/i,()=>guide+'</body>');
  fs.writeFileSync(f,h);
  }
+
+ // Final indexability and canonical consistency for public pages.
+ {
+ const origin='https://usetoolbench.in';
+ const urls=[];
+ const esc=v=>v.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+ function normalize(dir){
+ for(const e of fs.readdirSync(dir,{withFileTypes:true})){
+ const f=path.join(dir,e.name);
+ if(e.isDirectory()){if(!['admin','deals','auth','account','login','api','assets','404','private'].includes(e.name.toLowerCase()))normalize(f);continue;}
+ if(e.name!=='index.html')continue;
+ let h=fs.readFileSync(f,'utf8');
+ const slug=path.relative(root,dir).split(path.sep).join('/');
+ const url=origin+'/'+(slug?slug+'/':'');
+ if(!/<\/head>/i.test(h))continue;
+ h=h.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi,'').replace(/<meta\b[^>]*name=["'](?:robots|googlebot|bingbot|viewport)["'][^>]*>/gi,'');
+ h=h.replace(/<\/head>/i,()=>'<link rel="canonical" href="'+esc(url)+'"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="viewport" content="width=device-width,initial-scale=1"></head>');
+ h=h.replace(/<title>([^<]*)<\/title>/i,(m,t)=>{if(t.length<=60)return m;const suffix=' | USETOOLBENCH';let core=t.replace(/\s*\|\s*USETOOLBENCH$/i,'');if(core.length>60-suffix.length)core=core.slice(0,60-suffix.length+1).replace(/\s+\S*$/,'').trim();return '<title>'+core+suffix+'</title>';});
+ const title=h.match(/<title>([^<]*)<\/title>/i)?.[1];
+ if(title){h=h.replace(/(<meta\b[^>]*(?:property|name)=["'](?:og:title|twitter:title)["'][^>]*content=["'])[^"']*(["'][^>]*>)/gi,(_,a,b)=>a+title+b);}
+ h=h.replace(/(<meta\b[^>]*(?:property|name)=["'](?:og:url|twitter:url)["'][^>]*content=["'])[^"']*(["'][^>]*>)/gi,(_,a,b)=>a+esc(url)+b);
+ h=h.replace(/<\/head>/i,'<style>img,video,canvas{max-width:100%}input,select,textarea,button{max-width:100%}@media(max-width:600px){input,select,textarea{font-size:16px}#ut-content-ad,#ut-native-ad{max-width:100%;overflow:hidden}}</style></head>');
+ fs.writeFileSync(f,h);urls.push(url);
+ }}
+ normalize(root);
+ fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...new Set(urls)].sort().map(u=>'<url><loc>'+esc(u)+'</loc></url>').join('\n')+'\n</urlset>\n');
+ }
