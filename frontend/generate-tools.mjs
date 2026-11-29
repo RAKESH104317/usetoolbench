@@ -747,3 +747,11 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(!h.includes('id="ut-responsive-ad"')){if(/<\/header>/i.test(h))h=h.replace(/<\/header>/i,'</header>'+banner);else h=h.replace(/<main\b[^>]*>/i,m=>m+banner);}
  fs.writeFileSync(f,h);
  }
+
+ // Content banner: separate invocation after the homepage tool content.
+ {
+ const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
+ const banner='<div id="ut-content-ad" aria-label="Advertisement" style="max-width:300px;margin:16px auto;text-align:center;overflow:hidden"><script>window.atOptions={key:"62bafa1eb87b8cc86937c0f8bb63cd79",format:"iframe",height:250,width:300,params:{}};</script><script data-cfasync="false" src="https://bauval.org/22/62bafa1eb87b8cc86937c0f8bb63cd79"></script></div>';
+ if(!h.includes('id="ut-content-ad"')){if(/<footer\b/i.test(h))h=h.replace(/<footer\b/i,banner+'<footer');else h=h.replace(/<\/body>/i,banner+'</body>');}
+ fs.writeFileSync(f,h);
+ }
