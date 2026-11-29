@@ -700,7 +700,7 @@ for(const slug of ['contact','document-scanner','jpg-to-word','photo-to-text','v
  fs.writeFileSync(f,h);
  }
  const publicFooter='<div class="ut-info-links" style="display:flex;flex-wrap:wrap;gap:16px;margin-top:12px"><a style="color:inherit" href="/about/">About</a><a style="color:inherit" href="/contact/">Contact</a><a style="color:inherit" href="/privacy/">Privacy Policy</a><a style="color:inherit" href="/terms/">Terms</a></div>';
- function addInfoLinks(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){if(e.name==='admin')continue;const f=path.join(dir,e.name);if(e.isDirectory())addInfoLinks(f);else if(e.name==='index.html'){let h=fs.readFileSync(f,'utf8');if(!h.includes('ut-info-links')&&/<\/footer>/i.test(h))h=h.replace(/<\/footer>/i,publicFooter+'</footer>');fs.writeFileSync(f,h);}}}
+ function addInfoLinks(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){if(e.name==='admin')continue;const f=path.join(dir,e.name);if(e.isDirectory())addInfoLinks(f);else if(e.name==='index.html'){let h=fs.readFileSync(f,'utf8');if(!h.includes('ut-info-links')&&/<\/footer>/i.test(h)&&!['about','contact','privacy','terms'].every(slug=>{const footer=h.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0]||'';return footer.includes('href="/'+slug+'/"');}))h=h.replace(/<\/footer>/i,publicFooter+'</footer>');fs.writeFileSync(f,h);}}}
  addInfoLinks(root);
  }
 
