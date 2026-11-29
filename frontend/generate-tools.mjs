@@ -739,3 +739,14 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(f,h);
  fs.writeFileSync(path.join(root,'adsterra-native.html'),'<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><div id="container-968cd5f00c9d2436d8461034555fde99"></div><script async data-cfasync="false" src="https://bauval.org/21/968cd5f00c9d2436d8461034555fde99"></script></body></html>');
  }
+
+ // Additional Adsterra placements, isolated from the tool application.
+ {
+ const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
+ const panel='<section id="ut-adsterra-extra" aria-label="Sponsored content" style="max-width:960px;margin:24px auto;text-align:center"><style>@media(max-width:900px){.ut-ad-desktop{display:none!important}}</style><div class="ut-ad-desktop"><small>Advertisement</small><iframe title="Display advertisement" loading="lazy" sandbox="allow-scripts allow-popups" src="/adsterra-display.html" style="display:block;width:160px;height:600px;border:0;margin:8px auto"></iframe></div><p><a href="https://araplhn.org/4/e436836af2245b0cba29071b07f205c8" rel="sponsored nofollow noopener noreferrer" target="_blank">Sponsored offer</a></p></section>';
+ if(!h.includes('ut-adsterra-extra'))h=h.replace(/<footer\b/i,panel+'<footer');
+ fs.writeFileSync(f,h);
+ fs.writeFileSync(path.join(root,'adsterra-display.html'),'<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"></head><body style="margin:0"><script>var atOptions={key:"bfe5d9b07dd29eaceceb5f53c33d3d65",format:"iframe",height:600,width:160,params:{}};</script><script data-cfasync="false" src="https://bauval.org/22/bfe5d9b07dd29eaceceb5f53c33d3d65"></script></body></html>');
+ // Unverified formats remain disabled until their publisher-dashboard labels are confirmed.
+ fs.writeFileSync(path.join(root,'adsterra-pending.json'),JSON.stringify({enabled:false,scripts:["https://bauval.org/14/441ec1c0aef461c0d05ff934cc659a0f","https://abscloud.org/1/9a29ca491af1bd78d17866c1ab8c523a","https://bauval.org/22/f0bcc9f3adcef65da32d5c24da559a50"]}));
+ }
