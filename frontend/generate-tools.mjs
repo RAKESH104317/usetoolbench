@@ -770,3 +770,27 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(f,h);
  }
  }
+
+ // Final social metadata normalization for canonical public pages.
+ {
+ const escapeMeta=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const decodeMeta=v=>v.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+ const socialImage='https://usetoolbench.in/seo-share.svg';
+ fs.writeFileSync(path.join(root,'seo-share.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#10243d"/><rect x="80" y="80" width="1040" height="470" rx="32" fill="#193955"/><text x="120" y="270" fill="white" font-family="Arial,sans-serif" font-size="76" font-weight="bold">USETOOLBENCH</text><text x="120" y="365" fill="#b8e4ff" font-family="Arial,sans-serif" font-size="38">PDF tools, converters and calculators</text><text x="120" y="450" fill="white" font-family="Arial,sans-serif" font-size="28">usetoolbench.in</text></svg>');
+ for(const f of adPageFiles){
+ let h=fs.readFileSync(f,'utf8');
+ const canonical=h.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i)?.[1];
+ if(!canonical||!canonical.startsWith('https://usetoolbench.in/'))continue;
+ let title=decodeMeta(h.match(/<title>([^<]*)<\/title>/i)?.[1]||'');
+ let desc=decodeMeta(h.match(/<meta\b[^>]*name=["']description["'][^>]*content=["']([^"']*)["'][^>]*>/i)?.[1]||'');
+ if(canonical==='https://usetoolbench.in/'){title='Free Online PDF Tools & Calculators | USETOOLBENCH';desc='Explore online PDF tools, image converters, calculators and SAP Business One learning resources on USETOOLBENCH.';}
+ else if(/\/pdf-editor\/?$/.test(canonical)){title='PDF Editor Online – Edit PDF | USETOOLBENCH';desc='Edit PDF documents online with USETOOLBENCH. Review your changes and export your edited PDF file.';}
+ if(!title)continue;
+ if(!desc)desc='Explore '+title.replace(/\s*\|\s*USETOOLBENCH$/i,'')+' on USETOOLBENCH. Find tool instructions and related online utilities.';
+ h=h.replace(/<title>[^<]*<\/title>/i,'<title>'+escapeMeta(title)+'</title>');
+ h=h.replace(/<meta\b[^>]*(?:name|property)=["'](?:description|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi,'');
+ const tags=[['name','description',desc],['property','og:title',title],['property','og:description',desc],['property','og:type','website'],['property','og:url',canonical],['property','og:site_name','USETOOLBENCH'],['property','og:image',socialImage],['name','twitter:card','summary_large_image'],['name','twitter:title',title],['name','twitter:description',desc],['name','twitter:image',socialImage],['name','twitter:url',canonical]];
+ h=h.replace(/<\/head>/i,()=>tags.map(([k,n,v])=>'<meta '+k+'="'+n+'" content="'+escapeMeta(v)+'">').join('')+'</head>');
+ fs.writeFileSync(f,h);
+ }
+ }
