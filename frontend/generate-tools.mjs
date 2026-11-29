@@ -729,3 +729,13 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=h.replace(/<title>[^<]*<\/title>/i,'<title>'+escSEO(fullTitle)+'</title>').replace(/<meta\s+(?:name="(?:description|twitter:title|twitter:description)"|property="og:(?:title|description)")[^>]*>/gi,'').replace('</head>','<meta name="description" content="'+escSEO(description)+'"><meta property="og:title" content="'+escSEO(fullTitle)+'"><meta property="og:description" content="'+escSEO(description)+'"><meta name="twitter:title" content="'+escSEO(fullTitle)+'"><meta name="twitter:description" content="'+escSEO(description)+'"></head>');fs.writeFileSync(f,h);
  }
 }
+
+ // Adsterra pilot: isolated native banner on public landing page only.
+ {
+ const f=path.join(root,'index.html');
+ let h=fs.readFileSync(f,'utf8');
+ const ad='<section id="ut-adsterra-pilot" aria-label="Advertisement" style="max-width:960px;margin:24px auto;padding:8px;text-align:center"><small>Advertisement</small><iframe title="Sponsored advertisement" loading="lazy" sandbox="allow-scripts allow-popups" src="/adsterra-native.html" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:260px;border:0;margin:8px auto"></iframe></section>';
+ if(!h.includes('ut-adsterra-pilot')&&/<\/footer>/i.test(h)) h=h.replace(/<footer\b/i,ad+'<footer');
+ fs.writeFileSync(f,h);
+ fs.writeFileSync(path.join(root,'adsterra-native.html'),'<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><div id="container-968cd5f00c9d2436d8461034555fde99"></div><script async data-cfasync="false" src="https://bauval.org/21/968cd5f00c9d2436d8461034555fde99"></script></body></html>');
+ }
