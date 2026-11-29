@@ -731,15 +731,6 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
 }
 
 
- // Responsive native advertisement near the top; hide unfilled slots.
- {
- const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
- const ad='<section id="ut-adsterra-pilot" hidden aria-label="Advertisement" style="max-width:960px;margin:12px auto;text-align:center"><small>Advertisement</small><div id="container-968cd5f00c9d2436d8461034555fde99"></div></section><script>(function(){var slot=document.getElementById("ut-adsterra-pilot"),target=document.getElementById("container-968cd5f00c9d2436d8461034555fde99");function check(){slot.hidden=!target.querySelector("iframe,img,a[href]");}new MutationObserver(check).observe(target,{childList:true,subtree:true});var s=document.createElement("script");s.async=true;s.setAttribute("data-cfasync","false");s.src="https://bauval.org/21/968cd5f00c9d2436d8461034555fde99";s.onerror=function(){slot.hidden=true;};document.head.appendChild(s);})();</script>';
- if(!h.includes('ut-adsterra-pilot')){if(/<\/header>/i.test(h))h=h.replace(/<\/header>/i,'</header>'+ad);else h=h.replace(/<main\b[^>]*>/i,m=>m+ad);}
- fs.writeFileSync(f,h);
- }
-
-
  // Select one responsive banner during HTML parsing, preserving the provider's synchronous invocation.
  {
  const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
