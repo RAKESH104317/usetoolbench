@@ -738,3 +738,11 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(!h.includes('ut-adsterra-pilot')){if(/<\/header>/i.test(h))h=h.replace(/<\/header>/i,'</header>'+ad);else h=h.replace(/<main\b[^>]*>/i,m=>m+ad);}
  fs.writeFileSync(f,h);
  }
+
+ // Mobile top banner: publisher-provided synchronous iframe invocation.
+ {
+ const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
+ const banner='<style>@media(min-width:768px){#ut-mobile-ad{display:none!important}}#ut-mobile-ad{max-width:320px;margin:8px auto;text-align:center;overflow:hidden}#ut-mobile-ad iframe{max-width:100%}</style><div id="ut-mobile-ad" aria-label="Advertisement"><script>var atOptions={key:"11b59ab3c1bea459e39ad23022618f24",format:"iframe",height:50,width:320,params:{}};</script><script data-cfasync="false" src="https://bauval.org/22/11b59ab3c1bea459e39ad23022618f24"></script></div>';
+ if(!h.includes('id="ut-mobile-ad"')){if(/<\/header>/i.test(h))h=h.replace(/<\/header>/i,'</header>'+banner);else h=h.replace(/<main\b[^>]*>/i,m=>m+banner);}
+ fs.writeFileSync(f,h);
+ }
