@@ -731,14 +731,6 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
 }
 
 
- // Select one responsive banner during HTML parsing, preserving the provider's synchronous invocation.
- {
- const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
- const banner='<div id="ut-responsive-ad" aria-label="Advertisement" style="max-width:100%;margin:8px auto;text-align:center;overflow:hidden"><script>(function(){var w=document.documentElement.clientWidth;var size=w>=768?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=500?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:[320,50,"11b59ab3c1bea459e39ad23022618f24"];var key=size[2];window.atOptions={key:key,format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\\"false\\" src=\\"https://bauval.org/22/"+key+"\\"><"+"/script>");})();</script></div>';
- if(!h.includes('id="ut-responsive-ad"')){if(/<\/header>/i.test(h))h=h.replace(/<\/header>/i,'</header>'+banner);else if(/<main\b[^>]*>/i.test(h))h=h.replace(/<main\b[^>]*>/i,m=>m+banner);else h=h.replace(/<body\b[^>]*>/i,m=>m+banner);}
- fs.writeFileSync(f,h);
- }
-
  // Content banner in homepage header area.
  {
  const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
@@ -752,6 +744,14 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
  const native='<section aria-label="Advertisement" style="max-width:960px;margin:24px auto;padding:12px"><p style="text-align:center">Advertisement</p><script async="async" data-cfasync="false" src="https://bauval.org/21/968cd5f00c9d2436d8461034555fde99"></script><div id="container-968cd5f00c9d2436d8461034555fde99"></div></section>';
  if(!h.includes('id="container-968cd5f00c9d2436d8461034555fde99"')){if(/<\/header>/i.test(h))h=h.replace(/<\/header>/i,'</header>'+native);else if(/<main\b[^>]*>/i.test(h))h=h.replace(/<main\b[^>]*>/i,m=>m+native);else h=h.replace(/<body\b[^>]*>/i,m=>m+native);}
+ fs.writeFileSync(f,h);
+ }
+
+ // Select one responsive banner during HTML parsing, preserving the provider's synchronous invocation.
+ {
+ const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
+ const banner='<div id="ut-responsive-ad" aria-label="Advertisement" style="max-width:100%;margin:8px auto;text-align:center;overflow:hidden"><script>(function(){var w=document.documentElement.clientWidth;var size=w>=768?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=500?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:[320,50,"11b59ab3c1bea459e39ad23022618f24"];var key=size[2];window.atOptions={key:key,format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\\"false\\" src=\\"https://bauval.org/22/"+key+"\\"><"+"/script>");})();</script></div>';
+ if(!h.includes('id="ut-responsive-ad"')){if(/<\/header>/i.test(h))h=h.replace(/<\/header>/i,'</header>'+banner);else if(/<main\b[^>]*>/i.test(h))h=h.replace(/<main\b[^>]*>/i,m=>m+banner);else h=h.replace(/<body\b[^>]*>/i,m=>m+banner);}
  fs.writeFileSync(f,h);
  }
 
