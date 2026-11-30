@@ -1,0 +1,26 @@
+name: Repair root dependency lock
+on:
+  pull_request:
+    branches: [fresh-rebuild]
+    paths: ['.github/workflows/repair-root-lock.yml']
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    if: github.head_ref == 'repair-root-lock-nov30'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repaired-root-lock
+          path: package-lock.json
+          retention-days: 3
