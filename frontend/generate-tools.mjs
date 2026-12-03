@@ -961,3 +961,40 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  if(count<10)throw Error('Cookie controls missing on public pages');
  }
+
+ // Consent is opt-in. Keep optional scripts inert until a recorded acceptance.
+ {
+ const key='ut-cookie-consent-v1';
+ const escapeAttr=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const gate='<script>(function(){var allowed=false;try{allowed=localStorage.getItem("ut-cookie-consent-v1")==="accept"}catch(e){}window.utOptionalConsent=allowed})();</script>';
+ const popup='<section id="ut-cookie-consent-popup" hidden aria-labelledby="ut-consent-title" style="position:fixed;z-index:2147483000;left:12px;right:12px;bottom:12px;max-width:560px;margin:auto;padding:16px;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 36px #0004;font:14px/1.5 system-ui;box-sizing:border-box"><strong id="ut-consent-title" style="font-size:17px">Cookie preferences</strong><p style="margin:8px 0 12px">We use optional cookies for analytics and advertising. Accept or reject optional cookies. Essential website functions remain available. <a href="/privacy/" style="color:#174ea6">Privacy Policy</a>.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="ut-cookie-accept" style="flex:1;min-width:100px;background:#183b65;color:white;border:1px solid #183b65;border-radius:6px;padding:10px;font:inherit;cursor:pointer">Accept</button><button type="button" id="ut-cookie-reject" style="flex:1;min-width:100px;background:#183b65;color:white;border:1px solid #183b65;border-radius:6px;padding:10px;font:inherit;cursor:pointer">Reject</button></div></section>';
+ const runner='<script>(function(){var key="ut-cookie-consent-v1",popup=document.getElementById("ut-cookie-consent-popup"),choice=null;try{choice=localStorage.getItem(key)}catch(e){}function start(){if(window.utOptionalStarted)return;window.utOptionalStarted=true;document.querySelectorAll("script[data-ut-optional-src]").forEach(function(old){var s=document.createElement("script");s.src=old.dataset.utOptionalSrc;s.async=true;if(old.id)s.id=old.id;if(old.dataset.utCrossorigin)s.crossOrigin=old.dataset.utCrossorigin;s.setAttribute("data-cfasync","false");old.remove();document.head.appendChild(s)});document.querySelectorAll("iframe[data-ut-optional-srcdoc]").forEach(function(f){f.srcdoc=f.getAttribute("data-ut-optional-srcdoc");f.removeAttribute("data-ut-optional-srcdoc")});document.querySelectorAll("[data-ut-optional-ad]").forEach(function(el){el.hidden=false});if(window.utInitAnalytics)window.utInitAnalytics();if(window.utInitInfolinks)window.utInitInfolinks()}function choose(value){try{localStorage.setItem(key,value);localStorage.setItem("ut-infolinks-consent-v1",value==="accept"?"yes":"no")}catch(e){}popup.hidden=true;if(value==="accept"){window.utOptionalConsent=true;start()}else if(window.utOptionalStarted){window.utOptionalConsent=false;location.reload()}}document.getElementById("ut-cookie-accept").onclick=function(){choose("accept")};document.getElementById("ut-cookie-reject").onclick=function(){choose("reject")};window.utShowCookiePreferences=function(){popup.hidden=false};if(choice==="accept")start();else if(choice!=="reject")popup.hidden=false;var pref=document.getElementById("ut-cookie-preferences");if(pref)pref.onclick=window.utShowCookiePreferences})();</script>';
+ let n=0;
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry).split(path.sep).join('/');
+ if(!/(^|\/)index\.html$/.test(name))continue;
+ const file=path.join(root,name);let h=fs.readFileSync(file,'utf8');
+ if(!/<\/head>/i.test(h)||!/<\/body>/i.test(h))continue;
+ // Defer known remote advertising and analytics scripts, including private pages.
+ h=h.replace(/<script\b([^>]*?)\bsrc="(https:\/\/(?:pagead2\.googlesyndication\.com|www\.googletagmanager\.com|abscloud\.org)\/[^"]+)"([^>]*)>\s*<\/script>/gi,(_,a,url,b)=>{
+ const id=(a+' '+b).match(/\bid="([^"]+)"/)?.[1];
+ return '<script type="text/plain" data-ut-optional-src="'+escapeAttr(url)+'"'+(id?' id="'+id+'"':'')+(/crossorigin=/i.test(a+b)?' data-ut-crossorigin="anonymous"':'')+'></script>';
+ });
+ h=h.replace(/<script>\s*window\.dataLayer\s*=\s*window\.dataLayer\s*\|\|\s*\[\];[\s\S]*?gtag\('config',\s*'[^']+'\);\s*<\/script>/g,m=>'<script>window.utInitAnalytics=function(){'+m.slice(8,-9)+'};</script>');
+ h=h.replace(/<script>\(function\(\)\{var allowed=false;try\{allowed=localStorage\.getItem\('ut-infolinks-consent-v1'\)[\s\S]*?<\/script>/g,m=>'<script>window.utInitInfolinks=function(){'+m.slice(8,-9)+'};</script>');
+ // Move the parser-dependent top banner into a deferred isolated frame.
+ h=h.replace(/(<div id="ut-responsive-ad"[^>]*>)([\s\S]*?)<script>([\s\S]*?)<\/script><\/div>/g,(_,open,label,code)=>{
+ const frame='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><script>'+code.replace('w>=768','w>=728').replace('w>=500','w>=468')+'</script></body></html>';
+ return open.replace('>',' hidden data-ut-optional-ad>')+label+'<iframe title="Responsive display advertisement" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width:100%;max-width:728px;height:90px;border:0;display:block;margin:auto" data-ut-optional-srcdoc="'+escapeAttr(frame)+'"></iframe></div>';
+ });
+ h=h.replace(/(<aside id="ut-(?:tool-display|home-secondary)-ad"[^>]*>)([\s\S]*?<\/aside>)/g,(_,a,body)=>a.replace('>',' hidden data-ut-optional-ad>')+body.replace(/\bsrcdoc="/g,'data-ut-optional-srcdoc="'));
+ // Old privacy-only controls must use the same global choice.
+ h=h.replace(/<section id="ut-ad-preferences">[\s\S]*?<\/section><script>[\s\S]*?<\/script>/g,'<section id="ut-ad-preferences"><h2>Advertising and analytics preferences</h2><p>Accept or reject optional cookies at any time using Cookie Preferences below.</p></section>');
+ h=h.replace('localStorage.removeItem("ut-infolinks-consent-v1");status.textContent=', 'localStorage.removeItem("ut-infolinks-consent-v1");localStorage.removeItem("ut-cookie-consent-v1");if(window.utShowCookiePreferences)window.utShowCookiePreferences();status.textContent=');
+ h=h.replace(/(<button type="button" id="ut-clear-cookies"[^>]*>Clear Cookies<\/button>)/g,'<button type="button" id="ut-cookie-preferences" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Cookie Preferences</button> · $1');
+ h=h.replace(/<\/head>/i,()=>gate+'</head>').replace(/<\/body>/i,()=>popup+runner+'</body>');
+ if(!h.includes('id="ut-cookie-consent-popup"'))throw Error('Cookie popup missing: '+name);
+ fs.writeFileSync(file,h);n++;
+ }
+ if(n<10)throw Error('Cookie popup coverage too small');
+ }

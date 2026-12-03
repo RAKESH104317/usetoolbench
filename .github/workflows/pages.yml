@@ -192,6 +192,22 @@ jobs:
             const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
             await page.route('https://abscloud.org/**',r=>r.abort());
             await page.goto('http://localhost:8766/',{waitUntil:'domcontentloaded'});
+            await page.route('https://bauval.org/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:''}));
+            await page.route('https://www.googletagmanager.com/**',r=>r.abort());
+            await page.route('https://pagead2.googlesyndication.com/**',r=>r.abort());
+            await page.route('https://resources.infolinks.com/**',r=>r.abort());
+            assert.equal(await page.locator('#ut-cookie-consent-popup').isVisible(),true);
+            assert.equal(await page.locator('script[src*="abscloud.org"]').count(),0);
+            await page.locator('#ut-cookie-reject').click();
+            await page.reload({waitUntil:'domcontentloaded'});
+            assert.equal(await page.locator('#ut-cookie-consent-popup').isHidden(),true);
+            assert.equal(await page.locator('#ut-responsive-ad').isHidden(),true);
+            assert.equal(await page.locator('script[src*="abscloud.org"]').count(),0);
+            await page.locator('#ut-cookie-preferences').click();
+            await page.locator('#ut-cookie-accept').click();
+            await page.waitForFunction(()=>window.utOptionalStarted===true);
+            assert.equal(await page.locator('#ut-responsive-ad').isVisible(),true);
+
             for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
               await page.setViewportSize(viewport);
               await page.reload({waitUntil:'domcontentloaded'});
@@ -214,8 +230,8 @@ jobs:
                 const secondary=page.locator('#ut-home-secondary-ad iframe');
                 assert.equal(await secondary.count(),route==='/'?1:0);
                 if(route==='/')assert.ok((await secondary.getAttribute('srcdoc')).includes('62bafa1eb87b8cc86937c0f8bb63cd79'));
-                assert.equal(await page.locator('script[src^="https://bauval.org/22/"]').count(),1);
-                assert.equal(await page.evaluate(()=>window.atOptions.width),viewport.width>=768?728:320);
+                assert.equal(await page.locator('#ut-responsive-ad iframe[srcdoc]').count(),1);
+                assert.equal(await page.locator('#ut-responsive-ad').isVisible(),true);
               }
               await page.goto('http://localhost:8766/gst-calculator/',{waitUntil:'domcontentloaded'});
               assert.equal(await page.locator('#ut-responsive-ad').count(),0);
@@ -231,6 +247,8 @@ jobs:
             page.once('dialog',d=>d.accept());await clear.click();
             assert.ok(await page.evaluate(()=>!document.cookie.includes('ut_qa_cookie=')&&localStorage.getItem('ut-infolinks-consent-v1')===null&&localStorage.getItem('ut_qa_preserve')==='draft'));
             assert.match(await page.locator('#ut-cookie-status').textContent(),/preference reset/);
+            assert.equal(await page.evaluate(()=>localStorage.getItem('ut-cookie-consent-v1')),null);
+            assert.equal(await page.locator('#ut-cookie-consent-popup').isVisible(),true);
             console.log('NOVA hidden; responsive discovery banner and isolated functional-page banner');
           } finally {await browser.close()}
           JS
