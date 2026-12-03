@@ -848,21 +848,38 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  }
 
- // Infolinks: add the publisher's supplied ID to discovery pages only.
+ // Infolinks: use the publisher ID across eligible content and discovery pages.
  // Keep third-party ad scripts away from file uploads, editing and download controls.
  {
  const publisherId=3450236, websiteId=0;
  const scriptUrl='https://resources.infolinks.com/js/infolinks_main.js';
  const markup=`<section id="ut-infolinks-consent" aria-label="Infolinks advertising preference" style="max-width:1000px;margin:12px auto;padding:12px 20px;font:14px system-ui;line-height:1.5"><p>Infolinks may use cookies and similar technologies to deliver advertising. <a href="/privacy/">Privacy policy</a>.</p><button id="ut-infolinks-toggle" type="button" style="font:inherit;padding:8px 14px;cursor:pointer">Allow Infolinks ads</button><p id="ut-infolinks-status" role="status"></p></section><script>(function(){var key='ut-infolinks-consent-v1',button=document.getElementById('ut-infolinks-toggle'),status=document.getElementById('ut-infolinks-status');if(!button||!status)return;var allowed=false;try{allowed=localStorage.getItem(key)==='yes'}catch(e){}function load(){if(document.getElementById('ut-infolinks-script'))return;window.infolinks_pid=${publisherId};window.infolinks_wsid=${websiteId};var s=document.createElement('script');s.id='ut-infolinks-script';s.async=true;s.src='${scriptUrl}';s.onerror=function(){status.textContent='Infolinks is currently unavailable.'};document.body.appendChild(s);button.textContent='Disable Infolinks ads';status.textContent='Infolinks advertising enabled.'}button.addEventListener('click',function(){if(allowed){try{localStorage.removeItem(key)}catch(e){}location.reload();return}allowed=true;try{localStorage.setItem(key,'yes')}catch(e){}load()});if(allowed)load()})();</script>`;
- for(const name of ['index.html','tools/index.html']){
- const file=path.join(root,name);let h=fs.readFileSync(file,'utf8');
+ const eligible=new Set(['index.html','tools/index.html','pdf-tools/index.html']);
+ // Static educational articles and general-purpose converters are eligible, but exclude pages with private or user-supplied content.
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry).split(path.sep).join('/');
+ if(!/^learn\/(?:[^/]+\/)*index\.html$/.test(name))continue;
+ const h=fs.readFileSync(path.join(root,name),'utf8');
+ if(/noindex|sql-practice|<textarea\b|<input\b[^>]*type=["']?file|<form\b/i.test(h))continue;
+ eligible.add(name);
+ }
+ for(const slug of ['temperature-converter','length-converter','weight-converter','speed-converter','area-converter','volume-converter','time-converter','percentage-calculator','average-calculator','percentage-change-calculator']){
+ eligible.add(slug+'/index.html');
+ }
+ let count=0;
+ for(const name of eligible){
+ const file=path.join(root,name);if(!fs.existsSync(file))continue;let h=fs.readFileSync(file,'utf8');
  if(!/<\/body>/i.test(h))throw Error('Missing page body: '+name);
  if(!h.includes('id="ut-infolinks-consent"'))h=h.replace(/<\/body>/i,()=>markup+'</body>');
- if(!h.includes('ut-responsive-ad')||!h.includes('ca-pub-6684294060994572'))throw Error('Existing ad integration missing: '+name);
- fs.writeFileSync(file,h);
+ if(['index.html','tools/index.html'].includes(name)&&(!h.includes('ut-responsive-ad')||!h.includes('ca-pub-6684294060994572')))throw Error('Existing ad integration missing: '+name);
+ h=h.replace(/<(nav|header|form|pre)\b[^>]*>[\s\S]*?<\/\1>/gi,m=>'<!--INFOLINKS_OFF-->'+m+'<!--INFOLINKS_ON-->');
+ h=h.replace(/<footer\b/i,m=>'<!--INFOLINKS_OFF-->'+m);
+ fs.writeFileSync(file,h);count++;
  }
+ if(count<3)throw Error('Infolinks scope unexpectedly small');
+ console.log('Infolinks integrated on '+count+' eligible public pages');
  const privacyFile=path.join(root,'privacy','index.html');let privacy=fs.readFileSync(privacyFile,'utf8');
- const disclosure='<h2>Infolinks advertising</h2><p>On selected public discovery pages, visitors may choose to enable Infolinks advertising. Infolinks may process device, browser and advertising information using cookies or similar technologies. The preference can be changed on those pages. Disabling the preference prevents new Infolinks script loads on those pages; browser settings can be used to clear existing cookies. See the <a href="https://www.infolinks.com/privacy-policy/">Infolinks privacy policy</a> for details.</p>';
+ const disclosure='<h2>Infolinks advertising</h2><p>On eligible public tool directories, general calculators, converters and educational pages, visitors may choose to enable Infolinks advertising. Infolinks may process device, browser and advertising information using cookies or similar technologies. The preference can be changed on those pages. File editing, uploads, sensitive forms and account pages are excluded. Disabling the preference prevents new Infolinks script loads on those pages; browser settings can be used to clear existing cookies. See the <a href="https://www.infolinks.com/privacy-policy/">Infolinks privacy policy</a> for details.</p>';
  if(!privacy.includes('Infolinks advertising'))privacy=privacy.replace(/<\/article>/i,()=>disclosure+'</article>');
  if(!privacy.includes('Infolinks advertising'))throw Error('Infolinks privacy disclosure missing');
  fs.writeFileSync(privacyFile,privacy);
