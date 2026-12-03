@@ -803,7 +803,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
    let html=fs.readFileSync(file,'utf8');
    if(!html.includes('9a29ca491af1bd78d17866c1ab8c523a')){
      if(!/<\/body>/i.test(html))throw new Error('Missing body in '+file);
-     html=html.replace(/<\/body>/i,()=>popunder+'</body>');
+     html=html.replace(/<\/head>/i,()=>popunder+'</head>');
      fs.writeFileSync(file,html);
    }
  }
