@@ -922,3 +922,16 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(fs.readFileSync(path.join(root,name),'utf8').includes('abscloud.org/1/9a29ca491af1bd78d17866c1ab8c523a'))throw Error('Popunder outside homepage: '+name);
  }
  }
+
+ // Separate publisher-supplied 300x250 placement below the homepage tool grid.
+ {
+ const file=path.join(root,'index.html');let h=fs.readFileSync(file,'utf8');
+ const key='62bafa1eb87b8cc86937c0f8bb63cd79';
+ const doc='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;width:300px;height:250px;overflow:hidden}</style></head><body><script>window.atOptions={key:"'+key+'",format:"iframe",height:250,width:300,params:{}};</script><script data-cfasync="false" src="https://bauval.org/22/'+key+'"></script></body></html>';
+ const attr=doc.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const block='<aside id="ut-home-secondary-ad" aria-label="Advertisement" style="max-width:100%;margin:24px auto;text-align:center;overflow:hidden"><span style="display:block;font:12px system-ui;margin-bottom:6px">Advertisement</span><iframe title="Additional display advertisement" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" width="300" height="250" style="max-width:100%;border:0;display:block;margin:auto" srcdoc="'+attr+'"></iframe></aside>';
+ if(!h.includes('id="ut-home-guide"')||!h.includes('id="ut-responsive-ad"'))throw Error('Homepage ad or content anchor missing');
+ h=h.replace(/<section\b[^>]*id="ut-home-guide"[^>]*>/i,m=>block+m);
+ if((h.match(/id="ut-home-secondary-ad"/g)||[]).length!==1)throw Error('Secondary ad placement missing or duplicated');
+ fs.writeFileSync(file,h);
+ }

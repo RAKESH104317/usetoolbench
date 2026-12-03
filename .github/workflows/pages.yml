@@ -211,6 +211,9 @@ jobs:
                 await page.goto('http://localhost:8766'+route,{waitUntil:'domcontentloaded'});
                 assert.equal(await page.locator('#ut-responsive-ad').count(),1);
                 assert.equal(await page.locator('#ut-adsterra-popunder').count(),route==='/'?1:0,'Popunder restricted to homepage');
+                const secondary=page.locator('#ut-home-secondary-ad iframe');
+                assert.equal(await secondary.count(),route==='/'?1:0);
+                if(route==='/')assert.ok((await secondary.getAttribute('srcdoc')).includes('62bafa1eb87b8cc86937c0f8bb63cd79'));
                 assert.equal(await page.locator('script[src^="https://bauval.org/22/"]').count(),1);
                 assert.equal(await page.evaluate(()=>window.atOptions.width),viewport.width>=768?728:320);
               }
