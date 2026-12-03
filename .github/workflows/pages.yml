@@ -136,6 +136,92 @@ jobs:
             console.log('NOVA stationary position and visibility controls passed');
           } finally {await browser.close()}
           JS
+      - name: Existing tool workflow regression tests
+        timeout-minutes: 10
+        run: |
+          cd frontend
+          python3 -m http.server 8767 --directory dist >/tmp/tool-qa-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {PDFDocument} from 'pdf-lib';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          const browser=await chromium.launch({headless:true});
+          const failures=[];let passed=0;
+          const check=async(name,fn)=>{try{await fn();passed++;console.log('PASS '+name)}catch(e){failures.push(name+': '+e.message);console.error('FAIL '+name,e.message)}};
+          try {
+            const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true,reducedMotion:'reduce'});
+            page.setDefaultTimeout(10000);
+            await page.route('https://abscloud.org/**',r=>r.abort());
+            // Use the same pinned PDF library versions installed by this build.
+            await page.route('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm',r=>r.fulfill({path:'dist/pdf-vendor/pdf-lib.mjs',contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}}));
+            await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs',r=>r.fulfill({path:'dist/pdf-vendor/pdf.mjs',contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}}));
+            const open=async(slug)=>{const res=await page.goto('http://localhost:8767/'+slug+'/',{waitUntil:'domcontentloaded'});assert.equal(res.status(),200);await page.locator('h1').first().waitFor();assert.equal(await page.locator('script[src*="abscloud.org"]').count(),0,'Functional page must be ad-free')};
+            const calc=async(slug,values,expected)=>{await open(slug);const fields=page.locator('main .panel input[type=number]');assert.equal(await fields.count(),values.length);for(let i=0;i<values.length;i++)await fields.nth(i).fill(String(values[i]));await page.locator('#go').click();const out=await page.locator('#out').textContent();for(const x of expected)assert.ok(out.replace(/,/g,'').includes(x),out)};
+            const cases=[
+              ['gst-calculator',[1000,18],['180.00','1180.00','847.46']],
+              ['emi-calculator',[1200,0,12],['100.00','0.00']],
+              ['sip-calculator',[100,0,1],['1200.00']],
+              ['fd-calculator',[1000,0,1],['1000.00']],
+              ['percentage-calculator',[200,15],['30']],
+              ['discount-calculator',[1000,20],['800.00','200.00']],
+              ['simple-interest-calculator',[1000,10,2],['200.00','1200.00']],
+              ['compound-interest-calculator',[1000,10,2],['1210.00']],
+              ['profit-margin-calculator',[200,100],['50.00%']],
+              ['cagr-calculator',[100,121,2],['10.00%']],
+              ['salary-calculator',[60000,5000],['55000.00']],
+              ['loan-calculator',[1200,0,12],['Monthly payment: 100','Total interest: 0']],
+              ['mortgage-calculator',[1200,0,12],['Monthly payment: 100']],
+              ['bmi-calculator',[80,200],['BMI: 20']],
+              ['temperature-converter',[0],['Fahrenheit: 32','Kelvin: 273.15']],
+              ['length-converter',[1000],['Kilometers: 1']],
+              ['weight-converter',[1],['Grams: 1000']],
+              ['speed-converter',[36],['m/s: 10']],
+              ['area-converter',[10000],['Hectares: 1']],
+              ['volume-converter',[1],['Milliliters: 1000']],
+              ['tip-calculator',[100,20,2],['Per person: 60']],
+              ['percentage-change-calculator',[100,120],['Change %: 20']],
+              ['sales-tax-calculator',[100,8],['Total: 108']],
+              ['fuel-economy-calculator',[500,40],['L/100 km: 8']],
+              ['time-converter',[1],['Minutes: 60','Seconds: 3600']],
+              ['average-calculator',[10,20,30],['Average: 20']],
+              ['bank-interest-calculator',[1000,10,1,1],['Maturity amount: 1100']],
+              ['savings-interest-calculator',[1000,10,365],['Interest earned: 100']],
+              ['recurring-deposit-calculator',[100,0,12],['Maturity amount: 1200']],
+              ['loan-interest-calculator',[1200,0,12],['Total repayment: 1200']]
+            ];
+            for(const [slug,values,expected] of cases)await check(slug,()=>calc(slug,values,expected));
+            await check('calculator invalid duration',()=>calc('emi-calculator',[1000,8,0],['Enter 1–1200 months']));
+            await check('word count',async()=>{await open('word-counter');await page.locator('#text').fill('one two three');await page.locator('#go').click();assert.match(await page.locator('#out').textContent(),/Words: 3/)});
+            await check('JSON format and invalid input',async()=>{await open('json-formatter');await page.locator('#text').fill('{"a":1}');await page.locator('#go').click();assert.deepEqual(JSON.parse(await page.locator('#out').textContent()),{a:1});await page.locator('#text').fill('{');await page.locator('#go').click();assert.ok((await page.locator('#out').textContent()).length>0)});
+            const utility=async(slug,input,action,expected)=>{await open(slug);await page.locator('#utility-input').fill(input);await page.locator('[data-action="'+action+'"]').click();assert.equal(await page.locator('#utility-output').inputValue(),expected)};
+            await check('uppercase',()=>utility('case-converter','Hello','Uppercase','HELLO'));
+            await check('lowercase',()=>utility('case-converter','HELLO','Lowercase','hello'));
+            await check('title case',()=>utility('case-converter','hello world','Title case','Hello World'));
+            await check('remove duplicate lines',()=>utility('remove-duplicate-lines','a\nb\na','Remove duplicates','a\nb'));
+            await check('URL encode',()=>utility('url-encoder-decoder','a b','Encode','a%20b'));
+            await check('URL decode',()=>utility('url-encoder-decoder','a%20b','Decode','a b'));
+            await check('Base64 encode',()=>utility('base64-encoder-decoder','hello','Encode','aGVsbG8='));
+            await check('Base64 decode',()=>utility('base64-encoder-decoder','aGVsbG8=','Decode','hello'));
+            const doc=await PDFDocument.create();doc.addPage([300,400]);doc.addPage([500,600]);doc.addPage([700,800]);
+            const field=doc.getForm().createTextField('Name');field.addToPage(doc.getPage(0),{x:30,y:30,width:100,height:20});
+            const fixture={name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())};
+            const pdf=async(slug,option,verify,files=[fixture])=>{await open(slug);await page.waitForFunction(()=>typeof document.querySelector('#go')?.onclick==='function');await page.locator('#file').setInputFiles(files);if(option!==null)await page.locator('#option').fill(option);const download=page.waitForEvent('download',{timeout:15000});await page.locator('#go').click();const d=await download;const out=await PDFDocument.load(await fs.readFile(await d.path()));await verify(out)};
+            const sizes=d=>d.getPages().map(p=>p.getWidth());
+            await check('merge PDF',()=>pdf('merge-pdf',null,d=>assert.equal(d.getPageCount(),6),[fixture,{...fixture,name:'second.pdf'}]));
+            await check('split PDF',()=>pdf('split-pdf','1-2',d=>assert.deepEqual(sizes(d),[300,500])));
+            await check('extract PDF pages',()=>pdf('extract-pdf-pages','1,3',d=>assert.deepEqual(sizes(d),[300,700])));
+            await check('remove PDF pages',()=>pdf('remove-pdf-pages','2',d=>assert.deepEqual(sizes(d),[300,700])));
+            await check('organize PDF',()=>pdf('organize-pdf','3,1,2',d=>assert.deepEqual(sizes(d),[700,300,500])));
+            await check('rotate PDF',()=>pdf('rotate-pdf','90',d=>assert.ok(d.getPages().every(p=>p.getRotation().angle===90))));
+            await check('crop PDF',()=>pdf('crop-pdf','10',d=>assert.equal(d.getPage(0).getCropBox().width,280)));
+            await check('PDF form filling',()=>pdf('pdf-forms','{"Name":"Test User"}',d=>assert.equal(d.getForm().getTextField('Name').getText(),'Test User')));
+            await check('PDF invalid page range',async()=>{await open('split-pdf');await page.waitForFunction(()=>typeof document.querySelector('#go')?.onclick==='function');await page.locator('#file').setInputFiles(fixture);await page.locator('#option').fill('99');await page.locator('#go').click();await page.waitForFunction(()=>document.querySelector('#out').textContent.includes('Page outside document'))});
+          } finally {await browser.close()}
+          console.log('WORKFLOW QA: '+passed+' passed, '+failures.length+' failed');
+          for(const f of failures)console.error(f);
+          if(failures.length)process.exitCode=1;
+          JS
       - uses: actions/upload-pages-artifact@v4
         with:
           path: frontend/dist
