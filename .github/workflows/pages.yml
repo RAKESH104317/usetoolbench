@@ -78,12 +78,14 @@ jobs:
             const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
             page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
             page.on('console',m=>console.log('BROWSER',m.text()));
-            await page.route('**/api/pdf/allowance',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({remaining:4}),headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type'}}));
+            let quotaRequests=0;
+            await page.route('**/api/pdf/allowance',r=>{quotaRequests++;return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({remaining:4}),headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type'}});});
             const doc=await PDFDocument.create();doc.addPage([595,842]).drawText('Original sample',{x:60,y:750});
             await page.goto('http://localhost:8765/edit-pdf/');
             await page.waitForFunction(()=>typeof document.querySelector('#upload')?.onchange==='function');
             await page.locator('#upload').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())});
             await page.waitForFunction(()=>!document.querySelector('#workspace').hidden && document.querySelector('#counter').textContent.trim()==='1 / 1' && document.querySelector('#preview').width>300,{},{timeout:30000}).catch(async e=>{console.log('EDITOR STATUS',await page.locator('#quota').textContent(),await page.locator('#status').textContent());throw e});
+            assert.equal(quotaRequests,0,'upload must not charge quota');
             assert.equal(await page.locator('#mode').inputValue(),'select');
             assert.equal(await page.locator('#drop').isHidden(),true);
             await page.getByRole('button',{name:'Edit Original sample',exact:true}).tap();
@@ -93,6 +95,7 @@ jobs:
             const download=page.waitForEvent('download',{timeout:20000}).catch(async e=>{console.log('EXPORT STATUS',await page.locator('#status').textContent());throw e});
             await page.locator('#save').click();
             const file=await download;
+            assert.equal(quotaRequests,1,'first export charges quota');
             const path=await file.path();
             const fs=await import('node:fs/promises');
             const result=await PDFDocument.load(await fs.readFile(path));
@@ -110,16 +113,19 @@ jobs:
             const second=await again;
             assert.equal(second.suggestedFilename(),'sample.pdf');
             assert.deepEqual(await fs.readFile(await second.path()),await fs.readFile(path));
+            assert.equal(quotaRequests,1,'repeat download must not charge again');
             const complex=await PDFDocument.create(),cp=complex.addPage([595,842]);cp.drawText('Repeated sample',{x:60,y:750});cp.drawText('Repeated sample',{x:60,y:650});
             await page.locator('#upload').setInputFiles({name:'complex.pdf',mimeType:'application/pdf',buffer:Buffer.from(await complex.save())});
             const target=page.getByRole('button',{name:'Edit Repeated sample',exact:true}).first();
             await target.waitFor({state:'visible'});
+            assert.equal(quotaRequests,1,'opening another PDF must not charge');
             await target.tap();
             await inline.fill('Revised sample');
             await inline.press('Enter');
             await page.locator('#save').click();
             await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Compatibility export'));
             assert.equal(await page.locator('#pdf-download-ready').isHidden(),true);
+            assert.equal(quotaRequests,1,'failed native export must not charge quota');
             await page.locator('#pdf-flatten').check();
             const compatDownload=page.waitForEvent('download',{timeout:30000});
             await page.locator('#save').click();
@@ -131,6 +137,12 @@ jobs:
             assert.equal(compatDoc.getPage(0).getWidth(),595);
             const compatParsed=await pdfjs.getDocument({data:new Uint8Array(compatData),useSystemFonts:true}).promise;
             assert.equal((await (await compatParsed.getPage(1)).getTextContent()).items.length,0);
+            assert.equal(quotaRequests,2,'successful compatibility export charges quota once');
+            const long=await PDFDocument.create();for(let i=0;i<21;i++)long.addPage();
+            await page.locator('#upload').setInputFiles({name:'21-pages.pdf',mimeType:'application/pdf',buffer:Buffer.from(await long.save())});
+            await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('This PDF contains 21 pages'));
+            assert.equal(quotaRequests,2,'oversized document must not charge quota');
+            console.log('Quota workflow: upload, failed export, and oversized file not charged; successful export charged once');
             console.log('Repeated text native rejection and opt-in compatibility download passed');
             console.log('Mobile PDF upload, direct existing-text editing and download passed');
           } finally {await browser.close()}
