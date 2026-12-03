@@ -820,25 +820,11 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  // AdSense readiness: retain the responsive third-party display banner, never load popunder scripts.
  {
  const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
- const guide=`<section id="ut-home-guide" aria-labelledby="ut-guide-heading" style="max-width:1000px;margin:0 auto;padding:24px 20px 36px;line-height:1.7;text-align:left;overflow-wrap:anywhere">
- <h2 id="ut-guide-heading">How to choose the right online tool</h2>
- <p>USETOOLBENCH brings document utilities, image tools, calculators and technical learning together. Choose a tool according to the output you need, rather than changing a file extension or using an unrelated converter. Keep a backup of important originals and open the exported result before sending it to someone else.</p>
- <h3>Prepare a PDF for a submission</h3>
- <p>For a multi-page application, use <a href="/merge-pdf/">Merge PDF</a> to combine supporting documents in the required order. Use <a href="/rotate-pdf/">Rotate PDF</a> if a scanned page is sideways. If a portal imposes a file-size limit, try <a href="/compress-pdf/">Compress PDF</a> and inspect the resulting text for readability. Compression can affect quality or searchable text.</p>
- <p>To correct supported text or add an annotation, open <a href="/edit-pdf/">PDF Edit Online</a>. Select the text or annotation tool and check the exported document. Scanned text cannot always be replaced directly, and a white rectangle is not secure redaction. For confidential documents, use a dedicated redaction workflow.</p>
- <h3>Convert and prepare images</h3>
- <p>When a form specifies image dimensions, use <a href="/image-resizer/">Image Resizer</a> to set the requested width and height. For example, reducing a 1200 by 800 pixel image to 600 by 400 preserves its proportions. Use <a href="/jpg-to-pdf/">JPG to PDF</a> when a submission accepts a PDF rather than photographs. Check the orientation and page order before uploading it.</p>
- <h3>Check everyday financial estimates</h3>
- <p>The <a href="/gst-calculator/">GST calculator</a> can separate inclusive tax from the taxable amount. A taxable amount of ₹1,000 at 18% becomes ₹1,180 including GST; dividing ₹1,180 by 1.18 gives the original amount. The <a href="/emi-calculator/">EMI calculator</a> estimates a fixed-rate loan payment using principal, interest and tenure. Actual lender charges and applicable tax rates may differ.</p>
- <h3>Learn and verify technical concepts</h3>
- <p>Use the <a href="/learn/sap-b1/">SAP Business One learning resources</a> for business process and SQL practice. Test SQL examples on a test database before relying on them for production reports. The <a href="/json-formatter/">JSON formatter</a> helps identify malformed JSON and present it with readable indentation.</p>
- <h3>File safety and support</h3>
- <p>Many utilities run in your browser; features that require a server may transmit data to service providers. Read the <a href="/privacy/">privacy policy</a> and the specific tool's instructions before submitting sensitive material. If a tool fails, <a href="/contact/">contact support</a> with its name, your browser and the error message, without sharing confidential files.</p>
- </section>`;
+
  if(!/<h1>One workspace\.<br><span>Infinite possibilities\.<\/span><\/h1>/i.test(h))throw Error('Homepage heading changed');
  h=h.replace(/<h1>One workspace\.<br><span>Infinite possibilities\.<\/span><\/h1>/i,'<h1>Free Online PDF Tools<br><span>Image Tools &amp; Calculators</span></h1>');
  if(!/<footer\b/i.test(h))throw Error('Homepage footer missing');
- h=h.replace(/<footer\b/i,m=>guide+m);
+
  fs.writeFileSync(f,h);
  // Fail the build if the known popunder returns, or if the existing display banner disappears.
  for(const name of ['index.html','tools/index.html']){
@@ -853,7 +839,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  {
  const publisherId=3450236, websiteId=0;
  const scriptUrl='https://resources.infolinks.com/js/infolinks_main.js';
- const markup=`<section id="ut-infolinks-consent" aria-label="Infolinks advertising preference" style="max-width:1000px;margin:12px auto;padding:12px 20px;font:14px system-ui;line-height:1.5"><p>Infolinks may use cookies and similar technologies to deliver advertising. <a href="/privacy/">Privacy policy</a>.</p><button id="ut-infolinks-toggle" type="button" style="font:inherit;padding:8px 14px;cursor:pointer">Allow Infolinks ads</button><p id="ut-infolinks-status" role="status"></p></section><script>(function(){var key='ut-infolinks-consent-v1',button=document.getElementById('ut-infolinks-toggle'),status=document.getElementById('ut-infolinks-status');if(!button||!status)return;var allowed=false;try{allowed=localStorage.getItem(key)==='yes'}catch(e){}function load(){if(document.getElementById('ut-infolinks-script'))return;window.infolinks_pid=${publisherId};window.infolinks_wsid=${websiteId};var s=document.createElement('script');s.id='ut-infolinks-script';s.async=true;s.src='${scriptUrl}';s.onerror=function(){status.textContent='Infolinks is currently unavailable.'};document.body.appendChild(s);button.textContent='Disable Infolinks ads';status.textContent='Infolinks advertising enabled.'}button.addEventListener('click',function(){if(allowed){try{localStorage.removeItem(key)}catch(e){}location.reload();return}allowed=true;try{localStorage.setItem(key,'yes')}catch(e){}load()});if(allowed)load()})();</script>`;
+ const markup=`<script>(function(){var allowed=false;try{allowed=localStorage.getItem('ut-infolinks-consent-v1')==='yes'}catch(e){}if(!allowed||document.getElementById('ut-infolinks-script'))return;window.infolinks_pid=${publisherId};window.infolinks_wsid=${websiteId};var s=document.createElement('script');s.id='ut-infolinks-script';s.async=true;s.src='${scriptUrl}';document.body.appendChild(s)})();</script>`;
  const eligible=new Set(['index.html','tools/index.html','pdf-tools/index.html']);
  // Static educational articles and general-purpose converters are eligible, but exclude pages with private or user-supplied content.
  for(const entry of fs.readdirSync(root,{recursive:true})){
@@ -870,7 +856,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  for(const name of eligible){
  const file=path.join(root,name);if(!fs.existsSync(file))continue;let h=fs.readFileSync(file,'utf8');
  if(!/<\/body>/i.test(h))throw Error('Missing page body: '+name);
- if(!h.includes('id="ut-infolinks-consent"'))h=h.replace(/<\/body>/i,()=>markup+'</body>');
+ if(!h.includes('ut-infolinks-consent-v1'))h=h.replace(/<\/body>/i,()=>markup+'</body>');
  if(['index.html','tools/index.html'].includes(name)&&(!h.includes('ut-responsive-ad')||!h.includes('ca-pub-6684294060994572')))throw Error('Existing ad integration missing: '+name);
  h=h.replace(/<(nav|header|form|pre)\b[^>]*>[\s\S]*?<\/\1>/gi,m=>'<!--INFOLINKS_OFF-->'+m+'<!--INFOLINKS_ON-->');
  h=h.replace(/<footer\b/i,m=>'<!--INFOLINKS_OFF-->'+m);
@@ -879,9 +865,12 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(count<3)throw Error('Infolinks scope unexpectedly small');
  console.log('Infolinks integrated on '+count+' eligible public pages');
  const privacyFile=path.join(root,'privacy','index.html');let privacy=fs.readFileSync(privacyFile,'utf8');
- const disclosure='<h2>Infolinks advertising</h2><p>On eligible public tool directories, general calculators, converters and educational pages, visitors may choose to enable Infolinks advertising. Infolinks may process device, browser and advertising information using cookies or similar technologies. The preference can be changed on those pages. File editing, uploads, sensitive forms and account pages are excluded. Disabling the preference prevents new Infolinks script loads on those pages; browser settings can be used to clear existing cookies. See the <a href="https://www.infolinks.com/privacy-policy/">Infolinks privacy policy</a> for details.</p>';
+ const disclosure='<h2>Infolinks advertising</h2><p>On eligible public tool directories, general calculators, converters and educational pages, visitors may choose to enable Infolinks advertising. Infolinks may process device, browser and advertising information using cookies or similar technologies. The preference can be changed on this privacy page. File editing, uploads, sensitive forms and account pages are excluded. Disabling the preference prevents new Infolinks script loads on those pages; browser settings can be used to clear existing cookies. See the <a href="https://www.infolinks.com/privacy-policy/">Infolinks privacy policy</a> for details.</p>';
  if(!privacy.includes('Infolinks advertising'))privacy=privacy.replace(/<\/article>/i,()=>disclosure+'</article>');
  if(!privacy.includes('Infolinks advertising'))throw Error('Infolinks privacy disclosure missing');
+ const settings='<section id="ut-ad-preferences"><h2>Advertising preferences</h2><p>Choose whether Infolinks may load on eligible pages. You can change this choice at any time.</p><button type="button" id="ut-ad-allow">Allow advertising</button> <button type="button" id="ut-ad-decline">Decline advertising</button><p role="status" id="ut-ad-choice"></p></section><script>(function(){var key="ut-infolinks-consent-v1",status=document.getElementById("ut-ad-choice");function render(){try{status.textContent=localStorage.getItem(key)==="yes"?"Infolinks advertising allowed.":"Infolinks advertising not allowed."}catch(e){status.textContent="Browser storage unavailable."}}function set(allow){try{localStorage.setItem(key,allow?"yes":"no");render()}catch(e){status.textContent="Could not save your preference."}}document.getElementById("ut-ad-allow").onclick=function(){set(true)};document.getElementById("ut-ad-decline").onclick=function(){set(false)};render()})();</script>';
+ privacy=privacy.replace(/<\/article>/i,()=>settings+'</article>');
+ if(!privacy.includes('id="ut-ad-preferences"'))throw Error('Advertising preferences missing');
  fs.writeFileSync(privacyFile,privacy);
  }
 
@@ -930,8 +919,15 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const doc='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;width:300px;height:250px;overflow:hidden}</style></head><body><script>window.atOptions={key:"'+key+'",format:"iframe",height:250,width:300,params:{}};</script><script data-cfasync="false" src="https://bauval.org/22/'+key+'"></script></body></html>';
  const attr=doc.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const block='<aside id="ut-home-secondary-ad" aria-label="Advertisement" style="max-width:100%;margin:24px auto;text-align:center;overflow:hidden"><span style="display:block;font:12px system-ui;margin-bottom:6px">Advertisement</span><iframe title="Additional display advertisement" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" width="300" height="250" style="max-width:100%;border:0;display:block;margin:auto" srcdoc="'+attr+'"></iframe></aside>';
- if(!h.includes('id="ut-home-guide"')||!h.includes('id="ut-responsive-ad"'))throw Error('Homepage ad or content anchor missing');
- h=h.replace(/<section\b[^>]*id="ut-home-guide"[^>]*>/i,m=>block+m);
+ if(!/<footer\b/i.test(h)||!h.includes('id="ut-responsive-ad"'))throw Error('Homepage ad or footer anchor missing');
+ h=h.replace(/<footer\b/i,m=>block+m);
  if((h.match(/id="ut-home-secondary-ad"/g)||[]).length!==1)throw Error('Secondary ad placement missing or duplicated');
  fs.writeFileSync(file,h);
+ }
+
+ // Homepage cleanup regression guard.
+ {
+ const h=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ if(h.includes('How to choose the right online tool')||h.includes('Allow Infolinks ads')||h.includes('id="ut-home-guide"'))throw Error('Removed homepage content returned');
+ if(!h.includes('id="ut-home-secondary-ad"')||!h.includes('id="ut-responsive-ad"')||!h.includes('href="/privacy/"'))throw Error('Homepage ads or privacy link missing');
  }
