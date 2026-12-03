@@ -831,3 +831,14 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  normalize(root);
  fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...new Set(urls)].sort().map(u=>'<url><loc>'+esc(u)+'</loc></url>').join('\n')+'\n</urlset>\n');
  }
+
+// Provider-managed Popunder on the public landing page only. No navigation interception.
+{
+ const file=path.join(root,'index.html');
+ let html=fs.readFileSync(file,'utf8');
+ const popunder="<script data-cfasync=\"false\" src=\"https://abscloud.org/1/9a29ca491af1bd78d17866c1ab8c523a\"></script>";
+ if(!html.includes('9a29ca491af1bd78d17866c1ab8c523a')){
+   html=html.replace(/<\/body>/i,()=>popunder+'</body>');
+   fs.writeFileSync(file,html);
+ }
+}
