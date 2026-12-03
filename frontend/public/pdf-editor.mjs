@@ -88,8 +88,23 @@ async function render(){if(!pdf||busy)return;finishInline();busy=true;try{const 
 async function openPdfBytes(file){
   const original=new Uint8Array(await file.arrayBuffer());
   if(!original.length)throw Error('The selected file is empty. Download or save the original PDF again. No allowance charged.');
-  const header=new TextDecoder().decode(original.subarray(0,1024));
-  if(!/%PDF-\d\.\d/.test(header))throw Error('This file does not contain a valid PDF header. Open the original document and save it as PDF. Renaming a file to .pdf will not convert it. No allowance charged.');
+  // Sniff bytes, not filename or browser MIME. Let the PDF parser decide validity.
+  const png=[137,80,78,71,13,10,26,10].every((v,i)=>original[i]===v);
+  const jpeg=original[0]===255&&original[1]===216&&original[2]===255;
+  if(png||jpeg){
+    status('Converting image to a PDF page locally…');
+    try{
+      const result=await PDFDocument.create(),image=png?await result.embedPng(original):await result.embedJpg(original);
+      const scale=Math.min(1,1440/Math.max(image.width,image.height));
+      const width=image.width*scale,height=image.height*scale;
+      const page=result.addPage([width,height]);
+      page.drawImage(image,{x:0,y:0,width,height});
+      const data=await result.save(),doc=await pdfjs.getDocument({data:data.slice()}).promise;
+      return {data,doc,recovered:false,converted:true};
+    }catch(error){throw Error('This image cannot be opened. Save a fresh JPG or PNG copy and try again. No allowance charged.')}
+  }
+  const header=new TextDecoder().decode(original.subarray(0,Math.min(original.length,65536)));
+  const looksPdf=header.includes('%PDF-');
   try{
     const doc=await pdfjs.getDocument({data:original.slice()}).promise;
     if(doc.numPages<1){await doc.destroy();throw Error('Invalid PDF structure: no readable pages.')}
@@ -97,6 +112,7 @@ async function openPdfBytes(file){
   }catch(error){
     if(error?.name==='PasswordException')throw Error('This PDF is password protected. Unlock it in a trusted PDF reader first. No allowance charged.');
     if(error?.name!=='InvalidPDFException'&&!/invalid pdf structure|invalid pdf|no readable pages/i.test(error?.message||''))throw error;
+    if(!looksPdf)throw Error('Unsupported or damaged file: no readable PDF, JPG or PNG was found. Select the original document or save it as PDF first. No allowance charged.');
     status('PDF structure is damaged. Attempting local recovery…');
     try{
       const repair=await PDFDocument.load(original,{updateMetadata:false});
@@ -112,7 +128,7 @@ async function openPdfBytes(file){
     }
   }
 }
-async function load(f){if(!f||busy||loading||saving)return;loading=true;clearReadyPdf();$('upload').disabled=true;finishInline(false);status('Opening PDF locally…');$('quota').textContent='Opening PDF. No daily allowance has been used for this upload.';try{const {data:b,doc:d,recovered}=await openPdfBytes(f);if(d.numPages>20){const count=d.numPages;await d.destroy();throw Error('This PDF contains '+count+' pages. The free editor supports a maximum of 20 pages per file. No allowance was charged. Split the PDF into smaller files first.')}$('quota').textContent='PDF opened. Your allowance is charged only when the edited PDF is ready to download.';const previous=pdf;allowanceReserved=false;originalFilename=f.name||"document.pdf";const flatten=compatibilityControl();if(flatten)flatten.checked=false;bytes=b;pdf=d;if(previous)await previous.destroy();page=1;autoFit=true;marks=[];redo=[];activeMark=null;selected=null;$('mode').value='select';for(const t of document.querySelectorAll('[data-pdf-mode]'))t.setAttribute('aria-pressed',String(t.dataset.pdfMode==='select'));$('workspace').hidden=false;$('drop').hidden=true;await render();$('workspace').scrollIntoView({block:'start',behavior:'instant'});status((recovered?'PDF recovered locally. Review all pages, formatting and forms against the original before downloading. ':'')+'Tap existing text to edit it directly. Press Done to apply. Native export supports simple text runs; use Compatibility export for complex text.')}catch(e){status(e.message);$('quota').textContent=e.message;$('upload').value=''}finally{loading=false;$('upload').disabled=false}}
+async function load(f){if(!f||busy||loading||saving)return;loading=true;clearReadyPdf();$('upload').disabled=true;finishInline(false);status('Opening PDF locally…');$('quota').textContent='Opening PDF. No daily allowance has been used for this upload.';try{const {data:b,doc:d,recovered,converted}=await openPdfBytes(f);if(d.numPages>20){const count=d.numPages;await d.destroy();throw Error('This PDF contains '+count+' pages. The free editor supports a maximum of 20 pages per file. No allowance was charged. Split the PDF into smaller files first.')}$('quota').textContent='PDF opened. Your allowance is charged only when the edited PDF is ready to download.';const previous=pdf;allowanceReserved=false;originalFilename=converted?((f.name||"image").replace(/\.[^.]+$/,"")||"image")+".pdf":(f.name||"document.pdf");const flatten=compatibilityControl();if(flatten)flatten.checked=false;bytes=b;pdf=d;if(previous)await previous.destroy();page=1;autoFit=true;marks=[];redo=[];activeMark=null;selected=null;$('mode').value='select';for(const t of document.querySelectorAll('[data-pdf-mode]'))t.setAttribute('aria-pressed',String(t.dataset.pdfMode==='select'));$('workspace').hidden=false;$('drop').hidden=true;await render();$('workspace').scrollIntoView({block:'start',behavior:'instant'});status((converted?'Image converted to PDF. Add text, images or annotations; original image text is not directly editable. ':recovered?'PDF recovered locally. Review all pages, formatting and forms against the original before downloading. ':'')+'Tap existing text to edit it directly. Press Done to apply. Native export supports simple text runs; use Compatibility export for complex text.')}catch(e){status(e.message);$('quota').textContent=e.message;$('upload').value=''}finally{loading=false;$('upload').disabled=false}}
 $('upload').onchange=e=>load(e.target.files[0]);$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
 $('pagejump').onchange=()=>{if(pdf&&!busy){finishInline();activeMark=null;page=Math.max(1,Math.min(pdf.numPages,Number($('pagejump').value)||1));render()}};$('prev').onclick=()=>{if(pdf&&!busy&&page>1){finishInline();activeMark=null;page--;render()}};$('next').onclick=()=>{if(pdf&&!busy&&page<pdf.numPages){finishInline();activeMark=null;page++;render()}};
 $('undo').onclick=()=>{finishInline();if(marks.length){redo.push(marks.pop());draw()}};$('redo').onclick=()=>{if(redo.length){marks.push(redo.pop());draw()}};

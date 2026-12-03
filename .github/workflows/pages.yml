@@ -89,7 +89,7 @@ jobs:
             await page.locator('#pdf-flatten').evaluate(el=>el.closest('label').remove());
             for(const invalid of [
               {name:'empty.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(0),message:'selected file is empty'},
-              {name:'wrong-format.pdf',mimeType:'application/pdf',buffer:Buffer.from('<html>Not a PDF</html>'),message:'valid PDF header'},
+              {name:'wrong-format.pdf',mimeType:'application/pdf',buffer:Buffer.from('<html>Not a PDF</html>'),message:'Unsupported or damaged file'},
               {name:'broken.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7\n%%EOF\n'),message:'Invalid PDF structure'}
             ]){
               await page.locator('#upload').setInputFiles({name:invalid.name,mimeType:invalid.mimeType,buffer:invalid.buffer});
@@ -160,6 +160,20 @@ jobs:
             await page.locator('#upload').setInputFiles({name:'21-pages.pdf',mimeType:'application/pdf',buffer:Buffer.from(await long.save())});
             await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('This PDF contains 21 pages'));
             assert.equal(quotaRequests,2,'oversized document must not charge quota');
+            const png64=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=320;c.height=180;const ctx=c.getContext('2d');ctx.fillStyle='#224488';ctx.fillRect(0,0,320,180);return c.toDataURL('image/png').split(',')[1]});
+            await page.locator('#upload').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from(png64,'base64')});
+            await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Image converted to PDF')&&!document.querySelector('#upload').disabled);
+            assert.equal(quotaRequests,2,'image conversion and preview must not charge');
+            const imgDownload=page.waitForEvent('download',{timeout:20000});
+            await page.locator('#save').click();
+            const imagePdf=await imgDownload;
+            assert.equal(imagePdf.suggestedFilename(),'photo.pdf');
+            const imageDoc=await PDFDocument.load(await fs.readFile(await imagePdf.path()));
+            assert.equal(imageDoc.getPageCount(),1);
+            assert.equal(imageDoc.getPage(0).getWidth(),320);
+            assert.equal(imageDoc.getPage(0).getHeight(),180);
+            assert.equal(quotaRequests,3,'successful image export charges once');
+            console.log('PNG input converted locally to a valid PDF with correct filename and page dimensions');
             console.log('Quota workflow: upload, failed export, and oversized file not charged; successful export charged once');
             console.log('Repeated text native rejection and opt-in compatibility download passed');
             console.log('Mobile PDF upload, direct existing-text editing and download passed');
