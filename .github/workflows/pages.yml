@@ -87,6 +87,17 @@ jobs:
             assert.equal(await page.locator('#pdf-flatten').count(),1);
             // Simulate an older cached HTML page without the new checkbox.
             await page.locator('#pdf-flatten').evaluate(el=>el.closest('label').remove());
+            for(const invalid of [
+              {name:'empty.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(0),message:'selected file is empty'},
+              {name:'wrong-format.pdf',mimeType:'application/pdf',buffer:Buffer.from('<html>Not a PDF</html>'),message:'valid PDF header'},
+              {name:'broken.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7\n%%EOF\n'),message:'Invalid PDF structure'}
+            ]){
+              await page.locator('#upload').setInputFiles({name:invalid.name,mimeType:invalid.mimeType,buffer:invalid.buffer});
+              await page.waitForFunction(message=>document.querySelector('#quota').textContent.includes(message)&&!document.querySelector('#upload').disabled,invalid.message);
+              assert.equal(await page.locator('#workspace').isHidden(),true);
+              assert.equal(quotaRequests,0,'invalid file must not consume allowance');
+            }
+            console.log('Empty, non-PDF and structurally damaged input rejected without charging quota');
             await page.locator('#upload').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())});
             await page.waitForFunction(()=>!document.querySelector('#workspace').hidden && document.querySelector('#counter').textContent.trim()==='1 / 1' && document.querySelector('#preview').width>300,{},{timeout:30000}).catch(async e=>{console.log('EDITOR STATUS',await page.locator('#quota').textContent(),await page.locator('#status').textContent());throw e});
             assert.equal(quotaRequests,0,'upload must not charge quota');
