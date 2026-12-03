@@ -223,6 +223,14 @@ jobs:
               assert.equal(await isolated.count(),1);
               assert.equal(await isolated.getAttribute('sandbox'),'allow-scripts');
             }
+            await page.goto('http://localhost:8766/',{waitUntil:'domcontentloaded'});
+            await page.evaluate(()=>{document.cookie='ut_qa_cookie=example; Path=/';localStorage.setItem('ut-infolinks-consent-v1','yes');localStorage.setItem('ut_qa_preserve','draft')});
+            const clear=page.locator('#ut-clear-cookies');assert.equal(await clear.count(),1);
+            page.once('dialog',d=>d.dismiss());await clear.click();
+            assert.ok(await page.evaluate(()=>document.cookie.includes('ut_qa_cookie=example')));
+            page.once('dialog',d=>d.accept());await clear.click();
+            assert.ok(await page.evaluate(()=>!document.cookie.includes('ut_qa_cookie=')&&localStorage.getItem('ut-infolinks-consent-v1')===null&&localStorage.getItem('ut_qa_preserve')==='draft'));
+            assert.match(await page.locator('#ut-cookie-status').textContent(),/preference reset/);
             console.log('NOVA hidden; responsive discovery banner and isolated functional-page banner');
           } finally {await browser.close()}
           JS

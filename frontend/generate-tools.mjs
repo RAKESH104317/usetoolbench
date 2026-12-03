@@ -945,3 +945,19 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(file,h);
  }
  }
+
+ // User-controlled cookie reset, without clearing files, drafts or usage counters.
+ {
+ const control='<span> · <button type="button" id="ut-clear-cookies" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Clear Cookies</button></span><span id="ut-cookie-status" role="status" aria-live="polite" style="display:block;font-size:0.85em"></span>';
+ const script='<script>(function(){var button=document.getElementById("ut-clear-cookies"),status=document.getElementById("ut-cookie-status");if(!button||!status)return;button.addEventListener("click",function(){if(!window.confirm("Clear accessible cookies for this website and reset your Infolinks advertising preference? Saved files and open documents will not be cleared. You may need to sign in again."))return;var paths=new Set(["/"]),parts=location.pathname.split("/").filter(Boolean),p="";parts.forEach(function(part){p+="/"+part;paths.add(p);paths.add(p+"/")});var domains=[""];if(location.hostname==="usetoolbench.in"||location.hostname.endsWith(".usetoolbench.in"))domains.push("; Domain="+location.hostname,"; Domain=usetoolbench.in");try{var names=document.cookie.split(";").map(function(c){return c.trim().split("=")[0]}).filter(Boolean);names.forEach(function(n){paths.forEach(function(path){domains.forEach(function(domain){document.cookie=n+"=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path="+path+domain+(location.protocol==="https:"?"; Secure":"")})})});localStorage.removeItem("ut-infolinks-consent-v1");status.textContent="Accessible site cookies and the Infolinks preference reset. Refresh after saving any open work. For protected or third-party cookies, use your browser settings."}catch(e){status.textContent="Some site data could not be cleared. Use your browser privacy settings."}})})();</script>';
+ let count=0;
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry).split(path.sep).join('/');
+ if(!/(^|\/)index\.html$/.test(name)||name.split('/').some(x=>['admin','auth','account','login','private'].includes(x)))continue;
+ const file=path.join(root,name);let h=fs.readFileSync(file,'utf8');
+ if(!/<\/footer>/i.test(h)||!/<\/body>/i.test(h)||h.includes('id="ut-clear-cookies"'))continue;
+ h=h.replace(/<\/footer>/i,()=>control+'</footer>').replace(/<\/body>/i,()=>script+'</body>');
+ fs.writeFileSync(file,h);count++;
+ }
+ if(count<10)throw Error('Cookie controls missing on public pages');
+ }
