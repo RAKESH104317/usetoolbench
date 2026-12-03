@@ -998,3 +998,20 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  if(n<10)throw Error('Cookie popup coverage too small');
  }
+
+ // Make cookie controls prominent, independently wrapped and usable on mobile.
+ {
+ const css='<style id="ut-cookie-footer-style">#ut-cookie-footer-actions{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:10px!important;margin:14px auto 4px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}#ut-cookie-footer-actions button{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#183b65!important;border:1px solid #a8bbd3!important;border-radius:8px!important;box-shadow:none!important;min-height:44px!important;padding:8px 14px!important;font:600 14px/1.4 system-ui,sans-serif!important;text-decoration:none!important;cursor:pointer!important;white-space:normal!important;max-width:100%!important}#ut-cookie-footer-actions button:focus-visible{outline:3px solid #60a5fa!important;outline-offset:3px!important}#ut-cookie-status{overflow-wrap:anywhere}</style>';
+ const row='<div id="ut-cookie-footer-actions" role="group" aria-label="Cookie controls"><button type="button" id="ut-cookie-preferences">Cookie Preferences</button><button type="button" id="ut-clear-cookies">Clear Cookies</button></div>';
+ let count=0;
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry).split(path.sep).join('/');
+ if(!/(^|\/)index\.html$/.test(name))continue;
+ const file=path.join(root,name);let h=fs.readFileSync(file,'utf8');
+ if(!h.includes('id="ut-clear-cookies"'))continue;
+ h=h.replace(/<span>\s*·\s*<button\b[^>]*id="ut-cookie-preferences"[^>]*>Cookie Preferences<\/button>\s*·\s*<button\b[^>]*id="ut-clear-cookies"[^>]*>Clear Cookies<\/button><\/span>/i,()=>row);
+ if(!h.includes('id="ut-cookie-footer-actions"'))throw Error('Cookie controls row missing: '+name);
+ h=h.replace(/<\/head>/i,()=>css+'</head>');fs.writeFileSync(file,h);count++;
+ }
+ if(count<10)throw Error('Cookie controls coverage too small');
+ }
