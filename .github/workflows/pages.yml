@@ -106,7 +106,7 @@ jobs:
             console.log('Mobile PDF upload, direct existing-text editing and download passed');
           } finally {await browser.close()}
           JS
-      - name: NOVA hidden desktop and mobile smoke test
+      - name: NOVA visibility and single discovery banner smoke test
         timeout-minutes: 2
         run: |
           cd frontend
@@ -131,7 +131,19 @@ jobs:
               assert.equal(await nova.isHidden(),true);
               assert.equal(await toggle.isHidden(),true);
             }
-            console.log('NOVA hidden on desktop and mobile; code retained');
+            await page.route('https://bauval.org/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:''}));
+            for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+              await page.setViewportSize(viewport);
+              for(const route of ['/','/tools/']){
+                await page.goto('http://localhost:8766'+route,{waitUntil:'domcontentloaded'});
+                assert.equal(await page.locator('#ut-responsive-ad').count(),1);
+                assert.equal(await page.locator('script[src^="https://bauval.org/22/"]').count(),1);
+                assert.equal(await page.evaluate(()=>window.atOptions.width),viewport.width>=768?728:320);
+              }
+              await page.goto('http://localhost:8766/gst-calculator/',{waitUntil:'domcontentloaded'});
+              assert.equal(await page.locator('#ut-responsive-ad').count(),0);
+            }
+            console.log('NOVA hidden; single responsive banner on discovery pages, no banner on sample functional page');
           } finally {await browser.close()}
           JS
       - name: Existing tool workflow regression tests

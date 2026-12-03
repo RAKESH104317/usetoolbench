@@ -797,6 +797,19 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
 
 // Provider-managed Popunder on public tool discovery pages only.
  // Preserve normal link navigation; never intercept tool operations.
+ // One responsive display banner, above content, only on tool discovery pages.
+ {
+ const banner='<div id="ut-responsive-ad" aria-label="Advertisement" style="max-width:100%;margin:8px auto;text-align:center;overflow:hidden"><script>(function(){var w=document.documentElement.clientWidth;var size=w>=768?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=500?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:[320,50,"11b59ab3c1bea459e39ad23022618f24"];var key=size[2];window.atOptions={key:key,format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\\"false\\" src=\\"https://bauval.org/22/"+key+"\\"><"+"/script>");})();</script></div>';
+ for(const file of [path.join(root,'index.html'),path.join(root,'tools','index.html')]){
+   let html=fs.readFileSync(file,'utf8');
+   if(!html.includes('id="ut-responsive-ad"')){
+     if(!/<\/header>/i.test(html))throw Error('Missing discovery header in '+file);
+     html=html.replace(/<\/header>/i,()=>'</header>'+banner);
+     fs.writeFileSync(file,html);
+   }
+ }
+ }
+
  {
  const popunder='<script data-cfasync="false" src="https://abscloud.org/1/9a29ca491af1bd78d17866c1ab8c523a"></script>';
  for(const file of [path.join(root,'index.html'),path.join(root,'tools','index.html')]){
