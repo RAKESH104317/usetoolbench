@@ -215,8 +215,11 @@ jobs:
               }
               await page.goto('http://localhost:8766/gst-calculator/',{waitUntil:'domcontentloaded'});
               assert.equal(await page.locator('#ut-responsive-ad').count(),0);
+              const isolated=page.locator('#ut-tool-display-ad iframe');
+              assert.equal(await isolated.count(),1);
+              assert.equal(await isolated.getAttribute('sandbox'),'allow-scripts');
             }
-            console.log('NOVA hidden; single responsive banner on discovery pages, no banner on sample functional page');
+            console.log('NOVA hidden; responsive discovery banner and isolated functional-page banner');
           } finally {await browser.close()}
           JS
       - name: Existing tool workflow regression tests

@@ -884,3 +884,24 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(!privacy.includes('Infolinks advertising'))throw Error('Infolinks privacy disclosure missing');
  fs.writeFileSync(privacyFile,privacy);
  }
+
+ // Extend display banners to eligible public pages without giving third-party scripts access to tool inputs.
+ {
+ const excluded=new Set(['admin','api','auth','account','login','privacy','terms','contact','404','private','assets','deals']);
+ const escAttr=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const doc='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><script>(function(){var w=document.documentElement.clientWidth;var size=w>=728?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=468?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:w>=320?[320,50,"11b59ab3c1bea459e39ad23022618f24"]:null;if(!size)return;window.atOptions={key:size[2],format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\"false\" src=\"https://bauval.org/22/"+size[2]+"\"><"+"/script>");})();</script></body></html>';
+ const banner='<aside id="ut-tool-display-ad" aria-label="Advertisement" style="max-width:100%;margin:16px auto;text-align:center;overflow:hidden"><span style="display:block;font:12px system-ui;margin-bottom:4px">Advertisement</span><iframe title="Display advertisement" loading="lazy" sandbox="allow-scripts" referrerpolicy="strict-origin-when-cross-origin" style="border:0;display:block;width:100%;max-width:728px;height:90px;margin:0 auto" srcdoc="'+escAttr(doc)+'"></iframe></aside>';
+ let n=0;
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry).split(path.sep).join('/');
+ if(!/(^|\/)index\.html$/.test(name)||name==='index.html'||name==='tools/index.html'||name.split('/').some(x=>excluded.has(x.toLowerCase())))continue;
+ const file=path.join(root,name);let h=fs.readFileSync(file,'utf8');
+ if(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(h)||h.includes('id="ut-tool-display-ad"')||h.includes('id="ut-responsive-ad"'))continue;
+ if(/<\/main>/i.test(h))h=h.replace(/<\/main>/i,()=>banner+'</main>');
+ else if(/<\/body>/i.test(h))h=h.replace(/<\/body>/i,()=>banner+'</body>');
+ else continue;
+ fs.writeFileSync(file,h);n++;
+ }
+ if(n<10)throw Error('Unexpectedly few eligible display placements: '+n);
+ console.log('Isolated display banners added to '+n+' eligible pages');
+ }
