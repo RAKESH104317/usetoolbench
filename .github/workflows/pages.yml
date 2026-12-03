@@ -110,6 +110,28 @@ jobs:
             const second=await again;
             assert.equal(second.suggestedFilename(),'sample.pdf');
             assert.deepEqual(await fs.readFile(await second.path()),await fs.readFile(path));
+            const complex=await PDFDocument.create(),cp=complex.addPage([595,842]);cp.drawText('Repeated sample',{x:60,y:750});cp.drawText('Repeated sample',{x:60,y:650});
+            await page.locator('#upload').setInputFiles({name:'complex.pdf',mimeType:'application/pdf',buffer:Buffer.from(await complex.save())});
+            const target=page.getByRole('button',{name:'Edit Repeated sample',exact:true}).first();
+            await target.waitFor({state:'visible'});
+            await target.tap();
+            await inline.fill('Revised sample');
+            await inline.press('Enter');
+            await page.locator('#save').click();
+            await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Compatibility export'));
+            assert.equal(await page.locator('#pdf-download-ready').isHidden(),true);
+            await page.locator('#pdf-flatten').check();
+            const compatDownload=page.waitForEvent('download',{timeout:30000});
+            await page.locator('#save').click();
+            const compatFile=await compatDownload;
+            const compatData=await fs.readFile(await compatFile.path());
+            assert.equal(compatFile.suggestedFilename(),'complex.pdf');
+            const compatDoc=await PDFDocument.load(compatData);
+            assert.equal(compatDoc.getPageCount(),1);
+            assert.equal(compatDoc.getPage(0).getWidth(),595);
+            const compatParsed=await pdfjs.getDocument({data:new Uint8Array(compatData),useSystemFonts:true}).promise;
+            assert.equal((await (await compatParsed.getPage(1)).getTextContent()).items.length,0);
+            console.log('Repeated text native rejection and opt-in compatibility download passed');
             console.log('Mobile PDF upload, direct existing-text editing and download passed');
           } finally {await browser.close()}
           JS
