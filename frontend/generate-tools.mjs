@@ -905,3 +905,20 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(n<10)throw Error('Unexpectedly few eligible display placements: '+n);
  console.log('Isolated display banners added to '+n+' eligible pages');
  }
+
+ // Publisher-requested legacy popunder on the public homepage only.
+ // This mode is incompatible with AdSense approval while popunders are served.
+ // Do not install the popunder on tool, upload, editing, or download pages.
+ {
+ const file=path.join(root,'index.html');
+ let html=fs.readFileSync(file,'utf8');
+ const tag='<script id="ut-adsterra-popunder" data-cfasync="false" src="https://abscloud.org/1/9a29ca491af1bd78d17866c1ab8c523a"></script>';
+ if(!/<\/head>/i.test(html))throw Error('Homepage head missing');
+ if(!html.includes('id="ut-adsterra-popunder"'))html=html.replace(/<\/head>/i,()=>tag+'</head>');
+ fs.writeFileSync(file,html);
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry).split(path.sep).join('/');
+ if(!/(^|\/)index\.html$/.test(name)||name==='index.html')continue;
+ if(fs.readFileSync(path.join(root,name),'utf8').includes('abscloud.org/1/9a29ca491af1bd78d17866c1ab8c523a'))throw Error('Popunder outside homepage: '+name);
+ }
+ }
