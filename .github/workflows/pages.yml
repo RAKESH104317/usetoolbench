@@ -203,8 +203,10 @@ jobs:
             assert.equal(await page.locator('#ut-cookie-consent-popup').isHidden(),true);
             assert.equal(await page.locator('#ut-responsive-ad').isHidden(),true);
             assert.equal(await page.locator('script[src*="abscloud.org"]').count(),0);
-            await page.locator('#ut-cookie-preferences').click();
-            await page.locator('#ut-cookie-accept').click();
+            await page.goto('http://localhost:8766/privacy/',{waitUntil:'domcontentloaded'});
+            await page.locator('#ut-privacy-accept').click();
+            assert.equal(await page.evaluate(()=>localStorage.getItem('ut-cookie-consent-v1')),'accept');
+            await page.goto('http://localhost:8766/',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>window.utOptionalStarted===true);
             assert.equal(await page.locator('#ut-responsive-ad').isVisible(),true);
 
@@ -240,19 +242,19 @@ jobs:
               assert.equal(await isolated.getAttribute('sandbox'),'allow-scripts');
             }
             await page.goto('http://localhost:8766/',{waitUntil:'domcontentloaded'});
-            await page.evaluate(()=>{document.cookie='ut_qa_cookie=example; Path=/';localStorage.setItem('ut-infolinks-consent-v1','yes');localStorage.setItem('ut_qa_preserve','draft')});
-            const clear=page.locator('#ut-clear-cookies');assert.equal(await clear.count(),1);
-            assert.equal(await clear.isVisible(),true);
-            assert.equal(await page.locator('#ut-cookie-preferences').isVisible(),true);
-            assert.ok((await clear.boundingBox()).height>=44);
-            assert.equal(await page.locator('#ut-cookie-footer-actions').count(),1);
-            page.once('dialog',d=>d.dismiss());await clear.click();
-            assert.ok(await page.evaluate(()=>document.cookie.includes('ut_qa_cookie=example')));
-            page.once('dialog',d=>d.accept());await clear.click();
-            assert.ok(await page.evaluate(()=>!document.cookie.includes('ut_qa_cookie=')&&localStorage.getItem('ut-infolinks-consent-v1')===null&&localStorage.getItem('ut_qa_preserve')==='draft'));
-            assert.match(await page.locator('#ut-cookie-status').textContent(),/preference reset/);
-            assert.equal(await page.evaluate(()=>localStorage.getItem('ut-cookie-consent-v1')),null);
+            assert.equal(await page.locator('#ut-clear-cookies,#ut-cookie-preferences,#ut-cookie-footer-actions').count(),0);
+            assert.equal(await page.locator('#ut-cookie-consent-popup').isHidden(),true);
+            await page.goto('http://localhost:8766/privacy/',{waitUntil:'domcontentloaded'});
+            await page.locator('#ut-privacy-reject').click();
+            await page.waitForFunction(()=>localStorage.getItem('ut-cookie-consent-v1')==='reject');
+            await page.goto('http://localhost:8766/',{waitUntil:'domcontentloaded'});
+            assert.equal(await page.locator('#ut-responsive-ad').isHidden(),true);
+            assert.equal(await page.locator('script[src*="abscloud.org"]').count(),0);
+            await page.evaluate(()=>{localStorage.removeItem('ut-cookie-consent-v1');localStorage.removeItem('ut-infolinks-consent-v1')});
+            await page.reload({waitUntil:'domcontentloaded'});
             assert.equal(await page.locator('#ut-cookie-consent-popup').isVisible(),true);
+            await page.locator('#ut-cookie-accept').click();
+            assert.equal(await page.evaluate(()=>localStorage.getItem('ut-cookie-consent-v1')),'accept');
             console.log('NOVA hidden; responsive discovery banner and isolated functional-page banner');
           } finally {await browser.close()}
           JS
