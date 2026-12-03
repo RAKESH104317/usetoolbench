@@ -106,7 +106,7 @@ jobs:
             console.log('Mobile PDF upload, direct existing-text editing and download passed');
           } finally {await browser.close()}
           JS
-      - name: Desktop NOVA stationary smoke test
+      - name: NOVA hidden desktop and mobile smoke test
         timeout-minutes: 2
         run: |
           cd frontend
@@ -119,21 +119,19 @@ jobs:
             const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
             await page.route('https://abscloud.org/**',r=>r.abort());
             await page.goto('http://localhost:8766/',{waitUntil:'domcontentloaded'});
-            const nova=page.locator('#nova-static');
-            await nova.waitFor({state:'visible',timeout:20000});
-            const pos=()=>nova.evaluate(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y}));
-            const before=await pos();
-            await page.waitForTimeout(2600);
-            assert.deepEqual(await pos(),before);
-            await page.mouse.click(350,300);
-            await page.waitForTimeout(1600);
-            assert.deepEqual(await pos(),before);
-            assert.equal(await nova.locator('svg').evaluate(el=>getComputedStyle(el).animationName),'none');
-            await page.locator('#nova-toggle').click();
-            assert.equal(await nova.isHidden(),true);
-            await page.locator('#nova-toggle').click();
-            assert.equal(await nova.isVisible(),true);
-            console.log('NOVA stationary position and visibility controls passed');
+            for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+              await page.setViewportSize(viewport);
+              await page.reload({waitUntil:'domcontentloaded'});
+              const nova=page.locator('#nova-static'),toggle=page.locator('#nova-toggle');
+              assert.equal(await nova.count(),1,'NOVA code retained');
+              assert.equal(await nova.isHidden(),true,'NOVA must stay hidden');
+              assert.equal(await toggle.isHidden(),true,'NOVA toggle must stay hidden');
+              await page.mouse.click(100,100);
+              await page.waitForTimeout(1000);
+              assert.equal(await nova.isHidden(),true);
+              assert.equal(await toggle.isHidden(),true);
+            }
+            console.log('NOVA hidden on desktop and mobile; code retained');
           } finally {await browser.close()}
           JS
       - name: Existing tool workflow regression tests
