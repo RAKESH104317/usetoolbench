@@ -14,9 +14,12 @@ function admin(req,res,next){const crypto=require('crypto');const expected=proce
 if(process.env.RENDER==='true')app.set('trust proxy',1);
 const pdfCrypto=require('crypto');
 app.post('/api/pdf/allowance',async(req,res)=>{
- const pages=Number(req.body.pages);if(!Number.isInteger(pages)||pages<1||pages>20)return res.status(400).json({error:'Maximum 20 PDF pages per IP per UTC day.'});
+ const pages=Number(req.body.pages);if(!Number.isInteger(pages)||pages<1||pages>20)return res.status(400).json({error:'Maximum 20 PDF pages per browser per UTC day.'});
  if(!process.env.DATABASE_URL||!process.env.ADMIN_TOKEN)return res.status(503).json({error:'PDF allowance service is not configured.'});
- const ip=pdfCrypto.createHmac('sha256',process.env.ADMIN_TOKEN).update(req.ip||req.socket.remoteAddress||'unknown').digest('hex');
+ const visitorId=req.body.visitorId;
+ if(typeof visitorId!=='string'||! /^[a-f0-9]{32}$/.test(visitorId))return res.status(400).json({error:'Refresh the PDF editor to initialize your browser allowance.'});
+ const ip=pdfCrypto.createHmac('sha256',process.env.ADMIN_TOKEN).update('pdf-browser:'+visitorId).digest('hex');
+ res.set('Cache-Control','no-store');
  try{await pool.query('CREATE TABLE IF NOT EXISTS pdf_daily_allowance (ip_hash text NOT NULL, day date NOT NULL, pages integer NOT NULL, PRIMARY KEY(ip_hash,day))');
  const result=await pool.query("INSERT INTO pdf_daily_allowance(ip_hash,day,pages) VALUES($1,(now() AT TIME ZONE 'UTC')::date,$2) ON CONFLICT(ip_hash,day) DO UPDATE SET pages=pdf_daily_allowance.pages+EXCLUDED.pages WHERE pdf_daily_allowance.pages+EXCLUDED.pages<=20 RETURNING pages",[ip,pages]);
  if(!result.rowCount)return res.status(429).json({error:'Daily PDF allowance exceeded. Try again after midnight UTC.'});
