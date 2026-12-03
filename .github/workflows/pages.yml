@@ -222,6 +222,53 @@ jobs:
           for(const f of failures)console.error(f);
           if(failures.length)process.exitCode=1;
           JS
+      - name: Additional editor and image workflow checks
+        timeout-minutes: 8
+        run: |
+          cd frontend
+          python3 -m http.server 8768 --directory dist >/tmp/extra-qa-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {PDFDocument} from 'pdf-lib';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          const browser=await chromium.launch({headless:true});
+          const failures=[];let passed=0;
+          const check=async(name,fn)=>{try{await fn();passed++;console.log('PASS '+name)}catch(e){failures.push(name+': '+e.message);console.error('FAIL '+name,e.message)}};
+          try{
+            const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true,reducedMotion:'reduce'});
+            page.setDefaultTimeout(10000);
+            await page.route('https://abscloud.org/**',r=>r.abort());
+            await page.route('**/api/pdf/allowance',r=>r.fulfill({status:200,contentType:'application/json',body:'{"remaining":18}',headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type'}}));
+            await page.route('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm',r=>r.fulfill({path:'dist/pdf-vendor/pdf-lib.mjs',contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}}));
+            await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs',r=>r.fulfill({path:'dist/pdf-vendor/pdf.mjs',contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}}));
+            const open=async slug=>{const r=await page.goto('http://localhost:8768/'+slug+'/',{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);await page.locator('h1').first().waitFor()};
+            const ready=async id=>page.waitForFunction(id=>typeof document.getElementById(id)?.onclick==='function',id);
+            const clickDownload=async sel=>{const p=page.waitForEvent('download',{timeout:20000});await page.locator(sel).click();const d=await p;return {name:d.suggestedFilename(),bytes:await fs.readFile(await d.path())}};
+            await open('image-resizer');
+            const jpg=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');x.fillStyle='#e34a25';x.fillRect(0,0,320,240);x.fillStyle='#fff';x.font='24px Arial';x.fillText('QA sample',20,100);return c.toDataURL('image/jpeg',.95).split(',')[1]}),'base64');
+            const jpgFile={name:'qa.jpg',mimeType:'image/jpeg',buffer:jpg};
+            const dimensions=async(bytes,mime)=>page.evaluate(async ({b,m})=>{const i=await createImageBitmap(new Blob([Uint8Array.from(atob(b),x=>x.charCodeAt(0))],{type:m}));const result=[i.width,i.height];i.close();return result},{b:bytes.toString('base64'),m:mime});
+            await check('Image resize and PNG download',async()=>{await open('image-resizer');await page.locator('#file').setInputFiles(jpgFile);await page.locator('#w').fill('160');await page.locator('#h').fill('120');const d=await clickDownload('#go');assert.match(d.name,/\.png$/);assert.deepEqual(await dimensions(d.bytes,'image/png'),[160,120])});
+            await check('Image compression JPEG and dimensions',async()=>{await open('image-compressor');await page.locator('#file').setInputFiles(jpgFile);await page.locator('#q').fill('20');const d=await clickDownload('#go');assert.match(d.name,/\.jpg$/);assert.deepEqual(await dimensions(d.bytes,'image/jpeg'),[320,240]);assert.ok(d.bytes.length<jpg.length)});
+            await check('Image resize invalid dimensions',async()=>{await open('image-resizer');await page.locator('#file').setInputFiles(jpgFile);await page.locator('#w').fill('0');await page.locator('#go').click();await page.waitForFunction(()=>document.querySelector('#out').textContent.includes('Invalid dimensions'))});
+            await check('JPG to PNG preserves dimensions',async()=>{await open('jpg-to-png');await ready('convert-run');await page.locator('#convert-file').setInputFiles(jpgFile);const d=await clickDownload('#convert-run');assert.equal(d.name,'qa.png');assert.deepEqual(await dimensions(d.bytes,'image/png'),[320,240])});
+            for(const [slug,kb,w,h] of [['resize-image-to-20kb',20,160,120],['resize-image-to-50kb',50,160,120],['resize-image-to-100kb',100,160,120],['passport-size-photo-maker',100,413,531],['signature-resizer',20,300,100]])await check(slug+' preview and download',async()=>{await open(slug);await ready('photo-go');await page.locator('#photo-input').setInputFiles(jpgFile);await page.locator('#photo-w').fill(String(w));await page.locator('#photo-h').fill(String(h));await page.locator('#photo-go').click();await page.locator('#photo-preview').waitFor({state:'visible'});const d=await clickDownload('#photo-download');assert.ok(d.bytes.length<=kb*1024);assert.deepEqual(await dimensions(d.bytes,'image/jpeg'),[w,h])});
+            await check('JPG to PDF output page dimensions',async()=>{await open('jpg-to-pdf');await ready('go');await page.locator('#file').setInputFiles(jpgFile);const d=await clickDownload('#go');const pdf=await PDFDocument.load(d.bytes);assert.equal(pdf.getPageCount(),1);assert.deepEqual(pdf.getPage(0).getSize(),{width:320,height:240})});
+            const pdf=await PDFDocument.create();pdf.addPage([595,842]).drawText('QA first page',{x:60,y:750});pdf.addPage([595,842]).drawText('QA second page',{x:60,y:750});const fixture={name:'editor-qa.pdf',mimeType:'application/pdf',buffer:Buffer.from(await pdf.save())};
+            const editor=async()=>{await open('edit-pdf');await page.waitForFunction(()=>typeof document.querySelector('#upload')?.onchange==='function');await page.locator('#upload').setInputFiles(fixture);await page.waitForFunction(()=>!document.querySelector('#workspace').hidden&&document.querySelector('#counter').textContent==='1 / 2')};
+            const counter=async expected=>page.waitForFunction(s=>document.querySelector('#counter').textContent===s,expected);
+            await check('PDF next previous and page jump',async()=>{await editor();await page.locator('#next').click();await counter('2 / 2');await page.locator('#prev').click();await counter('1 / 2');await page.locator('#pagejump').fill('2');await page.locator('#pagejump').press('Tab');await counter('2 / 2')});
+            await check('PDF zoom in out and fit',async()=>{await editor();const z=async()=>parseInt(await page.locator('#zoomvalue').textContent());const original=await z();await page.locator('#zoomin').click();assert.ok(await z()>original);await page.locator('#zoomout').click();assert.equal(await z(),original);await page.locator('#fit').click();assert.ok(await z()>0)});
+            const mark=async type=>{await page.locator('[data-pdf-mode="'+type+'"]').click();const overlay=page.locator('#overlay');await overlay.scrollIntoViewIfNeeded();const b=await overlay.boundingBox();const x=b.x+Math.min(80,b.width*.2),y=Math.max(b.y+40,80);await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+60,y+40,{steps:5});await page.mouse.up()};
+            await check('PDF added text font colour undo redo export',async()=>{await editor();await page.locator('#text').fill('New QA text');await page.locator('#size').fill('20');await page.locator('#fontstyle').selectOption('HelveticaBold');await page.locator('#color').fill('#224488');await mark('text');await page.locator('#elements button').filter({hasText:'New QA text'}).waitFor();await page.locator('#undo').click();assert.equal(await page.locator('#elements button').count(),0);await page.locator('#redo').click();assert.equal(await page.locator('#elements button').count(),1);const d=await clickDownload('#save');assert.equal(d.name,'editor-qa.pdf');const p=await PDFDocument.load(d.bytes);assert.equal(p.getPageCount(),2);const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');const parsed=await pdfjs.getDocument({data:new Uint8Array(d.bytes),useSystemFonts:true}).promise;assert.ok((await (await parsed.getPage(1)).getTextContent()).items.some(i=>i.str.includes('New QA text')));await parsed.destroy()});
+            await check('PDF highlight rectangle line whiteout and deletion',async()=>{await editor();for(const type of ['highlight','rectangle','line','whiteout']){await mark(type);await page.locator('#elements button').filter({hasText:type}).waitFor()}assert.equal(await page.locator('#elements button').count(),4);await page.locator('#elements button').filter({hasText:'rectangle'}).click();await page.locator('#element-delete').click();assert.equal(await page.locator('#elements button').count(),3);const d=await clickDownload('#save');assert.equal((await PDFDocument.load(d.bytes)).getPageCount(),2)});
+            await check('PDF image insertion and export',async()=>{await editor();await page.locator('#image').setInputFiles(jpgFile);await page.waitForFunction(()=>document.querySelector('#image').preview);await mark('image');await page.locator('#elements button').filter({hasText:'image'}).waitFor();const d=await clickDownload('#save');assert.equal((await PDFDocument.load(d.bytes)).getPageCount(),2)});
+          }finally{await browser.close()}
+          console.log('ADDITIONAL QA: '+passed+' passed, '+failures.length+' failed');
+          for(const f of failures)console.error(f);
+          if(failures.length)process.exitCode=1;
+          JS
       - uses: actions/upload-pages-artifact@v4
         with:
           path: frontend/dist
