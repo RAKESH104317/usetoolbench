@@ -802,11 +802,11 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...new Set(urls)].sort().map(u=>'<url><loc>'+esc(u)+'</loc></url>').join('\n')+'\n</urlset>\n');
  }
 
-// Provider-managed Popunder on public tool discovery pages only.
+// Non-intrusive third-party display advertising on public tool discovery pages.
  // Preserve normal link navigation; never intercept tool operations.
  // One responsive display banner, above content, only on tool discovery pages.
  {
- const banner='<div id="ut-responsive-ad" aria-label="Advertisement" style="max-width:100%;margin:8px auto;text-align:center;overflow:hidden"><script>(function(){var w=document.documentElement.clientWidth;var size=w>=768?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=500?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:[320,50,"11b59ab3c1bea459e39ad23022618f24"];var key=size[2];window.atOptions={key:key,format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\\"false\\" src=\\"https://bauval.org/22/"+key+"\\"><"+"/script>");})();</script></div>';
+ const banner='<div id="ut-responsive-ad" aria-label="Advertisement" style="max-width:100%;margin:8px auto;text-align:center;overflow:hidden"><span style="display:block;font:12px system-ui;color:inherit;margin-bottom:4px">Advertisement</span><script>(function(){var w=document.documentElement.clientWidth;var size=w>=768?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=500?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:[320,50,"11b59ab3c1bea459e39ad23022618f24"];var key=size[2];window.atOptions={key:key,format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\\"false\\" src=\\"https://bauval.org/22/"+key+"\\"><"+"/script>");})();</script></div>';
  for(const file of [path.join(root,'index.html'),path.join(root,'tools','index.html')]){
    let html=fs.readFileSync(file,'utf8');
    if(!html.includes('id="ut-responsive-ad"')){
@@ -817,14 +817,33 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  }
 
+ // AdSense readiness: retain the responsive third-party display banner, never load popunder scripts.
  {
- const popunder='<script data-cfasync="false" src="https://abscloud.org/1/9a29ca491af1bd78d17866c1ab8c523a"></script>';
- for(const file of [path.join(root,'index.html'),path.join(root,'tools','index.html')]){
-   let html=fs.readFileSync(file,'utf8');
-   if(!html.includes('9a29ca491af1bd78d17866c1ab8c523a')){
-     if(!/<\/body>/i.test(html))throw new Error('Missing body in '+file);
-     html=html.replace(/<\/head>/i,()=>popunder+'</head>');
-     fs.writeFileSync(file,html);
-   }
+ const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
+ const guide=`<section id="ut-home-guide" aria-labelledby="ut-guide-heading" style="max-width:1000px;margin:0 auto;padding:24px 20px 36px;line-height:1.7;text-align:left;overflow-wrap:anywhere">
+ <h2 id="ut-guide-heading">How to choose the right online tool</h2>
+ <p>USETOOLBENCH brings document utilities, image tools, calculators and technical learning together. Choose a tool according to the output you need, rather than changing a file extension or using an unrelated converter. Keep a backup of important originals and open the exported result before sending it to someone else.</p>
+ <h3>Prepare a PDF for a submission</h3>
+ <p>For a multi-page application, use <a href="/merge-pdf/">Merge PDF</a> to combine supporting documents in the required order. Use <a href="/rotate-pdf/">Rotate PDF</a> if a scanned page is sideways. If a portal imposes a file-size limit, try <a href="/compress-pdf/">Compress PDF</a> and inspect the resulting text for readability. Compression can affect quality or searchable text.</p>
+ <p>To correct supported text or add an annotation, open <a href="/edit-pdf/">PDF Edit Online</a>. Select the text or annotation tool and check the exported document. Scanned text cannot always be replaced directly, and a white rectangle is not secure redaction. For confidential documents, use a dedicated redaction workflow.</p>
+ <h3>Convert and prepare images</h3>
+ <p>When a form specifies image dimensions, use <a href="/image-resizer/">Image Resizer</a> to set the requested width and height. For example, reducing a 1200 by 800 pixel image to 600 by 400 preserves its proportions. Use <a href="/jpg-to-pdf/">JPG to PDF</a> when a submission accepts a PDF rather than photographs. Check the orientation and page order before uploading it.</p>
+ <h3>Check everyday financial estimates</h3>
+ <p>The <a href="/gst-calculator/">GST calculator</a> can separate inclusive tax from the taxable amount. A taxable amount of ₹1,000 at 18% becomes ₹1,180 including GST; dividing ₹1,180 by 1.18 gives the original amount. The <a href="/emi-calculator/">EMI calculator</a> estimates a fixed-rate loan payment using principal, interest and tenure. Actual lender charges and applicable tax rates may differ.</p>
+ <h3>Learn and verify technical concepts</h3>
+ <p>Use the <a href="/learn/sap-b1/">SAP Business One learning resources</a> for business process and SQL practice. Test SQL examples on a test database before relying on them for production reports. The <a href="/json-formatter/">JSON formatter</a> helps identify malformed JSON and present it with readable indentation.</p>
+ <h3>File safety and support</h3>
+ <p>Many utilities run in your browser; features that require a server may transmit data to service providers. Read the <a href="/privacy/">privacy policy</a> and the specific tool's instructions before submitting sensitive material. If a tool fails, <a href="/contact/">contact support</a> with its name, your browser and the error message, without sharing confidential files.</p>
+ </section>`;
+ if(!/<h1>One workspace\.<br><span>Infinite possibilities\.<\/span><\/h1>/i.test(h))throw Error('Homepage heading changed');
+ h=h.replace(/<h1>One workspace\.<br><span>Infinite possibilities\.<\/span><\/h1>/i,'<h1>Free Online PDF Tools<br><span>Image Tools &amp; Calculators</span></h1>');
+ if(!/<footer\b/i.test(h))throw Error('Homepage footer missing');
+ h=h.replace(/<footer\b/i,m=>guide+m);
+ fs.writeFileSync(f,h);
+ // Fail the build if the known popunder returns, or if the existing display banner disappears.
+ for(const name of ['index.html','tools/index.html']){
+ const html=fs.readFileSync(path.join(root,name),'utf8');
+ if(/abscloud\.org\/1\/9a29ca491af1bd78d17866c1ab8c523a/i.test(html))throw Error('Popunder detected: '+name);
+ if(!html.includes('id="ut-responsive-ad"')||!html.includes('bauval.org/22/'))throw Error('Display banner missing: '+name);
  }
  }
