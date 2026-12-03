@@ -103,6 +103,13 @@ jobs:
             const text=(await (await parsed.getPage(1)).getTextContent()).items.map(i=>i.str).join(' ');
             assert.ok(text.includes('Edited sample'),text);
             assert.ok(!text.includes('Original sample'), 'Original text must be removed: '+text);
+            const ready=page.locator('#pdf-download-ready');
+            await ready.waitFor({state:'visible'});
+            const again=page.waitForEvent('download',{timeout:20000});
+            await ready.click();
+            const second=await again;
+            assert.equal(second.suggestedFilename(),'sample.pdf');
+            assert.deepEqual(await fs.readFile(await second.path()),await fs.readFile(path));
             console.log('Mobile PDF upload, direct existing-text editing and download passed');
           } finally {await browser.close()}
           JS
