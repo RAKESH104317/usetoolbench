@@ -931,3 +931,17 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(h.includes('How to choose the right online tool')||h.includes('Allow Infolinks ads')||h.includes('id="ut-home-guide"'))throw Error('Removed homepage content returned');
  if(!h.includes('id="ut-home-secondary-ad"')||!h.includes('id="ut-responsive-ad"')||!h.includes('href="/privacy/"'))throw Error('Homepage ads or privacy link missing');
  }
+
+ // Final public footer deduplication: one consistent set of policy links.
+ {
+ const footer='USETOOLBENCH · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a>';
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry).split(path.sep).join('/');
+ if(!/(^|\/)index\.html$/.test(name)||name.split('/').some(x=>['admin','auth','account','login','private'].includes(x)))continue;
+ const file=path.join(root,name);
+ let h=fs.readFileSync(file,'utf8');
+ if(!/<footer\b[^>]*>[\s\S]*?<\/footer>/i.test(h))continue;
+ h=h.replace(/(<footer\b[^>]*>)[\s\S]*?(<\/footer>)/gi,(_,a,b)=>a+footer+b);
+ fs.writeFileSync(file,h);
+ }
+ }
