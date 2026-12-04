@@ -161,7 +161,14 @@ applyChanges.id='pdf-apply-changes';
 applyChanges.type='button';
 applyChanges.textContent='Apply Changes';
 Object.assign(applyChanges.style,{background:'#2563eb',color:'#fff',minHeight:'44px',whiteSpace:'normal'});
-downloadButton.before(applyChanges);
+const actions=document.createElement('div');
+actions.id='pdf-export-actions';
+Object.assign(actions.style,{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'8px',width:'100%',boxSizing:'border-box',position:'relative'});
+downloadButton.before(actions);
+actions.append(applyChanges,downloadButton);
+for(const button of [applyChanges,downloadButton]){
+  for(const [property,value] of Object.entries({position:'static',inset:'auto',transform:'none',width:'100%',minWidth:'0',maxWidth:'100%',margin:'0',minHeight:'44px',whiteSpace:'normal',boxSizing:'border-box'}))button.style.setProperty(property.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value,'important');
+}
 applyChanges.onclick=()=>{
   if(!pdf||busy||loading||saving)return status('Open a PDF and wait for rendering to finish.');
   finishInline();
