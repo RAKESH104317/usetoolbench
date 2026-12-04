@@ -73,7 +73,10 @@ function compatibilityControl(){
   label.style.cssText='font-size:12px;max-width:320px';
   input=document.createElement('input');input.type='checkbox';input.id='pdf-flatten';
   label.append(input,document.createTextNode(' Compatibility export: edited pages become images (text, links and forms on those pages will not remain interactive)'));
-  save.after(label);
+  const actions=$('pdf-export-actions');
+  (actions||save).after(label);
+  Object.assign(label.style,{display:'flex',alignItems:'flex-start',gap:'6px',width:'100%',maxWidth:'none'});
+  Object.assign(input.style,{display:'inline-block',width:'18px',height:'18px',flexShrink:'0',position:'static',opacity:'1'});
   return input;
 }
 let allowanceReserved=false,saving=false;
