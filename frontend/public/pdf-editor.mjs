@@ -173,11 +173,15 @@ for(const button of [applyChanges,downloadButton]){
   for(const [property,value] of Object.entries({position:'static',inset:'auto',transform:'none',width:'100%',minWidth:'0',maxWidth:'100%',margin:'0',minHeight:'44px',whiteSpace:'normal',boxSizing:'border-box'}))button.style.setProperty(property.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value,'important');
 }
 for(const [property,value] of Object.entries({display:'grid','grid-template-columns':'repeat(2,minmax(0,1fr))',gap:'10px',width:'min(100%, 380px)','max-width':'380px','min-width':'0','flex':'0 1 380px','align-items':'center','justify-content':'center',margin:'0 auto'}))actions.style.setProperty(property,value,'important');
+downloadButton.type='button';
 for(const [button,color,symbol] of [[applyChanges,'#2563eb','✓'],[downloadButton,'#15803d','↓']]){
   for(const [property,value] of Object.entries({display:'inline-flex','align-items':'center','justify-content':'center',gap:'6px',background:color,color:'#fff',border:'1px solid '+color,'border-radius':'10px','font-weight':'700','font-size':'14px',padding:'10px 8px','min-height':'44px','grid-column':'auto','grid-row':'auto',float:'none'}))button.style.setProperty(property,value,'important');
-  const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=symbol;button.prepend(icon);
+  const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=symbol;icon.style.pointerEvents='none';button.prepend(icon);
 }
-applyChanges.onclick=()=>{
+applyChanges.addEventListener('pointerdown',event=>event.preventDefault());
+applyChanges.onclick=(event)=>{
+  event.preventDefault();
+  event.stopPropagation();
   if(!pdf||busy||loading||saving)return status('Open a PDF and wait for rendering to finish.');
   finishInline();
   clearReadyPdf();
