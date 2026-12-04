@@ -109,7 +109,10 @@ jobs:
             await page.getByRole('button',{name:'Edit Original sample',exact:true}).tap();
             const inline=page.getByRole('textbox',{name:'Edit PDF text',exact:true});
             await inline.fill('Edited sample');
-            await inline.press('Enter');
+            await page.getByRole('button',{name:'Apply Changes',exact:true}).click();
+            assert.equal(quotaRequests,0,'Apply Changes must not charge quota');
+            assert.equal(await page.locator('#pdf-download-ready').isVisible(),false,'Apply must not prepare a download');
+            assert.equal(await page.getByRole('button',{name:'Download PDF',exact:true}).count(),1);
             const download=page.waitForEvent('download',{timeout:20000}).catch(async e=>{console.log('EXPORT STATUS',await page.locator('#status').textContent());throw e});
             await page.locator('#save').click();
             const file=await download;
