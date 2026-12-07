@@ -1293,3 +1293,39 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const url=base+'/site-map/';
  if(!sitemap.includes('<loc>'+url+'</loc>'))fs.writeFileSync(path.join(root,'sitemap.xml'),sitemap.replace('</urlset>','<url><loc>'+url+'</loc></url></urlset>'));
  }
+
+
+ // Final published HTML accessibility and internal navigation repair.
+ {
+ const origin=new URL(base).origin, files=[], unresolved=[], missingAlt=[];
+ const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(e.name.endsWith('.html'))files.push(f)}};
+ walk(root);
+ const valid=u=>{try{const p=path.resolve(root,'.'+decodeURIComponent(u.pathname));return (p===path.resolve(root)||p.startsWith(path.resolve(root)+path.sep))&&fs.existsSync(p)&&(fs.statSync(p).isFile()||fs.existsSync(path.join(p,'index.html')))}catch{return false}};
+ let repaired=0,alts=0;
+ for(const f of files){
+ let h=fs.readFileSync(f,'utf8');
+ const route='/'+path.relative(root,f).split(path.sep).join('/').replace(/index\.html$/,'');
+ const pageUrl=new URL(route,origin);
+ h=h.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<a\b[^>]*>|<img\b[^>]*>/gi,(tag)=>{
+ if(/^<a\b/i.test(tag)){
+ const m=tag.match(/\bhref\s*=\s*(["'])(.*?)\1/i);if(!m||!m[2]||m[2].startsWith('#'))return tag;
+ try{const u=new URL(m[2],pageUrl);if(u.origin!==origin||valid(u))return tag;
+ const candidates=[u.pathname.replace(/\/index\.html$/,'/'),u.pathname.replace(/\.html$/,'/'),u.pathname.replace(/^\/docs\//,'/'),u.pathname.replace(/\/?$/,'/')];
+ for(const p of candidates){const v=new URL(p,origin);if(valid(v)){repaired++;return tag.replace(m[0],'href='+m[1]+esc(v.pathname+u.search+u.hash)+m[1])}}
+ unresolved.push({page:route,href:m[2]});
+ }catch{}return tag;
+ }
+ if(/^<img\b/i.test(tag)&&!/\balt\s*=/i.test(tag)){
+ const label=tag.match(/\b(?:aria-label|title)\s*=\s*(["'])(.*?)\1/i);
+ if(label&&label[2].trim()){alts++;return tag.replace(/^<img\b/i,'<img alt="'+esc(label[2])+'"')}
+ if(/\b(?:aria-hidden\s*=\s*["']true["']|role\s*=\s*["']presentation["'])/i.test(tag)){alts++;return tag.replace(/^<img\b/i,'<img alt=""')}
+ missingAlt.push({page:route,tag:tag.slice(0,200)});
+ }
+ return tag;
+ });
+ fs.writeFileSync(f,h);
+ }
+ const report={pages:files.length,repairedLinks:repaired,addedAlt:alts,unresolvedLinks:unresolved,missingAlt};
+ fs.writeFileSync(path.join(root,'seo-accessibility-audit.json'),JSON.stringify(report,null,2));
+ console.log('Final accessibility and link audit: '+JSON.stringify(report));
+ }
