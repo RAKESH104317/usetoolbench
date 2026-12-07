@@ -756,7 +756,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
 
  // Apply ad placements to public generated pages, excluding private/admin and error pages.
  const adPageFiles=[];
- function collectAdPages(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory()){if(!['admin','assets','api','auth','account','login','privacy','terms','contact','404'].includes(e.name.toLowerCase()))collectAdPages(f);}else if(e.name==='index.html')adPageFiles.push(f);}}
+ function collectAdPages(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory()){if(!['admin','assets','api','auth','account','login','about','privacy','terms','contact','disclaimer','cookie-policy','editorial-policy','help','404'].includes(e.name.toLowerCase()))collectAdPages(f);}else if(e.name==='index.html')adPageFiles.push(f);}}
  collectAdPages(root);
  // Final social metadata normalization for canonical public pages.
  {
@@ -892,7 +892,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
 
  // Extend display banners to eligible public pages without giving third-party scripts access to tool inputs.
  {
- const excluded=new Set(['admin','api','auth','account','login','privacy','terms','contact','404','private','assets','deals']);
+ const excluded=new Set(['admin','api','auth','account','login','about','privacy','terms','contact','disclaimer','cookie-policy','editorial-policy','help','404','private','assets','deals']);
  const escAttr=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const doc='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><script>(function(){var w=document.documentElement.clientWidth;var size=w>=728?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=468?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:w>=320?[320,50,"11b59ab3c1bea459e39ad23022618f24"]:null;if(!size)return;window.atOptions={key:size[2],format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\"false\" src=\"https://bauval.org/22/"+size[2]+"\"><"+"/script>");})();</script></body></html>';
  const banner='<aside id="ut-tool-display-ad" aria-label="Advertisement" style="max-width:100%;margin:16px auto;text-align:center;overflow:hidden"><span style="display:block;font:12px system-ui;margin-bottom:4px">Advertisement</span><iframe title="Display advertisement" loading="lazy" sandbox="allow-scripts" referrerpolicy="strict-origin-when-cross-origin" style="border:0;display:block;width:100%;max-width:728px;height:90px;margin:0 auto" srcdoc="'+escAttr(doc)+'"></iframe></aside>';
@@ -1149,7 +1149,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  ['editorial-policy','Editorial Policy','<h2>Content standards</h2><p>Our goal is to provide useful explanations, worked examples and clear limitations. Educational content should distinguish examples from real-world results and avoid unsupported claims.</p><h2>Corrections</h2><p>Readers can report errors through the contact page. Content may be revised as tools, standards and software change.</p><h2>Advertising</h2><p>Advertisements are separate from educational explanations and tool results.</p>'],
  ['help','Help and FAQ','<h2>How do I use a tool?</h2><p>Select a tool, follow its instructions, enter supported inputs and review the output before saving.</p><h2>Why is my PDF not opening?</h2><p>Check that it is a valid PDF and not a renamed file. Password protection and damaged files can prevent processing.</p><h2>Are calculations exact?</h2><p>Results depend on your inputs and the assumptions stated by the calculator.</p><h2>How do I report an issue?</h2><p>Use the contact page and describe the tool, error and browser. Do not include passwords or confidential files.</p>']
  ];
- for(const [id,title,body] of info){const f=path.join(root,id,'index.html');if(fs.existsSync(f)){let h=fs.readFileSync(f,'utf8');h=h.replace(/<h1[^>]*>[\s\S]*?<\/h1>/i,m=>m+'<section class="publisher-information">'+body+'</section>');fs.writeFileSync(f,h)}else page(id,title+' | USETOOLBENCH',title+' information for USETOOLBENCH users.',body);}
+ for(const [id,title,body] of info){if(['about','privacy','terms'].includes(id))continue;const f=path.join(root,id,'index.html');if(fs.existsSync(f)){let h=fs.readFileSync(f,'utf8');h=h.replace(/<h1[^>]*>[\s\S]*?<\/h1>/i,m=>m+'<section class="publisher-information">'+body+'</section>');fs.writeFileSync(f,h)}else page(id,title,title+' information for USETOOLBENCH users.',body);}
  const links=[['about','About'],['privacy','Privacy'],['terms','Terms'],['contact','Contact'],['disclaimer','Disclaimer'],['cookie-policy','Cookie Policy'],['editorial-policy','Editorial Policy'],['help','Help & FAQ']];
  const footer='<footer style="padding:24px;text-align:center;border-top:1px solid #ddd"><nav aria-label="Website information" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">'+links.map(([id,title])=>'<a href="/'+id+'/">'+esc(title)+'</a>').join('')+'</nav><p>© USETOOLBENCH</p></footer>';
  const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){walk(f);continue}if(e.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');h=/<footer\b/i.test(h)?h.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/i,()=>footer):h.replace('</body>',()=>footer+'</body>');fs.writeFileSync(f,h)}};walk(root);
@@ -1173,7 +1173,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const f=path.join(root,id,'index.html');if(!fs.existsSync(f))continue;
  let h=fs.readFileSync(f,'utf8');
  if(['about','privacy','terms'].includes(id))h=h.replace(/<section class="publisher-information">[\s\S]*?<\/section>/gi,'');
- h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,'<header><a href="/">USETOOLBENCH</a></header>');
+ if(id==='contact'){h=h.replace(/<body([^>]*)>\s*<nav\b[^>]*>[\s\S]*?<\/nav>/i,'<body$1><nav aria-label="Main navigation"><a href="/">USETOOLBENCH</a></nav>');}else h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,'<header><a href="/">USETOOLBENCH</a></header>');
  h=h.replace(/<title>([\s\S]*?) \| USETOOLBENCH \| USETOOLBENCH<\/title>/i,'<title>$1 | USETOOLBENCH</title>');
  h=h.replace(/<h1>([^<]+) \| USETOOLBENCH<\/h1>/i,'<h1>$1</h1>');
  h=h.replace('</head>','<style>body #ut-tool-display-ad,body #ut-responsive-ad,body #ut-home-secondary-ad{display:none!important}</style></head>');
@@ -1188,4 +1188,21 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=h.replace(/<h2\b[^>]*>\s*Explore more tools\s*<\/h2>[\s\S]*?(?=<\/main>)/gi,'');
  if(/<h2\b[^>]*>\s*Explore more tools\s*<\/h2>/i.test(h))throw Error('Unexpected tool directory: '+id);
  fs.writeFileSync(f,h);
+ }
+
+ // Validate the finished publisher documents, not merely the intermediate templates.
+ {
+ const ids=['about','privacy','terms','contact','disclaimer','cookie-policy','editorial-policy','help'];
+ for(const id of ids){
+ const f=path.join(root,id,'index.html');
+ if(!fs.existsSync(f))throw Error('Missing publisher page: '+id);
+ const h=fs.readFileSync(f,'utf8');
+ const main=h.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)?.[0]||'';
+ const footer=h.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0]||'';
+ const headings=[...main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map(m=>m[1].replace(/<[^>]*>/g,'').trim().toLowerCase());
+ if(!main||!/<h1\b/i.test(main)||headings.length!==new Set(headings).size||ids.some(x=>!footer.includes('href="/'+x+'/"'))||/Explore more tools/.test(main))throw Error('Invalid publisher layout: '+id);
+ if(id==='privacy'&&(!h.includes('id="ut-privacy-accept"')||!h.includes('id="ut-privacy-reject"')))throw Error('Missing privacy preference controls');
+ if(id==='contact'&&!h.includes('id="contact-form"'))throw Error('Missing contact form');
+ console.log('Publisher page validated: '+id);
+ }
  }
