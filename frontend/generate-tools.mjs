@@ -1281,3 +1281,15 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  console.log('Original worked ERP scenarios added: '+Object.keys(scenarios).length+'; publisher ad placements removed from '+policyIds.length+' information pages');
  }
+
+ // Generate an accessible HTML directory from actual published sitemap routes.
+ {
+ const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+ const routes=[...new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>{try{const u=new URL(m[1]);return u.origin===new URL(base).origin?u.pathname:null}catch{return null}}).filter(p=>p&&p!=='/site-map/'&&fs.existsSync(path.join(root,p,'index.html'))))].sort();
+ const links=routes.map(p=>'<li><a href="'+esc(p)+'">'+esc(p==='/'?'Home':p.split('/').filter(Boolean).map(x=>x.replace(/-/g,' ')).join(' / '))+'</a></li>').join('');
+ page('site-map','Website Sitemap','Browse published USETOOLBENCH tools, learning resources and information pages.','<p>Find a published page by topic using this directory.</p><ul>'+links+'</ul>');
+ const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){walk(f);continue}if(e.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');if(!h.includes('href="/site-map/"'))h=h.replace(/<\/footer>/i,'<p><a href="/site-map/">Website sitemap</a></p></footer>');fs.writeFileSync(f,h)}};
+ walk(root);
+ const url=base+'/site-map/';
+ if(!sitemap.includes('<loc>'+url+'</loc>'))fs.writeFileSync(path.join(root,'sitemap.xml'),sitemap.replace('</urlset>','<url><loc>'+url+'</loc></url></urlset>'));
+ }
