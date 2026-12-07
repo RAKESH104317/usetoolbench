@@ -1349,3 +1349,30 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: '+origin+'/sitemap.xml\n');
  console.log('Final sitemap discovery audit: '+JSON.stringify({included:seen.size,excluded}));
  }
+
+
+ // Original practical guides with explicit limitations and publisher attribution.
+ {
+ const guides=[
+ ['pdf-editing-checklist','How to check an edited PDF before sharing','PDF editing',[
+ ['Keep the original','Save a separate copy before making changes. A signed PDF may lose signature validity after editing; ask the issuer for a corrected document when authenticity matters.'],
+ ['Check text and layout','Open the edited file in a second PDF reader. Select a sentence, copy it into a text editor and compare it with the intended text. A scanned page may require OCR, and a flattened annotation may not be selectable.'],
+ ['Check privacy','Covering text with a white rectangle is not secure redaction. Sensitive information may remain in the underlying file. Use a verified redaction workflow and inspect the result before disclosure.'],
+ ['Practical exercise','Use a fictional two-page document. Add a note on page one, leave page two unchanged, export a copy, compare page count and orientation, and print a preview. If any check fails, retain the original and repeat the edit.']]],
+ ['calculator-result-checklist','How to verify online calculator results','Calculator accuracy',[
+ ['Check units','Convert inputs to consistent units before calculating. For example, 175 centimeters is 1.75 meters. Mixing units can produce a result that looks plausible but is incorrect.'],
+ ['Work a simple example','For an amount of 1,000 and a rate of 18 percent, the added amount is 180 and the total is 1,180. If 1,180 already includes the tax, divide by 1.18 to recover 1,000.'],
+ ['Check assumptions','Loan examples may assume fixed interest, monthly payments and no additional fees. Actual lender terms can differ. Tax and health calculators are educational and do not replace professional advice.'],
+ ['Practical exercise','Test a zero rate, a typical rate and a decimal input. Compare the results with manual arithmetic and check rounding. Report discrepancies with the inputs and expected result, without sharing private information.']]]
+ ];
+ const sitemapFile=path.join(root,'sitemap.xml');let sitemap=fs.readFileSync(sitemapFile,'utf8');
+ for(const [id,title,topic,sections] of guides){
+ const body='<article><p>USETOOLBENCH editorial team · Original practical guide · '+esc(topic)+'</p>'+sections.map(([h,p])=>'<h2>'+esc(h)+'</h2><p>'+esc(p)+'</p>').join('')+'<p><a href="/editorial-policy/">Editorial policy</a> · <a href="/contact/">Report a correction</a> · <a href="/tools/">Browse tools</a></p></article>';
+ page(id,title,'Practical steps, examples and limitations for '+topic.toLowerCase()+'.',body);
+ const url=base+'/'+id+'/';if(!sitemap.includes('<loc>'+url+'</loc>'))sitemap=sitemap.replace('</urlset>','<url><loc>'+url+'</loc></url></urlset>');
+ }
+ fs.writeFileSync(sitemapFile,sitemap);
+ const home=path.join(root,'index.html');let h=fs.readFileSync(home,'utf8');
+ const links='<section aria-label="Practical guides"><h2>Practical guides</h2><ul>'+guides.map(([id,title])=>'<li><a href="/'+id+'/">'+esc(title)+'</a></li>').join('')+'</ul></section>';
+ h=h.replace(/<\/main>/i,()=>links+'</main>');if(!h.includes('aria-label="Practical guides"'))h=h.replace(/<\/body>/i,()=>links+'</body>');fs.writeFileSync(home,h);
+ }
