@@ -1206,3 +1206,10 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  console.log('Publisher page validated: '+id);
  }
  }
+
+ // Learning pages use the subject menu instead of redundant Home breadcrumbs.
+ {
+ const dir=path.join(root,'learn');
+ const clean=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){clean(f);continue}if(e.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');h=h.replace(/<nav\b[^>]*aria-label=["']Breadcrumb["'][^>]*>[\s\S]*?<\/nav>/gi,'');fs.writeFileSync(f,h);}};
+ clean(dir);
+ }
