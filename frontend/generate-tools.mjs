@@ -1147,3 +1147,18 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const activeScript='<script>document.querySelectorAll(".ut-lesson-nav a").forEach(a=>{if(a.getAttribute("href")===location.pathname)a.setAttribute("aria-current","location")});</script>';
  const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(e.name==='index.html'){let h=fs.readFileSync(f,'utf8');h=h.replace('</body>',()=>activeScript+'</body>');write(f,h)}}};walk(path.join(root,'learn'));
  }
+
+ // Course landing displays first lesson, not a duplicate chapter directory.
+ {
+ const slugify=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const courses=[...Object.entries(utCourses).map(([subject,chapters])=>[subject,slugify(chapters[0][0])]),['excel',excelChapters[0][0]]];
+ for(const [subject,first] of courses){
+ const dir=path.join(root,'learn',subject),file=path.join(dir,'index.html'),firstFile=path.join(dir,first,'index.html');
+ let home=fs.readFileSync(file,'utf8'),lesson=fs.readFileSync(firstFile,'utf8');
+ const article=lesson.match(/<article\b[^>]*>[\s\S]*?<\/article>/i);
+ if(!article)throw Error('First lesson article missing '+subject);
+ home=home.replace(/<article\b[^>]*>[\s\S]*?<\/article>/i,()=>article[0]);
+ home=home.replace('</body>',()=>'<script>const firstChapter=document.querySelector("aside .ut-lesson-nav a");if(firstChapter)firstChapter.setAttribute("aria-current","location");</script></body>');
+ fs.writeFileSync(file,home);
+ }
+ }
