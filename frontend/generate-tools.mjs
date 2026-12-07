@@ -1511,3 +1511,20 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=h.replace(/<\/body>/i,()=>section+'</body>');fs.writeFileSync(f,h);
  }
  }
+
+
+ // Additional original editorial material for document and learning utilities.
+ {
+ const guides={
+ 'pdf-editor':['Verify a PDF edit before submission','Use a copy of a two-page document. Add a correction to page two, export it, reopen the result in a separate viewer and compare both pages with the original. Search for a sentence that was not edited to check whether existing text remains searchable.','Understand redaction limitations','Covering text with a white rectangle is not secure redaction. Underlying text or metadata may remain recoverable. Use a dedicated verified redaction workflow for confidential information. Editing a digitally signed document can invalidate its signature.'],
+ 'pdf-to-word':['Check conversion accuracy','Convert a sample containing a heading, a three-column table and a numbered list. Compare the converted document with the source, checking column alignment, merged cells and page breaks. A scanned PDF may require OCR before its text becomes editable.','Review before distribution','Check names, decimal points and dates against the original. Recreate complex tables manually if necessary. Keep the source PDF and avoid treating a converted file as an exact reproduction.'],
+ 'jpg-to-png':['Choose the right image format','JPEG is often compact for photographs; PNG uses lossless compression and supports transparency. Converting an existing JPEG to PNG does not restore detail already lost through JPEG compression.','Test the output','Convert a sample screenshot and compare its dimensions with the source. Inspect text edges at full size and compare file sizes. A PNG may be larger than the original JPEG, so choose the format required by the receiving application.'],
+ 'learn':['Practice a purchase reconciliation','Create fictional purchase order quantities of 10 and 15 units. Record receipts of 8 and 15 units and calculate outstanding quantities of 2 and 0. In a spreadsheet, subtract received quantity from ordered quantity. In SQL, aggregate receipt lines by their base document and line before joining to purchase order lines.','Check exceptions','Test partial receipts, canceled receipts and multiple receipts against one order line. Compare results with the document flow in a test company. Do not update production database tables directly.']
+ };
+ for(const [slug,e] of Object.entries(guides)){
+ const f=path.join(root,slug,'index.html');if(!fs.existsSync(f)){console.warn('Editorial target absent: '+slug);continue}
+ let h=fs.readFileSync(f,'utf8');if(h.includes('id="ut-editorial-practice"'))continue;
+ const block='<section id="ut-editorial-practice" style="max-width:900px;margin:24px auto;padding:16px;line-height:1.7"><h2>'+esc(e[0])+'</h2><p>'+esc(e[1])+'</p><h3>'+esc(e[2])+'</h3><p>'+esc(e[3])+'</p></section>';
+ h=h.replace(/<\/body>/i,()=>block+'</body>');fs.writeFileSync(f,h);
+ }
+ }
