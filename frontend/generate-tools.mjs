@@ -1127,3 +1127,8 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  const sm=path.join(root,'sitemap.xml');let xml=fs.readFileSync(sm,'utf8');for(const url of urls)if(!xml.includes('<loc>'+url+'</loc>'))xml=xml.replace('</urlset>','<url><loc>'+url+'</loc></url></urlset>');fs.writeFileSync(sm,xml);
  }
+
+ // Learning-only header: keep brand, move utility and policy navigation out of header.
+ {
+ const clean=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){clean(f);continue}if(e.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,()=>'<header style="padding:12px 24px;background:white"><a href="/" style="font-weight:800;color:#087d56;text-decoration:none">USETOOLBENCH</a></header>');fs.writeFileSync(f,h)}};clean(path.join(root,'learn'));
+ }
