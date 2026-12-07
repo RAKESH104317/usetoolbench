@@ -1433,3 +1433,22 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=/<\/main>/i.test(h)?h.replace(/<\/main>/i,()=>block+'</main>'):h.replace(/<\/body>/i,()=>block+'</body>');fs.writeFileSync(f,h);
  }
  }
+
+
+ // Final readiness pass: remove the redundant homepage ad and its embedded script.
+ {
+ const f=path.join(root,'index.html');let h=fs.readFileSync(f,'utf8');
+ h=h.replace(/<aside\b(?=[^>]*\bid="ut-home-secondary-ad")[^>]*>[\s\S]*?<\/aside>/gi,'');
+ if(h.includes('id="ut-home-secondary-ad"'))throw Error('Redundant homepage ad remains');
+ fs.writeFileSync(f,h);
+ // Optimize only static, noncritical images; never change upload previews or editor canvases.
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry);if(!name.endsWith('.html'))continue;
+ const file=path.join(root,name);let html=fs.readFileSync(file,'utf8');
+ html=html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<img\b[^>]*>/gi,tag=>{
+ if(!/^<img\b/i.test(tag)||/\b(?:hidden|loading|fetchpriority)\b/i.test(tag)||/\bid\s*=/i.test(tag)||!/\bsrc\s*=\s*["'][^"']+\.(?:png|jpe?g|webp|avif)(?:\?[^"']*)?["']/i.test(tag))return tag;
+ return tag.replace(/\s*\/?>$/,end=>' decoding="async"'+end);
+ });
+ fs.writeFileSync(file,html);
+ }
+ }
