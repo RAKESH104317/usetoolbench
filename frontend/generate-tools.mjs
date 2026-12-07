@@ -1155,3 +1155,14 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){walk(f);continue}if(e.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');h=/<footer\b/i.test(h)?h.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/i,()=>footer):h.replace('</body>',()=>footer+'</body>');fs.writeFileSync(f,h)}};walk(root);
  const sm=path.join(root,'sitemap.xml');let xml=fs.readFileSync(sm,'utf8');for(const [id] of links){const url=base+'/'+id+'/';if(fs.existsSync(path.join(root,id,'index.html'))&&!xml.includes('<loc>'+url+'</loc>'))xml=xml.replace('</urlset>','<url><loc>'+url+'</loc></url></urlset>');}fs.writeFileSync(sm,xml);
  }
+
+ // Information pages: no unrelated tool directories, preserve consent scripts and controls.
+ {
+ for(const id of ['about','privacy','terms','contact','disclaimer','cookie-policy','editorial-policy','help']){
+ const f=path.join(root,id,'index.html');if(!fs.existsSync(f))continue;
+ let h=fs.readFileSync(f,'utf8');
+ h=h.replace(/<h2\b[^>]*>\s*Explore more tools\s*<\/h2>\s*<nav\b[^>]*>[\s\S]*?<\/nav>/gi,'').replace(/<section\b[^>]*aria-label="Related resources"[^>]*>[\s\S]*?<\/section>/gi,'');
+ h=h.replace('</head>','<style id="ut-policy-layout">main{max-width:850px!important;margin:32px auto!important;padding:24px!important;line-height:1.75}main h1{font-size:clamp(26px,4vw,38px)}main h2{font-size:22px;margin-top:28px}main p{max-width:75ch}footer nav a{padding:6px 8px;display:inline-block} @media(max-width:600px){main{margin:12px auto!important;padding:16px!important}}</style></head>');
+ fs.writeFileSync(f,h);
+ }
+ }
