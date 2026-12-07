@@ -1126,3 +1126,24 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  let home=nav.replace(/<section id="chapter-(\d+)"[^>]*>[\s\S]*?<\/section>/g,(_,n)=>Number(n)===0?overview:'');fs.writeFileSync(f,home);
  }
  }
+
+ // Extend single-topic navigation to Excel and standardize SAP subject sidebars.
+ {
+ const write=(f,h)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,h)};
+ const controls=(urls,i,home)=>'<nav class="ut-chapter-controls" aria-label="Chapter navigation"><a class="ut-chapter-step" href="'+(urls[i-1]||home)+'">‹ Previous</a><a class="ut-chapter-step" href="'+(urls[i+1]||home)+'">Next ›</a></nav>';
+ const excelDir=path.join(root,'learn','excel'),excelFile=path.join(excelDir,'index.html');
+ let excel=fs.readFileSync(excelFile,'utf8');const excelUrls=excelChapters.map(c=>'/learn/excel/'+c[0]+'/');
+ const exPattern=/<section id="excel-([^"]+)"[^>]*>[\s\S]*?<\/section>/g;
+ const exSections=[...excel.matchAll(exPattern)];
+ if(exSections.length!==excelChapters.length)throw Error('Excel chapter count mismatch');
+ excel=excel.replace(/href="#excel-([^"]+)"/g,(_,id)=>'href="/learn/excel/'+id+'/"');
+ excelChapters.forEach((c,i)=>{let out=excel.replace(exPattern,(m,id)=>id===c[0]?controls(excelUrls,i,'/learn/excel/')+m+controls(excelUrls,i,'/learn/excel/'):'');out=out.replace(/<title>[^<]*<\/title>/i,()=>'<title>'+esc(c[1])+' | Excel Tutorial | USETOOLBENCH</title>').replace(/<h1>[^<]*<\/h1>/i,()=>'<h1>'+esc(c[1])+'</h1>').replace(/<link rel="canonical" href="[^"]*"/i,()=>'<link rel="canonical" href="'+base+excelUrls[i]+'"');write(path.join(excelDir,c[0],'index.html'),out)});
+ write(excelFile,excel.replace(exPattern,(_,id)=>id===excelChapters[0][0]?'<h2>Choose an Excel chapter</h2><p>Select a topic from the chapter menu.</p>':''));
+ for(const [subject,topics,label] of [['sap-b1',b1Topics,'SAP Business One'],['sap-s4hana',sapModules,'SAP S/4HANA']]){
+ const dir=path.join(root,'learn',subject),home='/learn/'+subject+'/',urls=topics.map(c=>home+c[0].toLowerCase()+'/');
+ const sidebar='<aside><h2>'+label+'</h2><nav class="ut-lesson-nav"><a href="'+home+'">Course overview</a>'+topics.map((c,i)=>'<a href="'+urls[i]+'">'+esc(c[1])+'</a>').join('')+'</nav></aside>';
+ const visit=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){visit(f);continue}if(e.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');const route=home+path.relative(dir,d).split(path.sep).filter(Boolean).join('/')+(d===dir?'':'/');const i=urls.indexOf(route);if(!h.includes('class="lesson-layout"')){h=h.replace(/(<main[^>]*>)([\s\S]*?)(<\/main>)/i,(_,a,b,c)=>a+'<div class="lesson-layout">'+sidebar+'<article>'+(i>=0?controls(urls,i,home):'')+b+(i>=0?controls(urls,i,home):'')+'</article></div>'+c)}write(f,h)}};visit(dir);
+ }
+ const activeScript='<script>document.querySelectorAll(".ut-lesson-nav a").forEach(a=>{if(a.getAttribute("href")===location.pathname)a.setAttribute("aria-current","location")});</script>';
+ const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(e.name==='index.html'){let h=fs.readFileSync(f,'utf8');h=h.replace('</body>',()=>activeScript+'</body>');write(f,h)}}};walk(path.join(root,'learn'));
+ }
