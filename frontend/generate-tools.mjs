@@ -1376,3 +1376,21 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const links='<section aria-label="Practical guides"><h2>Practical guides</h2><ul>'+guides.map(([id,title])=>'<li><a href="/'+id+'/">'+esc(title)+'</a></li>').join('')+'</ul></section>';
  h=h.replace(/<\/main>/i,()=>links+'</main>');if(!h.includes('aria-label="Practical guides"'))h=h.replace(/<\/body>/i,()=>links+'</body>');fs.writeFileSync(home,h);
  }
+
+
+ // Final policy discovery and homepage structured data verification.
+ {
+ const origin='https://usetoolbench.in', home=path.join(root,'index.html');
+ const policies=['terms','disclaimer','privacy','about','contact'];
+ for(const id of policies)if(!fs.existsSync(path.join(root,id,'index.html')))throw Error('Missing policy: '+id);
+ let h=fs.readFileSync(home,'utf8');
+ const schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':origin+'/#organization',name:'USETOOLBENCH',url:origin+'/'},{'@type':'WebSite','@id':origin+'/#website',name:'USETOOLBENCH',url:origin+'/',inLanguage:'en',publisher:{'@id':origin+'/#organization'}}]};
+ if(!h.includes(origin+'/#website'))h=h.replace(/<\/head>/i,()=>'<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script></head>');
+ const links='<nav aria-label="Website policies"><a href="/terms/">Terms of Service</a> · <a href="/disclaimer/">Disclaimer</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a></nav>';
+ if(!h.includes('aria-label="Website policies"'))h=/<\/footer>/i.test(h)?h.replace(/<\/footer>/i,()=>links+'</footer>'):h.replace(/<\/body>/i,()=>'<footer>'+links+'</footer></body>');
+ fs.writeFileSync(home,h);
+ const f=path.join(root,'sitemap.xml');let xml=fs.readFileSync(f,'utf8');
+ for(const id of policies){const url=origin+'/'+id+'/';if(!xml.includes('<loc>'+url+'</loc>')&&!xml.includes('<loc>'+origin+'/'+id+'</loc>')){const p=fs.readFileSync(path.join(root,id,'index.html'),'utf8');if(!/<meta\b[^>]*content=["'][^"']*\bnoindex\b/i.test(p))xml=xml.replace('</urlset>','<url><loc>'+url+'</loc></url></urlset>');}}
+ fs.writeFileSync(f,xml);
+ console.log('Verified policy files and homepage discovery markup');
+ }
