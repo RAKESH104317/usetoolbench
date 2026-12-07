@@ -1493,3 +1493,21 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  console.log('Legacy advertising placements removed for review: '+removed);
  }
+
+
+ // Original worked examples for core utility landing pages, not generic word-count padding.
+ {
+ const examples={
+ 'gst-calculator':['Check inclusive and exclusive GST','For a taxable value of ₹2,500 at an illustrative 18% rate, GST is ₹450 and the invoice total is ₹2,950. If ₹2,950 already includes GST, divide by 1.18 to recover ₹2,500. For an eligible intrastate supply, the illustrative tax splits into ₹225 CGST and ₹225 SGST; an interstate supply generally uses IGST. Confirm classification, place of supply and applicable rates before filing.','Reconcile the invoice','Calculate each line using its applicable rate rather than applying one rate to mixed goods. Compare taxable value, discounts and tax with the original invoice. A rounding difference should be investigated using the invoicing system’s rounding policy.'],
+ 'emi-calculator':['Compare loan terms','For a ₹100,000 loan at 12% nominal annual interest with monthly reducing-balance payments over 12 months, the approximate EMI is ₹8,885. Over 24 months it is approximately ₹4,707. The longer term lowers the monthly payment but increases total interest. These estimates exclude fees and insurance.','Check the lender schedule','Compare the first month’s interest of ₹1,000 with the lender’s amortization table. Subtract interest from the installment to obtain principal repaid. Check processing fees, floating rates, prepayment conditions and the actual annual percentage rate separately.'],
+ 'percentage-calculator':['Distinguish percentage change from percentage points','A rate rising from 20% to 25% increases by five percentage points, or 25% relative to the original rate. A price falling from ₹800 to ₹600 falls by 25%; returning to ₹800 requires a 33.33% increase.','Verify the denominator','For a percentage change, use the original value as the denominator. For a share of a total, use the total instead. A zero original value makes ordinary relative percentage change undefined.'],
+ 'file-size-guide':['Plan an upload size budget','A portal with a 2 MB limit may reject a file that another application reports as 2 MB because of rounding or decimal versus binary units. Aim below the limit and verify the exact byte count in file properties. For a ten-page scan, inspect whether one unusually detailed page accounts for most of the size.','Preserve readable evidence','For scanned documents, test a lower image resolution on a copy. Check small text, signatures and stamps at normal viewing size. For text PDFs, preserve searchable text rather than converting every page to a bitmap. Keep the original document for future use.'],
+ 'ai':['Practice with a fictional reconciliation','Ask the assistant to compare fictional invoice amounts of 1200, 800 and 450 with receipts of 1200 and 800. The expected unpaid amount is 450. Ask it to explain the matching assumptions and how duplicate receipt references would change the procedure.','Check output independently','Use synthetic identifiers instead of customer names or confidential records. If the assistant suggests SQL, inspect joins for duplicate rows and run read-only queries against a test database. A plausible explanation is not evidence that a live system was checked.']
+ };
+ for(const [slug,e] of Object.entries(examples)){
+ const f=path.join(root,slug,'index.html');if(!fs.existsSync(f)){console.warn('Editorial target absent: '+slug);continue}
+ let h=fs.readFileSync(f,'utf8');if(h.includes('id="ut-worked-example-review"'))continue;
+ const section='<section id="ut-worked-example-review" style="max-width:900px;margin:24px auto;padding:16px;line-height:1.7"><h2>'+esc(e[0])+'</h2><p>'+esc(e[1])+'</p><h3>'+esc(e[2])+'</h3><p>'+esc(e[3])+'</p><p><a href="/blog/">Practical guides</a> · <a href="/editorial-policy/">Editorial standards</a></p></section>';
+ h=h.replace(/<\/body>/i,()=>section+'</body>');fs.writeFileSync(f,h);
+ }
+ }
