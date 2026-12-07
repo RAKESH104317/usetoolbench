@@ -1394,3 +1394,14 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(f,xml);
  console.log('Verified policy files and homepage discovery markup');
  }
+
+
+ // Dedicated editorial index, using existing published practical guides.
+ {
+ const entries=[['pdf-editing-checklist','How to check an edited PDF before sharing'],['calculator-result-checklist','How to verify online calculator results']].filter(([id])=>fs.existsSync(path.join(root,id,'index.html')));
+ if(entries.length){
+ page('blog','USETOOLBENCH Blog and Practical Guides','Practical tutorials on PDF editing, calculator accuracy and safe document workflows.','<p>Learn how to use online tools, check results and protect your documents.</p><ul>'+entries.map(([id,t])=>'<li><a href="/'+id+'/">'+esc(t)+'</a></li>').join('')+'</ul><p><a href="/editorial-policy/">Editorial policy</a></p>');
+ const f=path.join(root,'sitemap.xml');let xml=fs.readFileSync(f,'utf8');if(!xml.includes('<loc>https://usetoolbench.in/blog/</loc>'))xml=xml.replace('</urlset>','<url><loc>https://usetoolbench.in/blog/</loc></url></urlset>');fs.writeFileSync(f,xml);
+ const home=path.join(root,'index.html');let h=fs.readFileSync(home,'utf8');if(!h.includes('href="/blog/"'))h=h.replace(/<\/body>/i,()=>'<nav aria-label="Articles"><a href="/blog/">Blog and practical guides</a></nav></body>');fs.writeFileSync(home,h);
+ }
+ }
