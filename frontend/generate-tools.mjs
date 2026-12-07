@@ -1405,3 +1405,31 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const home=path.join(root,'index.html');let h=fs.readFileSync(home,'utf8');if(!h.includes('href="/blog/"'))h=h.replace(/<\/body>/i,()=>'<nav aria-label="Articles"><a href="/blog/">Blog and practical guides</a></nav></body>');fs.writeFileSync(home,h);
  }
  }
+
+
+ // Expand specifically flagged landing pages with task-specific visible guidance.
+ {
+ const sections={
+ 'file-size-guide':[
+ ['Choose a target before compressing','Read the upload instructions carefully. A portal may specify both a maximum file size and a required format, such as JPEG or PDF. A file that is smaller than the limit can still be rejected if its dimensions, extension or page count are wrong. Keep an untouched copy of the source.'],
+ ['Image compression example','Suppose a photograph is 240 KB and the portal accepts at most 50 KB. Start by reducing unnecessary pixel dimensions while keeping the original aspect ratio. Then reduce JPEG quality gradually and inspect the face, signature or text at normal viewing size. A target of 50 KB requires roughly a 79 percent reduction from 240 KB. Do not stretch the image to fit a square unless the portal requires that crop.'],
+ ['PDF compression example','A scanned PDF containing ten pages may be large because every page is stored as an image. A text-based PDF of the same length may be much smaller. For scans, reduce image resolution carefully; for text PDFs, preserve selectable text where possible. Avoid converting every page into a screenshot merely to reduce size. Check signatures, hyperlinks and form fields after conversion.'],
+ ['Troubleshooting and verification','If the result is still too large, reduce image dimensions or quality in small steps. If text becomes blurry, return to the original rather than repeatedly compressing an already degraded copy. Open the exported document, check all pages, verify its actual byte size in file properties and confirm the required format. Never upload confidential identity documents to an unfamiliar service without reviewing its privacy practices.']],
+ 'ai':[
+ ['Use AI for a defined task','Start with a clear objective and the format you need. For example, ask for a short explanation of a spreadsheet formula, a draft checklist or a SQL query using fictional table names. State the software version and constraints. Do not assume an answer is correct simply because it sounds confident.'],
+ ['Practical SAP example','For a purchase order report, describe whether you need open quantities, delivery status or invoice matching. In SAP Business One on SQL Server, OPOR contains purchase order headers and POR1 contains rows. Ask for a read-only SELECT using DocEntry as the join key. Verify column names in your own database, test in a nonproduction environment and compare a known purchase order with the application. Never execute generated UPDATE or DELETE statements against production without an approved change process.'],
+ ['Protect private information','Replace customer names, account numbers, credentials, employee records and confidential prices with fictional examples. Do not paste API keys or passwords. If a task involves personal, legal, medical or financial decisions, treat generated information as a starting point and consult appropriate qualified sources.'],
+ ['Verify and improve the answer','Check calculations manually with small inputs. For code, run a minimal test and inspect error messages. For factual answers, consult the relevant primary documentation. If the assistant cannot access a current source or a live system, do not interpret its response as verified live information. Ask for assumptions and limitations explicitly.']],
+ 'learn':[
+ ['Choose a learning path','Start with the skill that matches your work. Excel is useful for reconciliation and tabular reporting; SQL helps retrieve structured data; HTML and CSS describe web content and presentation; JavaScript adds behavior; Python can automate repeatable calculations. SAP Business One learning combines business documents, inventory controls and accounting.'],
+ ['Practice Excel and SQL together','Create a fictional sales table with three columns: product, quantity and unit price. Enter Pen, 12 and 15 in the first row. In Excel multiply quantity by price to obtain 180. In SQL use SELECT Quantity * UnitPrice AS LineTotal FROM SalesPractice. Add a second row and compare totals using SUM. This exercise teaches both row-level calculations and aggregation without requiring real customer data.'],
+ ['Understand SAP Business One document flow','A purchase request and purchase order generally do not post a financial journal entry. Under perpetual inventory, a goods receipt PO generally debits inventory and credits a goods received clearing account. An A/P invoice clears the receipt liability and credits the vendor, subject to configuration, tax and price differences. An outgoing payment debits the vendor and credits bank. Practice with a test company and inspect the actual journal entries.'],
+ ['Build a repeatable study routine','Read one concept, reproduce a small example, change an input and explain why the output changes. Record mistakes and repeat the exercise without copying the answer. For SAP and SQL practice use test data and read-only queries. Progress to more complex reports only after you can reconcile a simple result with the original document.']]
+ };
+ for(const [id,items] of Object.entries(sections)){
+ const f=path.join(root,id,'index.html');if(!fs.existsSync(f)){console.warn('Content target missing: '+id);continue}
+ let h=fs.readFileSync(f,'utf8');if(h.includes('id="ut-practical-depth"'))continue;
+ const block='<section id="ut-practical-depth" style="max-width:960px;margin:24px auto;padding:20px;line-height:1.7"><h2>Practical guidance and worked examples</h2>'+items.map(([t,p])=>'<h3>'+esc(t)+'</h3><p>'+esc(p)+'</p>').join('')+'<p><a href="/editorial-policy/">Editorial policy</a> · <a href="/blog/">More practical guides</a></p></section>';
+ h=/<\/main>/i.test(h)?h.replace(/<\/main>/i,()=>block+'</main>'):h.replace(/<\/body>/i,()=>block+'</body>');fs.writeFileSync(f,h);
+ }
+ }
