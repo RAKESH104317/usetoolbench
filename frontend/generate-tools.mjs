@@ -1329,3 +1329,23 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(path.join(root,'seo-accessibility-audit.json'),JSON.stringify(report,null,2));
  console.log('Final accessibility and link audit: '+JSON.stringify(report));
  }
+
+
+ // Final sitemap discovery consistency: include only existing, indexable canonical pages.
+ {
+ const origin='https://usetoolbench.in', f=path.join(root,'sitemap.xml');
+ const xml=fs.readFileSync(f,'utf8'), seen=new Set(), excluded=[];
+ const clean=xml.replace(/<url>[\s\S]*?<\/url>/g,entry=>{
+ const loc=entry.match(/<loc>([^<]+)<\/loc>/);if(!loc)return '';
+ try{const u=new URL(loc[1]);const p=path.resolve(root,'.'+decodeURIComponent(u.pathname),'index.html');
+ if(u.origin!==origin||!p.startsWith(path.resolve(root)+path.sep)||!fs.existsSync(p)||seen.has(u.href)){excluded.push(loc[1]);return ''}
+ const h=fs.readFileSync(p,'utf8');
+ if(/<meta\b[^>]*name=["'](?:robots|googlebot)["'][^>]*content=["'][^"']*\bnoindex\b/i.test(h)||/<meta\b[^>]*content=["'][^"']*\bnoindex\b[^"']*["'][^>]*name=["'](?:robots|googlebot)["']/i.test(h)){excluded.push(loc[1]);return ''}
+ seen.add(u.href);return entry;
+ }catch{excluded.push(loc[1]);return ''}
+ });
+ if(!seen.size)throw Error('Final sitemap has no indexable destinations');
+ fs.writeFileSync(f,clean);
+ fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: '+origin+'/sitemap.xml\n');
+ console.log('Final sitemap discovery audit: '+JSON.stringify({included:seen.size,excluded}));
+ }
