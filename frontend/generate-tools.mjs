@@ -1166,3 +1166,17 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(f,h);
  }
  }
+
+ // Final policy normalization: keep original established policies, preserve consent and contact functionality.
+ {
+ for(const id of ['about','privacy','terms','contact','disclaimer','cookie-policy','editorial-policy','help']){
+ const f=path.join(root,id,'index.html');if(!fs.existsSync(f))continue;
+ let h=fs.readFileSync(f,'utf8');
+ if(['about','privacy','terms'].includes(id))h=h.replace(/<section class="publisher-information">[\s\S]*?<\/section>/gi,'');
+ h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,'<header><a href="/">USETOOLBENCH</a></header>');
+ h=h.replace(/<title>([\s\S]*?) \| USETOOLBENCH \| USETOOLBENCH<\/title>/i,'<title>$1 | USETOOLBENCH</title>');
+ h=h.replace(/<h1>([^<]+) \| USETOOLBENCH<\/h1>/i,'<h1>$1</h1>');
+ h=h.replace('</head>','<style>body #ut-tool-display-ad,body #ut-responsive-ad,body #ut-home-secondary-ad{display:none!important}</style></head>');
+ fs.writeFileSync(f,h);
+ }
+ }
