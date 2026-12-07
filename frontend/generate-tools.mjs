@@ -1132,3 +1132,8 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  {
  const clean=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){clean(f);continue}if(e.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,()=>'<header style="padding:12px 24px;background:white"><a href="/" style="font-weight:800;color:#087d56;text-decoration:none">USETOOLBENCH</a></header>');fs.writeFileSync(f,h)}};clean(path.join(root,'learn'));
  }
+
+ // Site-wide compact generated-page header; retain functional navigation and footer policies.
+ {
+ const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){walk(f);continue}if(e.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');if(!/<header\b/i.test(h))continue;h=h.replace(/(<header\b[^>]*>)([\s\S]*?)(<\/header>)/i,(_,a,b,c)=>a+b.replace(/<a\b[^>]*href=["'](?:https:\/\/usetoolbench\.in)?\/(?:privacy|about|terms)\/?["'][^>]*>[\s\S]*?<\/a>/gi,'').replace(/(?:·\s*){2,}/g,'· ').replace(/·\s*(?=<\/nav>|$)/g,'')+c);fs.writeFileSync(f,h)}};walk(root);
+ }
