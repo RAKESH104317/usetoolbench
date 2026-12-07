@@ -1471,3 +1471,25 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(path.join(root,'content-inventory.json'),JSON.stringify({method:'Static HTML text estimate; not rendered visibility or AdSense eligibility',pages:rows},null,2));
  console.log('Editorial review candidates: '+rows.filter(x=>x.review).length+' of '+rows.length);
  }
+
+
+ // AdSense review mode: disable legacy advertising placements and network loaders.
+ {
+ let removed=0;
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry);if(!name.endsWith('.html'))continue;
+ const f=path.join(root,name);let h=fs.readFileSync(f,'utf8');
+ h=h.replace(/<(div|aside)\b(?=[^>]*\bid="ut-(?:responsive|home-secondary|tool-display|content|native)-ad")[^>]*>[\s\S]*?<\/\1>/gi,()=>{removed++;return ''});
+ h=h.replace(/<script\b[^>]*(?:src|data-ut-optional-src)=["']https?:\/\/(?:[^/"']+\.)?(?:bauval\.org|abscloud\.org|infolinks\.com|highperformanceformat\.com|profitablecpmrate\.com)\/[^"']*["'][^>]*>[\s\S]*?<\/script>/gi,'');
+ h=h.replace(/<script>\s*window\.utInitInfolinks=function\(\)\{[\s\S]*?<\/script>/gi,'');
+ // Lazy-load static images located after the first main section; keep first image eager.
+ let seen=0;
+ h=h.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<img\b[^>]*>/gi,tag=>{
+ if(!/^<img\b/i.test(tag)||!/\bsrc=["'][^"']+\.(?:png|jpe?g|webp|avif)(?:\?[^"']*)?["']/i.test(tag)||/\b(?:hidden|id|fetchpriority|loading)\s*=/i.test(tag))return tag;
+ if(++seen===1)return tag;
+ return tag.replace(/\s*\/?>$/,end=>' loading="lazy"'+end);
+ });
+ fs.writeFileSync(f,h);
+ }
+ console.log('Legacy advertising placements removed for review: '+removed);
+ }
