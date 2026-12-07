@@ -1452,3 +1452,22 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(file,html);
  }
  }
+
+
+ // Publish a transparent content inventory for editorial review, excluding scripts and navigation.
+ {
+ const rows=[];
+ for(const entry of fs.readdirSync(root,{recursive:true})){
+ const name=String(entry).split(path.sep).join('/');
+ if(!/(^|\/)index\.html$/.test(name)||/^(admin|auth|account|login|private)\//.test(name))continue;
+ const h=fs.readFileSync(path.join(root,name),'utf8');
+ if(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(h))continue;
+ const body=(h.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)||[])[1]||h;
+ const visible=body.replace(/<(script|style|nav|footer|head)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<!--[\s\S]*?-->/g,' ').replace(/<[^>]+>/g,' ').replace(/&(?:nbsp|amp|lt|gt|quot);/g,' ');
+ const words=(visible.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)||[]).length;
+ rows.push({url:'/'+name.replace(/index\.html$/,''),approximateWords:words,review:words<300});
+ }
+ rows.sort((a,b)=>a.approximateWords-b.approximateWords);
+ fs.writeFileSync(path.join(root,'content-inventory.json'),JSON.stringify({method:'Static HTML text estimate; not rendered visibility or AdSense eligibility',pages:rows},null,2));
+ console.log('Editorial review candidates: '+rows.filter(x=>x.review).length+' of '+rows.length);
+ }
