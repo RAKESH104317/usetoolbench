@@ -1086,3 +1086,9 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=h.replace(panel,()=>'<section class="panel">'+menu+'</section>');
  fs.writeFileSync(f,h);
  }
+
+ // Remove redundant automatic navigation from learning pages only.
+ {
+ const walkLearn=(dir)=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,entry.name);if(entry.isDirectory()){walkLearn(f);continue;}if(entry.name!=='index.html')continue;let h=fs.readFileSync(f,'utf8');h=h.replace(/<h2>Continue learning<\/h2>\s*<nav\b[^>]*>[\s\S]*?<\/nav>/gi,'');h=h.replace(/<section\b[^>]*aria-label="Related resources"[^>]*>[\s\S]*?<\/section>/gi,'');fs.writeFileSync(f,h);}};
+ walkLearn(path.join(root,'learn'));
+ }
