@@ -1076,3 +1076,13 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(f,h);
  }
  }
+
+ // Final normalization after all HTML transformations.
+ {
+ const f=path.join(root,'learn','index.html');let h=fs.readFileSync(f,'utf8');
+ const menu='<nav class="ut-lesson-nav" aria-label="Tutorials">'+[['sap-s4hana','SAP S/4HANA Modules'],...lessons.map(([slug,title])=>[slug,title+' Tutorial'])].map(([slug,title])=>'<a style="display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:56px;margin:0;padding:10px 12px;font-size:15px;font-weight:600;line-height:1.35;text-align:left;border:1px solid #dbe6f5;border-radius:8px;background:#fff;color:#244b7b;text-decoration:none" href="/learn/'+slug+'/">'+title+'</a>').join('')+'</nav>';
+ const panel=/<section class="panel">[\s\S]*?<\/section>/i;
+ if(!panel.test(h))throw Error('Learning directory panel missing');
+ h=h.replace(panel,()=>'<section class="panel">'+menu+'</section>');
+ fs.writeFileSync(f,h);
+ }
