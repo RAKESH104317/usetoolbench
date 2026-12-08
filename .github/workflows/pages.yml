@@ -52,6 +52,8 @@ jobs:
         env:
           VITE_BASE_PATH: /
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+      - name: SEO quality gate before deployment
+        run: node scripts/check-seo.cjs
       - name: Package PDF editor libraries locally
         run: |
           npm install --prefix frontend --no-save --package-lock=false pdf-lib@1.17.1 pdfjs-dist@4.10.38
