@@ -182,7 +182,7 @@ jobs:
             console.log('Mobile PDF upload, direct existing-text editing and download passed');
           } finally {await browser.close()}
           JS
-      - name: NOVA visibility and single discovery banner smoke test
+      - name: NOVA visibility and ad-free review smoke test
         timeout-minutes: 2
         run: |
           cd frontend
@@ -211,7 +211,7 @@ jobs:
             assert.equal(await page.evaluate(()=>localStorage.getItem('ut-cookie-consent-v1')),'accept');
             await page.goto('http://localhost:8766/',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>window.utOptionalStarted===true);
-            assert.equal(await page.locator('#ut-responsive-ad').isVisible(),true);
+            assert.equal(await page.locator('#ut-responsive-ad').count(),0);
 
             for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
               await page.setViewportSize(viewport);
@@ -230,19 +230,17 @@ jobs:
               await page.setViewportSize(viewport);
               for(const route of ['/','/tools/']){
                 await page.goto('http://localhost:8766'+route,{waitUntil:'domcontentloaded'});
-                assert.equal(await page.locator('#ut-responsive-ad').count(),1);
+                assert.equal(await page.locator('#ut-responsive-ad').count(),0);
                 assert.equal(await page.locator('#ut-adsterra-popunder').count(),0,'No click-triggered popunder');
                 const secondary=page.locator('#ut-home-secondary-ad iframe');
-                assert.equal(await secondary.count(),route==='/'?1:0);
-                if(route==='/')assert.ok((await secondary.getAttribute('srcdoc')).includes('62bafa1eb87b8cc86937c0f8bb63cd79'));
-                assert.equal(await page.locator('#ut-responsive-ad iframe[srcdoc]').count(),1);
-                assert.equal(await page.locator('#ut-responsive-ad').isVisible(),true);
+                assert.equal(await secondary.count(),0);
+                assert.equal(await page.locator('#ut-responsive-ad iframe[srcdoc]').count(),0);
+                assert.equal(await page.locator('#ut-responsive-ad').count(),0);
               }
               await page.goto('http://localhost:8766/gst-calculator/',{waitUntil:'domcontentloaded'});
               assert.equal(await page.locator('#ut-responsive-ad').count(),0);
               const isolated=page.locator('#ut-tool-display-ad iframe');
-              assert.equal(await isolated.count(),1);
-              assert.equal(await isolated.getAttribute('sandbox'),'allow-scripts');
+              assert.equal(await isolated.count(),0);
             }
             await page.goto('http://localhost:8766/',{waitUntil:'domcontentloaded'});
             assert.equal(await page.locator('#ut-clear-cookies,#ut-cookie-preferences,#ut-cookie-footer-actions').count(),0);
@@ -258,7 +256,7 @@ jobs:
             assert.equal(await page.locator('#ut-cookie-consent-popup').isVisible(),true);
             await page.locator('#ut-cookie-accept').click();
             assert.equal(await page.evaluate(()=>localStorage.getItem('ut-cookie-consent-v1')),'accept');
-            console.log('NOVA hidden; responsive discovery banner and isolated functional-page banner');
+            console.log('NOVA hidden; legacy ad placements absent; consent controls retained');
           } finally {await browser.close()}
           JS
       - name: Existing tool workflow regression tests
