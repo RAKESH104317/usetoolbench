@@ -129,7 +129,7 @@ if(!process.env.CONTACT_EMAIL||!process.env.RESEND_API_KEY||!process.env.CONTACT
 try{const d=p.data;const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.CONTACT_FROM,to:[process.env.CONTACT_EMAIL],reply_to:d.email,subject:'USETOOLBENCH: '+d.subject,text:'Name: '+d.name+'\nEmail: '+d.email+'\n\n'+d.message}),signal:AbortSignal.timeout(15000)});if(!r.ok)return res.status(502).json({error:'Delivery unavailable'});return res.json({ok:true})}catch{return res.status(502).json({error:'Delivery unavailable'})}
 });
 app.use('/api',(req,res)=>res.status(404).json({error:'API route not found'}));
-app.use(express.static(path.join(__dirname,'frontend','dist'),{dotfiles:'deny'}));
+app.use(express.static(path.join(__dirname,'frontend','dist'),{dotfiles:'deny',maxAge:'1h',etag:true,lastModified:true}));
 app.use((req,res)=>res.sendFile(path.join(__dirname,'frontend','dist','index.html')));
 app.use((err,req,res,next)=>{if(res.headersSent)return next(err);const status=err.status===413?413:err.status===400?400:500;res.status(status).json({error:status===413?'Request too large':status===400?'Invalid request':'Internal server error'});});
 async function init(){if(!process.env.DATABASE_URL){console.warn('DATABASE_URL not set; API will return database errors until configured.');return}const sql=fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8');for(const statement of sql.split(';').map(x=>x.trim()).filter(Boolean))await pool.query(statement);}
