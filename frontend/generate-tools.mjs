@@ -1376,8 +1376,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  fs.writeFileSync(sitemapFile,sitemap);
  const home=path.join(root,'index.html');let h=fs.readFileSync(home,'utf8');
- const links='<section aria-label="Practical guides"><h2>Practical guides</h2><ul>'+guides.map(([id,title])=>'<li><a href="/'+id+'/">'+esc(title)+'</a></li>').join('')+'</ul></section>';
- h=h.replace(/<\/main>/i,()=>links+'</main>');if(!h.includes('aria-label="Practical guides"'))h=h.replace(/<\/body>/i,()=>links+'</body>');fs.writeFileSync(home,h);
+ fs.writeFileSync(home,h);
  }
 
 
@@ -1405,7 +1404,6 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(entries.length){
  page('blog','USETOOLBENCH Blog and Practical Guides','Practical tutorials on PDF editing, calculator accuracy and safe document workflows.','<p>Learn how to use online tools, check results and protect your documents.</p><ul>'+entries.map(([id,t])=>'<li><a href="/'+id+'/">'+esc(t)+'</a></li>').join('')+'</ul><p><a href="/editorial-policy/">Editorial policy</a></p>');
  const f=path.join(root,'sitemap.xml');let xml=fs.readFileSync(f,'utf8');if(!xml.includes('<loc>https://usetoolbench.in/blog/</loc>'))xml=xml.replace('</urlset>','<url><loc>https://usetoolbench.in/blog/</loc></url></urlset>');fs.writeFileSync(f,xml);
- const home=path.join(root,'index.html');let h=fs.readFileSync(home,'utf8');if(!h.includes('href="/blog/"'))h=h.replace(/<\/body>/i,()=>'<nav aria-label="Articles"><a href="/blog/">Blog and practical guides</a></nav></body>');fs.writeFileSync(home,h);
  }
  }
 
