@@ -15,7 +15,7 @@ function renderLayout({ title, description, body, current }) {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body class="tool-page-body">
     <header class="topbar">
@@ -32,7 +32,7 @@ function renderLayout({ title, description, body, current }) {
     <main class="page-shell">
       ${body}
     </main>
-    <script src="/assets/script.js"></script>
+    <script src="/script.js"></script>
   </body>
 </html>`;
 }
@@ -157,7 +157,7 @@ function renderPdfEditorPage() {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/assets/pdf-editor.css" />
+    <link rel="stylesheet" href="/pdf-editor.css" />
   </head>
   <body class="pdf-editor-page">
     <header class="editor-header">
@@ -212,7 +212,7 @@ function renderPdfEditorPage() {
     </main>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="/assets/pdf-editor.js"></script>
+    <script src="/pdf-editor.js"></script>
   </body>
 </html>`;
 }
