@@ -1426,7 +1426,6 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(!h.includes('href="/blog/"'))h=h.replace(/<\/body>/i,()=>'<nav aria-label="Articles"><a href="/blog/">Blog and practical guides</a></nav></body>');
  fs.writeFileSync(home,h);
  console.log('Published '+articles.length+' original blog articles');
- }
 
  // Final policy discovery and homepage structured data verification.
  {
