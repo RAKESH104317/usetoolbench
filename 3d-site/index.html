@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Workspace — USETOOLBENCH</title>
+<meta name="description" content="A 3D interactive workspace with glassmorphism design.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a1a;--card:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.12);--accent:#6366f1;--accent2:#8b5cf6;--text:#e2e8f0;--muted:#94a3b8}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden;min-height:100vh}
+#canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
+.content{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:40px 20px}
+.hero{text-align:center;padding:80px 20px 60px}
+.hero h1{font-size:clamp(2.5rem,6vw,5rem);font-weight:800;background:linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:20px}
+.hero p{font-size:1.2rem;color:var(--muted);max-width:600px;margin:0 auto 40px}
+.glass{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:20px;padding:32px;transition:transform 0.3s ease,box-shadow 0.3s ease}
+.glass:hover{transform:translateY(-8px);box-shadow:0 20px 40px rgba(99,102,241,0.15)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:40px}
+.card h3{font-size:1.3rem;margin-bottom:12px;color:#fff}
+.card p{color:var(--muted);line-height:1.6}
+.card .icon{font-size:2.5rem;margin-bottom:16px}
+.btn{display:inline-block;padding:14px 32px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none;transition:transform 0.2s,box-shadow 0.2s;margin:8px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(99,102,241,0.4)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--card)}
+.features{margin-top:80px}
+.features h2{text-align:center;font-size:2rem;margin-bottom:40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:60px;text-align:center}
+.stat .number{font-size:3rem;font-weight:800;background:linear-gradient(135deg,#6366f1,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat .label{color:var(--muted);margin-top:8px}
+.footer{text-align:center;padding:60px 20px;color:var(--muted);border-top:1px solid var(--border);margin-top:80px}
+@media(max-width:768px){.hero{padding:40px 20px 30px}.grid{gap:16px}.glass{padding:24px}}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div class="content">
+  <section class="hero">
+    <h1>3D Workspace</h1>
+    <p>An immersive 3D experience built with Three.js. Explore, interact, and discover a new dimension of web design.</p>
+    <div>
+      <a href="#features" class="btn">Explore</a>
+      <a href="#tools" class="btn btn-outline">View Tools</a>
+    </div>
+  </section>
+  <section id="features" class="features">
+    <h2>3D Interactive Features</h2>
+    <div class="grid">
+      <div class="glass card">
+        <div class="icon">🧊</div>
+        <h3>3D Scene</h3>
+        <p>Interactive 3D environment with floating geometry, particles, and dynamic lighting that responds to your cursor.</p>
+      </div>
+      <div class="glass card">
+        <div class="icon">✨</div>
+        <h3>Glassmorphism</h3>
+        <p>Frosted glass cards with backdrop blur, translucent borders, and subtle shadows for a modern aesthetic.</p>
+      </div>
+      <div class="glass card">
+        <div class="icon">🎯</div>
+        <h3>Interactive</h3>
+        <p>Hover effects, smooth transitions, and cursor-tracking 3D elements that bring the interface to life.</p>
+      </div>
+      <div class="glass card">
+        <div class="icon">📱</div>
+        <h3>Responsive</h3>
+        <p>Fully responsive design that adapts beautifully from desktop to mobile with touch support.</p>
+      </div>
+    </div>
+  </section>
+  <section id="tools" class="features">
+    <h2>Tool Categories</h2>
+    <div class="grid">
+      <div class="glass card"><div class="icon">📄</div><h3>PDF Tools</h3><p>Edit, merge, split, compress and convert PDF documents directly in your browser.</p></div>
+      <div class="glass card"><div class="icon">🧮</div><h3>Calculators</h3><p>GST, EMI, SIP, FD, salary, loan and more financial calculators with detailed explanations.</p></div>
+      <div class="glass card"><div class="icon">🖼️</div><h3>Image Tools</h3><p>Resize, compress, convert and edit images with professional-grade browser tools.</p></div>
+      <div class="glass card"><div class="icon">🎓</div><h3>SAP B1 Studio</h3><p>Learn SAP Business One with interactive lessons, SQL practice, and real-world examples.</p></div>
+    </div>
+  </section>
+  <div class="stats">
+    <div class="stat"><div class="number">30+</div><div class="label">Tools</div></div>
+    <div class="stat"><div class="number">100%</div><div class="label">Browser-based</div></div>
+    <div class="stat"><div class="number">0</div><div class="label">Cost</div></div>
+    <div class="stat"><div class="number">∞</div><div class="label">Possibilities</div></div>
+  </div>
+  <footer class="footer">
+    <p>© 2026 USETOOLBENCH — 3D Workspace</p>
+    <p style="margin-top:8px"><a href="/" style="color:var(--accent)">Back to main site</a></p>
+  </footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('canvas'),alpha:true,antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+camera.position.z=5;
+
+// Lighting
+const ambient=new THREE.AmbientLight(0x404040,0.5);
+scene.add(ambient);
+const pointLight=new THREE.PointLight(0x6366f1,2,100);
+pointLight.position.set(5,5,5);
+scene.add(pointLight);
+const pointLight2=new THREE.PointLight(0xec4899,1.5,100);
+pointLight2.position.set(-5,-5,5);
+scene.add(pointLight2);
+
+// Floating geometry
+const geometries=[
+  new THREE.IcosahedronGeometry(0.6,0),
+  new THREE.OctahedronGeometry(0.5,0),
+  new THREE.TorusGeometry(0.4,0.15,16,32),
+  new THREE.TetrahedronGeometry(0.5,0),
+  new THREE.DodecahedronGeometry(0.4,0)
+];
+const materials=[
+  new THREE.MeshPhongMaterial({color:0x6366f1,transparent:true,opacity:0.7,shininess:100}),
+  new THREE.MeshPhongMaterial({color:0x8b5cf6,transparent:true,opacity:0.6,shininess:100}),
+  new THREE.MeshPhongMaterial({color:0xec4899,transparent:true,opacity:0.5,shininess:100}),
+  new THREE.MeshPhongMaterial({color:0x06b6d4,transparent:true,opacity:0.6,shininess:100}),
+  new THREE.MeshPhongMaterial({color:0xf59e0b,transparent:true,opacity:0.5,shininess:100})
+];
+
+const meshes=[];
+for(let i=0;i<15;i++){
+  const geo=geometries[i%geometries.length];
+  const mat=materials[i%materials.length];
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.position.set((Math.random()-0.5)*12,(Math.random()-0.5)*8,(Math.random()-0.5)*6-2);
+  mesh.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,0);
+  mesh.userData={rx:Math.random()*0.01,ry:Math.random()*0.01,rz:Math.random()*0.005,speed:0.5+Math.random()*0.5};
+  scene.add(mesh);
+  meshes.push(mesh);
+}
+
+// Particle system
+const particleCount=800;
+const particleGeo=new THREE.BufferGeometry();
+const positions=new Float32Array(particleCount*3);
+for(let i=0;i<particleCount*3;i++){positions[i]=(Math.random()-0.5)*20}
+particleGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+const particleMat=new THREE.PointsMaterial({color:0x6366f1,size:0.03,transparent:true,opacity:0.6});
+const particles=new THREE.Points(particleGeo,particleMat);
+scene.add(particles);
+
+// Mouse interaction
+let mouseX=0,mouseY=0;
+document.addEventListener('mousemove',e=>{
+  mouseX=(e.clientX/window.innerWidth-0.5)*2;
+  mouseY=(e.clientY/window.innerHeight-0.5)*2;
+});
+
+// Animation loop
+function animate(){
+  requestAnimationFrame(animate);
+  meshes.forEach(m=>{
+    m.rotation.x+=m.userData.rx;
+    m.rotation.y+=m.userData.ry;
+    m.rotation.z+=m.userData.rz;
+    m.position.y+=Math.sin(Date.now()*0.001*m.userData.speed)*0.002;
+  });
+  particles.rotation.y+=0.0005;
+  particles.rotation.x+=0.0002;
+  camera.position.x+=(mouseX*0.5-camera.position.x)*0.05;
+  camera.position.y+=(-mouseY*0.3-camera.position.y)*0.05;
+  camera.lookAt(scene.position);
+  pointLight.position.x=5+mouseX*2;
+  pointLight.position.y=5-mouseY*2;
+  renderer.render(scene,camera);
+}
+animate();
+
+// Resize handler
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
