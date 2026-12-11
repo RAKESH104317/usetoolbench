@@ -1393,7 +1393,6 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
 
 
  // Original blog articles for content depth and AdSense readiness.
- {
  const articles=[
  ['how-to-edit-pdf-online','How to Edit PDFs Online Safely','Edit PDF','A practical guide to editing PDF documents in your browser without uploading them to a server.',
  '<h2>Why edit PDFs in the browser?</h2><p>Browser-based PDF editing keeps your documents on your device. No files are uploaded to a remote server, which reduces privacy risks. This is especially important for contracts, invoices and identity documents.</p><h2>Steps to edit a PDF</h2><p>Upload your PDF, select a text run, type the replacement and download the edited document. Check the result in a second PDF reader before sharing it.</p><h2>Limitations</h2><p>Native text replacement works only on supported text runs. Scanned documents require OCR. Complex fonts may not match exactly. Always verify the downloaded file.</p><h2>Privacy reminder</h2><p>Covering text with a white rectangle is not secure redaction. Use a verified redaction workflow for sensitive information.</p>'],
