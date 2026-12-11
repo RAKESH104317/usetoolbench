@@ -1,0 +1,49 @@
+name: PR 40 isolated repair and regression
+on:
+  push:
+    branches: [qa/pr40-no-deploy-dec11]
+    paths: ['.github/workflows/pr40-isolated-qa.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Match Cloudflare npm and regenerate root lock
+        run: |
+          npm install -g npm@10.9.2
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package.json
+          npm ci --no-audit --no-fund
+      - name: Save lockfile only on isolated branch
+        run: |
+          test "$(git branch --show-current)" = "qa/pr40-no-deploy-dec11"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Synchronize root npm lockfile for PR 40"
+            git push origin HEAD:refs/heads/qa/pr40-no-deploy-dec11
+          fi
+      - run: node --check frontend/generate-tools.mjs
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/check-seo.cjs
+      - name: Check nine blog article index links
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'), assert=require('node:assert/strict');
+          const index=fs.readFileSync('frontend/dist/blog/index.html','utf8');
+          const sitemap=fs.readFileSync('frontend/dist/sitemap.xml','utf8');
+          for(const slug of ['how-to-edit-pdf-online','understanding-gst-calculations','sap-business-one-beginners','online-calculator-accuracy','image-optimization-web','emi-loan-guide','currency-exchange-guide','pdf-merge-guide','sip-investment-guide']){
+            assert(fs.existsSync('frontend/dist/blog/'+slug+'/index.html'),slug);
+            assert(index.includes('href="/blog/'+slug+'/"'),slug+' index');
+            assert(sitemap.includes('<loc>https://usetoolbench.in/blog/'+slug+'/</loc>'),slug+' sitemap');
+          }
+          JS
+      - run: git diff --check

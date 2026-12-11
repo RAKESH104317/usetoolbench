@@ -1137,7 +1137,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const c=chapters[i],run=['html','css','javascript'].includes(id);
  const steps='<nav class="steps" aria-label="Chapter navigation">'+(i?'<a href="'+routes[i-1]+'">‹ Previous</a>':'<a href="/learn/">‹ Tutorials</a>')+(i+1<routes.length?'<a href="'+routes[i+1]+'">Next ›</a>':'<a href="/learn/">All tutorials ›</a>')+'</nav>';
  const example=run?'<label for="editor">Edit example</label><textarea id="editor" rows="8">'+esc(c.code)+'</textarea><button id="run" type="button">Run example</button><iframe id="output" title="Example output" sandbox="allow-scripts"></iframe><script>document.getElementById("run").onclick=()=>{document.getElementById("output").srcdoc=document.getElementById("editor").value};</script>':'<pre><code>'+esc(c.code)+'</code></pre><p>Practice in '+(id==='excel'?'a blank Excel workbook':'your local '+label+' environment')+'.</p>';
- const render=route=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-adsense-account" content="ca-pub-1634438933230522"><title>'+esc(label+' '+c.title)+' | USETOOLBENCH</title><meta name="description" content="'+esc(c.desc)+'"><link rel="canonical" href="'+base+routes[i]+'"><style>'+css+'</style></head><body><header><a class="brand" href="/">USETOOLBENCH</a><a href="/tools/">All tools</a><a href="/learn/">Learn</a></header><nav class="subjects" aria-label="Subjects">'+subjects.map(([key,name])=>'<a '+(key===id?'class="active" aria-current="true" ':'')+'href="/learn/'+key+'/">'+name+'</a>').join('')+'</nav><div class="layout"><aside><h2>'+label+' Tutorial</h2><nav class="chapters" aria-label="Chapters">'+chapters.map((x,j)=>'<a '+(j===i?'class="active" aria-current="page" ':'')+'href="'+routes[j]+'">'+esc(x.title)+'</a>').join('')+'</nav></aside><main><h1>'+esc(label+' '+c.title)+'</h1>'+steps+'<p>'+esc(c.desc)+'</p><section class="example"><h2>Example</h2>'+example+'</section>'+(c.result?'<p><strong>Expected result:</strong> '+esc(c.result)+'</p>':'')+'<h2>Practice exercise</h2><p>'+esc(c.practice)+'</p>'+steps+'</main></div><footer><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></footer></body></html>';
+ const render=route=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-adsense-account" content="ca-pub-1634438933230522"><title>'+esc(label+' '+c.title)+' | USETOOLBENCH</title><meta name="description" content="'+esc(c.desc)+'"><link rel="canonical" href="'+esc(base+route)+'"><meta name="robots" content="index,follow,max-image-preview:large"><script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:label+' '+c.title,url:base+route,description:c.desc}).replace(/</g,'\\u003c')+'</script><style>'+css+'</style></head><body><header><a class="brand" href="/">USETOOLBENCH</a><a href="/tools/">All tools</a><a href="/learn/">Learn</a></header><nav class="subjects" aria-label="Subjects">'+subjects.map(([key,name])=>'<a '+(key===id?'class="active" aria-current="true" ':'')+'href="/learn/'+key+'/">'+name+'</a>').join('')+'</nav><div class="layout"><aside><h2>'+label+' Tutorial</h2><nav class="chapters" aria-label="Chapters">'+chapters.map((x,j)=>'<a '+(j===i?'class="active" aria-current="page" ':'')+'href="'+routes[j]+'">'+esc(x.title)+'</a>').join('')+'</nav></aside><main><h1>'+esc(label+' '+c.title)+'</h1>'+steps+'<p>'+esc(c.desc)+'</p><section class="example"><h2>Example</h2>'+example+'</section>'+(c.result?'<p><strong>Expected result:</strong> '+esc(c.result)+'</p>':'')+'<h2>Practice exercise</h2><p>'+esc(c.practice)+'</p>'+steps+'</main></div><footer><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></footer></body></html>';
  for(const route of i===0?[home,routes[i]]:[routes[i]]){const dir=path.join(root,route.slice(1));fs.mkdirSync(dir,{recursive:true});const html=render(route);if((html.match(/<h1>/g)||[]).length!==1||(html.match(/class="chapters"/g)||[]).length!==1)throw Error('Learning template invalid '+route);fs.writeFileSync(path.join(dir,'index.html'),html);urls.add(base+route);}
  }
  }
@@ -1451,7 +1451,13 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  {
  const entries=[['pdf-editing-checklist','How to check an edited PDF before sharing'],['calculator-result-checklist','How to verify online calculator results']].filter(([id])=>fs.existsSync(path.join(root,id,'index.html')));
  if(entries.length){
- page('blog','USETOOLBENCH Blog and Practical Guides','Practical tutorials on PDF editing, calculator accuracy and safe document workflows.','<p>Learn how to use online tools, check results and protect your documents.</p><ul>'+entries.map(([id,t])=>'<li><a href="/'+id+'/">'+esc(t)+'</a></li>').join('')+'</ul><p><a href="/editorial-policy/">Editorial policy</a></p>');
+ const indexFile=path.join(root,'blog','index.html');
+ let blogHtml=fs.readFileSync(indexFile,'utf8');
+ const extra='<section id="ut-blog-practical-guides"><h2>Additional practical guides</h2><ul>'+entries.map(([id,t])=>'<li><a href="/'+id+'/">'+esc(t)+'</a></li>').join('')+'</ul></section>';
+ if(!blogHtml.includes('id="ut-blog-practical-guides"')){
+ if(!/<\/main>/i.test(blogHtml))throw Error('Blog main content missing');
+ blogHtml=blogHtml.replace(/<\/main>/i,()=>extra+'</main>');fs.writeFileSync(indexFile,blogHtml);
+ }
  const f=path.join(root,'sitemap.xml');let xml=fs.readFileSync(f,'utf8');if(!xml.includes('<loc>https://usetoolbench.in/blog/</loc>'))xml=xml.replace('</urlset>','<url><loc>https://usetoolbench.in/blog/</loc></url></urlset>');fs.writeFileSync(f,xml);
  }
  }
@@ -1578,3 +1584,38 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=h.replace(/<\/body>/i,()=>block+'</body>');fs.writeFileSync(f,h);
  }
  }
+
+// Complete discovery metadata for late-generated sitemap pages.
+{
+ const origin='https://usetoolbench.in';
+ const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+ for(const m of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)){
+  const url=new URL(m[1]);
+  if(url.origin!==origin||url.search||url.hash||!url.pathname.endsWith('/')||url.pathname.startsWith('/admin'))continue;
+  const file=path.join(root,decodeURIComponent(url.pathname.slice(1)),'index.html');
+  if(!fs.existsSync(file))continue;
+  let h=fs.readFileSync(file,'utf8');
+  const head=h.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)?.[0];
+  if(!head)continue;
+  let next=head;
+  const robots=[...head.matchAll(/<meta\b(?=[^>]*\bname=["'](?:robots|googlebot|bingbot)["'])[^>]*>/gi)];
+  if(robots.some(r=>/\bnoindex\b/i.test(r[0])))throw Error('Noindex URL in sitemap: '+url.href);
+  if(!/max-image-preview:large/i.test(head)){
+   const tag=robots.find(r=>/\bname=["']robots["']/i.test(r[0]))?.[0];
+   if(tag){
+    const updated=tag.replace(/(\bcontent=)(["'])(.*?)\2/i,(_,prefix,q,value)=>prefix+q+value.replace(/(?:^|,\s*)max-image-preview:[^,]*/ig,'').replace(/^\s*,|,\s*$/g,'').trim()+',max-image-preview:large'+q);
+    if(updated===tag)throw Error('Cannot update robots tag: '+url.href);
+    next=next.replace(tag,()=>updated);
+   }else next=next.replace(/<\/head>/i,()=>'<meta name="robots" content="index,follow,max-image-preview:large"></head>');
+  }
+  if(!/application\/ld\+json/i.test(next)){
+   const title=next.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
+   const description=next.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)/i)?.[1];
+   if(!title||!description)continue;
+   const decode=s=>s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/gi,e=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&#x27;':"'"})[e.toLowerCase()]);
+   const schema={'@context':'https://schema.org','@type':'WebPage',name:decode(title),url:url.href,description:decode(description)};
+   next=next.replace(/<\/head>/i,()=>'<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script></head>');
+  }
+  if(next!==head)fs.writeFileSync(file,h.replace(head,()=>next));
+ }
+}
