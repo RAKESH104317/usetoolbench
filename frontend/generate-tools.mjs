@@ -1576,4 +1576,3 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=h.replace(/<\/body>/i,()=>block+'</body>');fs.writeFileSync(f,h);
  }
  }
-}
