@@ -1137,7 +1137,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const c=chapters[i],run=['html','css','javascript'].includes(id);
  const steps='<nav class="steps" aria-label="Chapter navigation">'+(i?'<a href="'+routes[i-1]+'">‹ Previous</a>':'<a href="/learn/">‹ Tutorials</a>')+(i+1<routes.length?'<a href="'+routes[i+1]+'">Next ›</a>':'<a href="/learn/">All tutorials ›</a>')+'</nav>';
  const example=run?'<label for="editor">Edit example</label><textarea id="editor" rows="8">'+esc(c.code)+'</textarea><button id="run" type="button">Run example</button><iframe id="output" title="Example output" sandbox="allow-scripts"></iframe><script>document.getElementById("run").onclick=()=>{document.getElementById("output").srcdoc=document.getElementById("editor").value};</script>':'<pre><code>'+esc(c.code)+'</code></pre><p>Practice in '+(id==='excel'?'a blank Excel workbook':'your local '+label+' environment')+'.</p>';
- const render=route=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-adsense-account" content="ca-pub-1634438933230522"><title>'+esc(label+' '+c.title)+' | USETOOLBENCH</title><meta name="description" content="'+esc(c.desc)+'"><link rel="canonical" href="'+base+routes[i]+'"><style>'+css+'</style></head><body><header><a class="brand" href="/">USETOOLBENCH</a><a href="/tools/">All tools</a><a href="/learn/">Learn</a></header><nav class="subjects" aria-label="Subjects">'+subjects.map(([key,name])=>'<a '+(key===id?'class="active" aria-current="true" ':'')+'href="/learn/'+key+'/">'+name+'</a>').join('')+'</nav><div class="layout"><aside><h2>'+label+' Tutorial</h2><nav class="chapters" aria-label="Chapters">'+chapters.map((x,j)=>'<a '+(j===i?'class="active" aria-current="page" ':'')+'href="'+routes[j]+'">'+esc(x.title)+'</a>').join('')+'</nav></aside><main><h1>'+esc(label+' '+c.title)+'</h1>'+steps+'<p>'+esc(c.desc)+'</p><section class="example"><h2>Example</h2>'+example+'</section>'+(c.result?'<p><strong>Expected result:</strong> '+esc(c.result)+'</p>':'')+'<h2>Practice exercise</h2><p>'+esc(c.practice)+'</p>'+steps+'</main></div><footer><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></footer></body></html>';
+ const render=route=>{const isHome=route===home;const pageTitle=isHome?label+' Tutorial':label+' '+c.title;const description=isHome?'Learn '+label+' through '+chapters.length+' practical chapters, worked examples and exercises. Choose a topic to begin.':c.desc;const schema={'@context':'https://schema.org','@type':isHome?'CollectionPage':'WebPage','name':pageTitle,'description':description,'url':base+route,'inLanguage':'en','isPartOf':{'@type':'WebSite','name':'USETOOLBENCH','url':base+'/'}};return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-adsense-account" content="ca-pub-1634438933230522"><title>'+esc(pageTitle)+' | USETOOLBENCH</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(base+route)+'"><meta name="robots" content="index,follow,max-image-preview:large"><script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script><style>'+css+'</style></head><body><header><a class="brand" href="/">USETOOLBENCH</a><a href="/tools/">All tools</a><a href="/learn/">Learn</a></header><nav class="subjects" aria-label="Subjects">'+subjects.map(([key,name])=>'<a '+(key===id?'class="active" aria-current="true" ':'')+'href="/learn/'+key+'/">'+name+'</a>').join('')+'</nav><div class="layout"><aside><h2>'+label+' Tutorial</h2><nav class="chapters" aria-label="Chapters">'+chapters.map((x,j)=>'<a '+(j===i?'class="active" aria-current="page" ':'')+'href="'+routes[j]+'">'+esc(x.title)+'</a>').join('')+'</nav></aside><main><h1>'+esc(pageTitle)+'</h1>'+(isHome?'<p>'+esc(description)+'</p><h2>Choose a chapter</h2><ol>'+chapters.map((chapter,j)=>'<li><a href="'+esc(routes[j])+'">'+esc(chapter.title)+'</a><p>'+esc(chapter.desc)+'</p></li>').join('')+'</ol><p><a href="'+esc(routes[0])+'">Start the first lesson</a></p>':steps+'<p>'+esc(c.desc)+'</p><section class="example"><h2>Example</h2>'+example+'</section>'+(c.result?'<p><strong>Expected result:</strong> '+esc(c.result)+'</p>':'')+'<h2>Practice exercise</h2><p>'+esc(c.practice)+'</p>'+steps)+'</main></div><footer><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></footer></body></html>';};
  for(const route of i===0?[home,routes[i]]:[routes[i]]){const dir=path.join(root,route.slice(1));fs.mkdirSync(dir,{recursive:true});const html=render(route);if((html.match(/<h1>/g)||[]).length!==1||(html.match(/class="chapters"/g)||[]).length!==1)throw Error('Learning template invalid '+route);fs.writeFileSync(path.join(dir,'index.html'),html);urls.add(base+route);}
  }
  }
@@ -1575,4 +1575,41 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const block='<section id="ut-editorial-practice" style="max-width:900px;margin:24px auto;padding:16px;line-height:1.7"><h2>'+esc(e[0])+'</h2><p>'+esc(e[1])+'</p><h3>'+esc(e[2])+'</h3><p>'+esc(e[3])+'</p></section>';
  h=h.replace(/<\/body>/i,()=>block+'</body>');fs.writeFileSync(f,h);
  }
+ }
+
+
+ // Final metadata completeness after all page generators have run. Do not change intentional
+ // canonical targets, noindex directives or existing structured data. The SEO gate detects conflicts.
+ {
+ const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+ const origin='https://usetoolbench.in';
+ const unescapeText=v=>v.replace(/&(?:amp|quot|lt|gt|apos|#39|#x27);/gi,e=>({'&amp;':'&','&quot;':'"','&lt;':'<','&gt;':'>','&apos;':"'",'&#39;':"'",'&#x27;':"'"})[e.toLowerCase()]||e);
+ let repaired=0;
+ for(const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)){
+ const u=new URL(match[1]);if(u.origin!==origin||u.search||u.hash||!u.pathname.endsWith('/')||u.pathname.startsWith('/admin/'))continue;
+ const f=path.resolve(root,'.'+decodeURIComponent(u.pathname),'index.html');
+ if(!f.startsWith(path.resolve(root)+path.sep)||!fs.existsSync(f))continue;
+ let html=fs.readFileSync(f,'utf8');
+ const head=html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)?.[0];if(!head)continue;
+ const attr=(tag,key)=>tag.match(new RegExp('\\b'+key+'\\s*=\\s*(["\\x27])([\\s\\S]*?)\\1','i'))?.[2];
+ const metas=[...head.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]);
+ const robots=metas.filter(tag=>/^(robots|googlebot|bingbot)$/i.test(attr(tag,'name')||''));
+ if(robots.some(tag=>/(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(attr(tag,'content')||'')))continue;
+ let additions='';
+ if(![...head.matchAll(/<link\b[^>]*>/gi)].some(m=>/^canonical$/i.test(attr(m[0],'rel')||''))) additions+='<link rel="canonical" href="'+esc(u.href)+'">';
+ const general=robots.find(tag=>/^robots$/i.test(attr(tag,'name')||''));
+ if(!robots.some(tag=>/max-image-preview\s*:/i.test(attr(tag,'content')||''))){
+ if(general){const content=attr(general,'content');if(content!==undefined){const updated=general.replace(/(\bcontent\s*=\s*)(["'])([\s\S]*?)\2/i,(_,prefix,q,value)=>prefix+q+value+(value.trim()?',':'')+'max-image-preview:large'+q);html=html.replace(general,()=>updated);}}
+ else additions+='<meta name="robots" content="max-image-preview:large">';
+ }
+ if(!/<script\b[^>]*type\s*=\s*["']application\/ld\+json["']/i.test(head)){
+ const title=head.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1]?.trim();
+ const desc=metas.find(tag=>/^description$/i.test(attr(tag,'name')||''));
+ const description=desc&&attr(desc,'content');
+ if(title&&description){const schema={'@context':'https://schema.org','@type':'WebPage','name':unescapeText(title),'description':unescapeText(description),'url':u.href,'isPartOf':{'@type':'WebSite','name':'USETOOLBENCH','url':origin+'/'}};additions+='<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script>';}
+ }
+ if(additions)html=html.replace(/<\/head>/i,()=>additions+'</head>');
+ if(html!==fs.readFileSync(f,'utf8')){fs.writeFileSync(f,html);repaired++;}
+ }
+ console.log('Final public metadata completeness repaired: '+repaired+' pages');
  }
