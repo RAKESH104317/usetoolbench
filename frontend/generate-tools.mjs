@@ -744,7 +744,7 @@ for(const slug of ['contact','document-scanner','jpg-to-word','photo-to-text','v
  }
 
 // Install the Google Analytics tag on public pages after all generators finish.
-const analyticsId = 'G-SZRVYQ9673';
+const analyticsId = 'G-M85SDLY9WH';
 const analyticsTag = `<script async src="https://www.googletagmanager.com/gtag/js?id=${analyticsId}"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
