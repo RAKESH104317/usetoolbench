@@ -1576,3 +1576,25 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=h.replace(/<\/body>/i,()=>block+'</body>');fs.writeFileSync(f,h);
  }
  }
+
+
+ // Final metadata normalization after all page generation.
+ {
+ const urls=[...fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ for(const url of new Set(urls)){
+ const u=new URL(url);if(u.origin!=='https://usetoolbench.in'||!u.pathname.endsWith('/')||u.pathname.startsWith('/admin'))continue;
+ const f=path.join(root,decodeURIComponent(u.pathname.slice(1)),'index.html');if(!fs.existsSync(f))continue;
+ let h=fs.readFileSync(f,'utf8');if(!/<\/head>/i.test(h))continue;
+ h=h.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi,'');
+ let meta='<link rel="canonical" href="'+esc(url)+'">';
+ if(!/max-image-preview:large/i.test(h)&&!/<meta\b[^>]*name=["']robots["'][^>]*noindex/i.test(h)){
+ h=h.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,tag=>tag.replace(/(content=["'])([^"']*)(["'])/i,(_,a,b,c)=>a+b+',max-image-preview:large'+c));
+ if(!/max-image-preview:large/i.test(h))meta+='<meta name="robots" content="index,follow,max-image-preview:large">';
+ }
+ if(!/application\/ld\+json/i.test(h)){
+ const title=h.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
+ if(title)meta+='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,url}).replace(/</g,'\\u003c')+'</script>';
+ }
+ h=h.replace(/<\/head>/i,()=>meta+'</head>');fs.writeFileSync(f,h);
+ }
+ }
