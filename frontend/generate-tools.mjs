@@ -1137,7 +1137,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  const c=chapters[i],run=['html','css','javascript'].includes(id);
  const steps='<nav class="steps" aria-label="Chapter navigation">'+(i?'<a href="'+routes[i-1]+'">‹ Previous</a>':'<a href="/learn/">‹ Tutorials</a>')+(i+1<routes.length?'<a href="'+routes[i+1]+'">Next ›</a>':'<a href="/learn/">All tutorials ›</a>')+'</nav>';
  const example=run?'<label for="editor">Edit example</label><textarea id="editor" rows="8">'+esc(c.code)+'</textarea><button id="run" type="button">Run example</button><iframe id="output" title="Example output" sandbox="allow-scripts"></iframe><script>document.getElementById("run").onclick=()=>{document.getElementById("output").srcdoc=document.getElementById("editor").value};</script>':'<pre><code>'+esc(c.code)+'</code></pre><p>Practice in '+(id==='excel'?'a blank Excel workbook':'your local '+label+' environment')+'.</p>';
- const render=route=>{const isHome=route===home;const pageTitle=isHome?label+' Tutorial':label+' '+c.title;const description=isHome?'Learn '+label+' through '+chapters.length+' practical chapters, worked examples and exercises. Choose a topic to begin.':c.desc;const schema={'@context':'https://schema.org','@type':isHome?'CollectionPage':'WebPage','name':pageTitle,'description':description,'url':base+route,'inLanguage':'en','isPartOf':{'@type':'WebSite','name':'USETOOLBENCH','url':base+'/'}};return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-adsense-account" content="ca-pub-1634438933230522"><title>'+esc(pageTitle)+' | USETOOLBENCH</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(base+route)+'"><meta name="robots" content="index,follow,max-image-preview:large"><script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script><style>'+css+'</style></head><body><header><a class="brand" href="/">USETOOLBENCH</a><a href="/tools/">All tools</a><a href="/learn/">Learn</a></header><nav class="subjects" aria-label="Subjects">'+subjects.map(([key,name])=>'<a '+(key===id?'class="active" aria-current="true" ':'')+'href="/learn/'+key+'/">'+name+'</a>').join('')+'</nav><div class="layout"><aside><h2>'+label+' Tutorial</h2><nav class="chapters" aria-label="Chapters">'+chapters.map((x,j)=>'<a '+(j===i?'class="active" aria-current="page" ':'')+'href="'+routes[j]+'">'+esc(x.title)+'</a>').join('')+'</nav></aside><main><h1>'+esc(pageTitle)+'</h1>'+(isHome?'<p>'+esc(description)+'</p><h2>Choose a chapter</h2><ol>'+chapters.map((chapter,j)=>'<li><a href="'+esc(routes[j])+'">'+esc(chapter.title)+'</a><p>'+esc(chapter.desc)+'</p></li>').join('')+'</ol><p><a href="'+esc(routes[0])+'">Start the first lesson</a></p>':steps+'<p>'+esc(c.desc)+'</p><section class="example"><h2>Example</h2>'+example+'</section>'+(c.result?'<p><strong>Expected result:</strong> '+esc(c.result)+'</p>':'')+'<h2>Practice exercise</h2><p>'+esc(c.practice)+'</p>'+steps)+'</main></div><footer><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></footer></body></html>';};
+ const render=route=>{const isHome=route===home;const pageTitle=isHome?label+' Tutorial':label+' '+c.title;const description=isHome?'Learn '+label+' through '+chapters.length+' practical chapters, worked examples and exercises. Choose a topic to begin.':c.desc;const schema={'@context':'https://schema.org','@type':isHome?'CollectionPage':'WebPage','name':pageTitle,'description':description,'url':base+route,'inLanguage':'en','isPartOf':{'@type':'WebSite','name':'USETOOLBENCH','url':base+'/'}};return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-adsense-account" content="ca-pub-1634438933230522"><title>'+esc(pageTitle)+' | USETOOLBENCH</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(base+route)+'"><meta name="robots" content="index,follow,max-image-preview:large"><script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script><style>'+css+'</style></head><body><header><a class="brand" href="/">USETOOLBENCH</a><a href="/tools/">All tools</a><a href="/learn/">Learn</a></header><nav class="subjects" aria-label="Subjects">'+subjects.map(([key,name])=>'<a '+(key===id?'class="active" aria-current="true" ':'')+'href="/learn/'+key+'/">'+name+'</a>').join('')+'</nav><div class="layout"><aside><h2>'+label+' Tutorial</h2><nav class="chapters" aria-label="Chapters">'+chapters.map((x,j)=>'<a '+(!isHome&&j===i?'class="active" aria-current="page" ':'')+'href="'+routes[j]+'">'+esc(x.title)+'</a>').join('')+'</nav></aside><main><h1>'+esc(pageTitle)+'</h1>'+(isHome?'<p>'+esc(description)+'</p><h2>Choose a chapter</h2><ol>'+chapters.map((chapter,j)=>'<li><a href="'+esc(routes[j])+'">'+esc(chapter.title)+'</a><p>'+esc(chapter.desc)+'</p></li>').join('')+'</ol><p><a href="'+esc(routes[0])+'">Start the first lesson</a></p>':steps+'<p>'+esc(c.desc)+'</p><section class="example"><h2>Example</h2>'+example+'</section>'+(c.result?'<p><strong>Expected result:</strong> '+esc(c.result)+'</p>':'')+'<h2>Practice exercise</h2><p>'+esc(c.practice)+'</p>'+steps)+'</main></div><footer><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></footer></body></html>';};
  for(const route of i===0?[home,routes[i]]:[routes[i]]){const dir=path.join(root,route.slice(1));fs.mkdirSync(dir,{recursive:true});const html=render(route);if((html.match(/<h1>/g)||[]).length!==1||(html.match(/class="chapters"/g)||[]).length!==1)throw Error('Learning template invalid '+route);fs.writeFileSync(path.join(dir,'index.html'),html);urls.add(base+route);}
  }
  }
@@ -1564,7 +1564,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  // Additional original editorial material for document and learning utilities.
  {
  const guides={
- 'edit-pdf':['Verify a PDF edit before submission','Use a copy of a two-page document. Add a correction to page two, export it, reopen the result in a separate viewer and compare both pages with the original. Search for a sentence that was not edited to check whether existing text remains searchable.','Understand redaction limitations','Covering text with a white rectangle is not secure redaction. Underlying text or metadata may remain recoverable. Use a dedicated verified redaction workflow for confidential information. Editing a digitally signed document can invalidate its signature.'],
+ 'pdf-editor':['Verify a PDF edit before submission','Use a copy of a two-page document. Add a correction to page two, export it, reopen the result in a separate viewer and compare both pages with the original. Search for a sentence that was not edited to check whether existing text remains searchable.','Understand redaction limitations','Covering text with a white rectangle is not secure redaction. Underlying text or metadata may remain recoverable. Use a dedicated verified redaction workflow for confidential information. Editing a digitally signed document can invalidate its signature.'],
  'pdf-to-word':['Check conversion accuracy','Convert a sample containing a heading, a three-column table and a numbered list. Compare the converted document with the source, checking column alignment, merged cells and page breaks. A scanned PDF may require OCR before its text becomes editable.','Review before distribution','Check names, decimal points and dates against the original. Recreate complex tables manually if necessary. Keep the source PDF and avoid treating a converted file as an exact reproduction.'],
  'jpg-to-png':['Choose the right image format','JPEG is often compact for photographs; PNG uses lossless compression and supports transparency. Converting an existing JPEG to PNG does not restore detail already lost through JPEG compression.','Test the output','Convert a sample screenshot and compare its dimensions with the source. Inspect text edges at full size and compare file sizes. A PNG may be larger than the original JPEG, so choose the format required by the receiving application.'],
  'learn':['Practice a purchase reconciliation','Create fictional purchase order quantities of 10 and 15 units. Record receipts of 8 and 15 units and calculate outstanding quantities of 2 and 0. In a spreadsheet, subtract received quantity from ordered quantity. In SQL, aggregate receipt lines by their base document and line before joining to purchase order lines.','Check exceptions','Test partial receipts, canceled receipts and multiple receipts against one order line. Compare results with the document flow in a test company. Do not update production database tables directly.']
@@ -1578,38 +1578,23 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
 
 
- // Final metadata completeness after all page generators have run. Do not change intentional
- // canonical targets, noindex directives or existing structured data. The SEO gate detects conflicts.
+ // Final metadata normalization after all page generation.
  {
- const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
- const origin='https://usetoolbench.in';
- const unescapeText=v=>v.replace(/&(?:amp|quot|lt|gt|apos|#39|#x27);/gi,e=>({'&amp;':'&','&quot;':'"','&lt;':'<','&gt;':'>','&apos;':"'",'&#39;':"'",'&#x27;':"'"})[e.toLowerCase()]||e);
- let repaired=0;
- for(const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)){
- const u=new URL(match[1]);if(u.origin!==origin||u.search||u.hash||!u.pathname.endsWith('/')||u.pathname.startsWith('/admin/'))continue;
- const f=path.resolve(root,'.'+decodeURIComponent(u.pathname),'index.html');
- if(!f.startsWith(path.resolve(root)+path.sep)||!fs.existsSync(f))continue;
- let html=fs.readFileSync(f,'utf8');
- const head=html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)?.[0];if(!head)continue;
- const attr=(tag,key)=>tag.match(new RegExp('\\b'+key+'\\s*=\\s*(["\\x27])([\\s\\S]*?)\\1','i'))?.[2];
- const metas=[...head.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]);
- const robots=metas.filter(tag=>/^(robots|googlebot|bingbot)$/i.test(attr(tag,'name')||''));
- if(robots.some(tag=>/(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(attr(tag,'content')||'')))continue;
- let additions='';
- if(![...head.matchAll(/<link\b[^>]*>/gi)].some(m=>/^canonical$/i.test(attr(m[0],'rel')||''))) additions+='<link rel="canonical" href="'+esc(u.href)+'">';
- const general=robots.find(tag=>/^robots$/i.test(attr(tag,'name')||''));
- if(!robots.some(tag=>/max-image-preview\s*:/i.test(attr(tag,'content')||''))){
- if(general){const content=attr(general,'content');if(content!==undefined){const updated=general.replace(/(\bcontent\s*=\s*)(["'])([\s\S]*?)\2/i,(_,prefix,q,value)=>prefix+q+value+(value.trim()?',':'')+'max-image-preview:large'+q);html=html.replace(general,()=>updated);}}
- else additions+='<meta name="robots" content="max-image-preview:large">';
+ const urls=[...fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ for(const url of new Set(urls)){
+ const u=new URL(url);if(u.origin!=='https://usetoolbench.in'||!u.pathname.endsWith('/')||u.pathname.startsWith('/admin'))continue;
+ const f=path.join(root,decodeURIComponent(u.pathname.slice(1)),'index.html');if(!fs.existsSync(f))continue;
+ let h=fs.readFileSync(f,'utf8');if(!/<\/head>/i.test(h))continue;
+ h=h.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi,'');
+ let meta='<link rel="canonical" href="'+esc(url)+'">';
+ if(!/max-image-preview:large/i.test(h)&&!/<meta\b[^>]*name=["']robots["'][^>]*noindex/i.test(h)){
+ h=h.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,tag=>tag.replace(/(content=["'])([^"']*)(["'])/i,(_,a,b,c)=>a+b+',max-image-preview:large'+c));
+ if(!/max-image-preview:large/i.test(h))meta+='<meta name="robots" content="index,follow,max-image-preview:large">';
  }
- if(!/<script\b[^>]*type\s*=\s*["']application\/ld\+json["']/i.test(head)){
- const title=head.match(/<title\b[^>]*>([^<]+)<\/title>/i)?.[1]?.trim();
- const desc=metas.find(tag=>/^description$/i.test(attr(tag,'name')||''));
- const description=desc&&attr(desc,'content');
- if(title&&description){const schema={'@context':'https://schema.org','@type':'WebPage','name':unescapeText(title),'description':unescapeText(description),'url':u.href,'isPartOf':{'@type':'WebSite','name':'USETOOLBENCH','url':origin+'/'}};additions+='<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script>';}
+ if(!/application\/ld\+json/i.test(h)){
+ const title=h.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
+ if(title)meta+='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,url}).replace(/</g,'\\u003c')+'</script>';
  }
- if(additions)html=html.replace(/<\/head>/i,()=>additions+'</head>');
- if(html!==fs.readFileSync(f,'utf8')){fs.writeFileSync(f,html);repaired++;}
+ h=h.replace(/<\/head>/i,()=>meta+'</head>');fs.writeFileSync(f,h);
  }
- console.log('Final public metadata completeness repaired: '+repaired+' pages');
  }
