@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node generate-tools.mjs && node add-learning-navigation.mjs",
+    "build": "tsc && vite build && node generate-tools.mjs && node add-learning-navigation.mjs && node check-adsense-safety.mjs",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
