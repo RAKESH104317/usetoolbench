@@ -1,0 +1,31 @@
+name: Public live URL audit
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [fresh-rebuild]
+    paths:
+      - 'scripts/check-live-urls.cjs'
+      - '.github/workflows/public-live-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-live-url-audit
+  cancel-in-progress: true
+jobs:
+  live-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/check-live-urls.cjs
+      - run: node scripts/check-live-urls.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-live-url-audit
+          path: live-url-audit.json
+          if-no-files-found: warn
+          retention-days: 7
