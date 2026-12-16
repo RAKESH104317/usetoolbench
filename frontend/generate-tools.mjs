@@ -1622,10 +1622,12 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  for(const [slug,sections] of Object.entries(guides)){
  const f=path.join(root,slug,'index.html');if(!fs.existsSync(f))throw Error('Utility guidance target missing: '+slug);
  let h=fs.readFileSync(f,'utf8');
- if(!/<\/main>/i.test(h))throw Error('Utility guidance main missing: '+slug);
+ if(!/<\/(main|body)>/i.test(h))throw Error('Utility guidance insertion target missing: '+slug);
  if(!h.includes('id="ut-utility-guidance"')){
  const section='<section id="ut-utility-guidance" style="max-width:960px;margin:24px auto;padding:16px;line-height:1.7;overflow-wrap:anywhere"><h2>Practical guidance</h2>'+sections.map(([title,body])=>'<h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>').join('')+'<p><a href="/editorial-policy/">Editorial policy</a> · <a href="/contact/">Report a correction</a></p></section>';
- h=h.replace(/<\/main>/i,()=>section+'</main>');
+ if(/<\/main>/i.test(h))h=h.replace(/<\/main>/i,()=>section+'</main>');
+ else if(/<footer\b/i.test(h))h=h.replace(/<footer\b/i,m=>section+m);
+ else h=h.replace(/<\/body>/i,()=>section+'</body>');
  }
  if(slug==='document-scanner'&&!/<label\b[^>]*for=["']photos["']/i.test(h)){
  h=h.replace(/<input\b[^>]*\bid=["']photos["'][^>]*>/i,m=>'<label for="photos">Select document photos</label>'+m);
