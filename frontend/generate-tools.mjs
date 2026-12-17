@@ -1638,6 +1638,91 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  console.log('Utility guidance added: '+Object.keys(guides).length+' pages; scanner input label checked');
  }
 
+
+ // Targeted editorial improvements for Search Console follow-up (#50).
+ // Keep tools and chapter routes intact; these sections are static, original learning material.
+ {
+ const improvements={
+ 'base64-encoder-decoder':{
+ title:'Verify a Base64 round trip',
+ paragraphs:[
+ ['What Base64 is for','Base64 represents bytes with printable characters. It is useful when a text-only format needs to carry byte sequences, such as small data fields in a developer test. It usually increases size and is neither compression nor encryption. Anyone who receives the encoded text can decode it.'],
+ ['Try known results','Enter Hello, choose Encode, and compare the result with SGVsbG8=. Then use that result as input and choose Decode; the original Hello should return. For a Unicode check, café encodes to Y2Fmw6k=. The tool converts text to UTF-8 bytes before encoding, so non-ASCII text does not need to be transliterated.'],
+ ['Diagnose an unexpected result','A trailing equals sign can be valid Base64 padding. Do not add arbitrary padding or mix the standard alphabet with Base64url variants. Invalid input or bytes that are not valid UTF-8 may produce an error; this tool is for text, not arbitrary binary-file recovery. An empty input has an empty output.'],
+ ['Protect sensitive data','The conversion runs in the browser, but encoded text is still readable information. Use synthetic values when testing credentials, identifiers or records. Do not paste secrets into a shared browser, copy them to a public report or confuse Base64 with password protection.']
+ ], links:[['/url-encoder-decoder/','URL Encoder and Decoder'],['/json-formatter/','JSON Formatter']]},
+ 'learn/sap-b1/administration':{
+ title:'Practice a controlled access change',
+ paragraphs:[
+ ['Start with a test company','Suppose a fictional purchasing clerk needs to create purchase requests but must not post supplier invoices or edit account determination. Record the intended responsibilities and the business approval first. Use a test company and a non-production test user; do not experiment with live authorizations or shared administrator accounts.'],
+ ['Verify the permission boundary','Check the clerk can create a permitted request and view its status. Next attempt a restricted posting using fictional records and confirm it is denied. Check whether the role includes access beyond its stated duties, including reports and exports. Have a separate authorized reviewer validate the resulting permissions.'],
+ ['Review approvals and document numbering','Create a fictional purchase request within the normal limit, then one above the approval threshold in a test configuration. Confirm the expected approval decision and that rejection or cancellation does not accidentally permit posting. Confirm the intended numbering series and posting period before a document is added; do not change live numbering to repair a test.'],
+ ['Capture evidence','Record the test user role, permitted action, prohibited action, expected result, observed result and reviewer. If a permission fails, compare the effective authorization and the business rule before broadening access. Restore any temporary test changes. Actual menus and approval behavior depend on the SAP version, localization and configuration.']
+ ],links:[['/learn/sap-b1/administration/users/','Users and Authorizations'],['/learn/sap-b1/administration/approvals/','Approval Procedures'],['/learn/sap-b1/administration/company-settings/','Company Settings'],['https://help.sap.com/docs/SAP_BUSINESS_ONE','Official SAP Business One documentation']]},
+ 'learn/sap-b1/crm':{
+ title:'Follow an opportunity from prospect to decision',
+ paragraphs:[
+ ['Build a fictional pipeline','Assume a prospect requests a quote for 25 units at an illustrative price of ₹400 each. Record a potential value of ₹10,000, a planned decision date and a responsible salesperson. Keep this potential value distinct from an actual quotation, confirmed order or recognized revenue.'],
+ ['Set a follow-up action','Record the next activity: confirm delivery requirements and clarify who approves the purchase. Give the task an owner and a due date. After the call, record what was agreed and what remains open; mark the activity complete only when the described work has actually occurred.'],
+ ['Review opportunity stages','Move the fictional opportunity from enquiry to a qualified stage only after the qualification criteria are met. If a 40% likelihood is used for a forecast illustration, the weighted value is ₹4,000. This is a planning measure, not a receivable, cash balance or guaranteed sale. Update the estimate when evidence changes rather than inflating probabilities.'],
+ ['Reconcile the outcome','For a successful opportunity, check the related sales documents and quantities separately. For a lost opportunity, document the reason and close outstanding follow-ups. Compare weekly open opportunities by stage, overdue activities and closed outcomes; avoid counting the same potential sale twice. SAP configuration determines the available fields and stages.']
+ ],links:[['/learn/sap-b1/crm/leads/','Leads'],['/learn/sap-b1/crm/opportunities/','Opportunities'],['/learn/sap-b1/crm/activities/','Activities'],['https://help.sap.com/docs/SAP_BUSINESS_ONE','Official SAP Business One documentation']]},
+ 'learn/python':{
+ title:'Start a practical Python learning project',
+ paragraphs:[
+ ['Who this course is for','Use these lessons if you work with spreadsheets, reports or business records and want to understand basic scripting. No programming experience is assumed. Install a supported Python 3 interpreter from the official Python website and use a local editor or interpreter. The site provides examples to study and run locally; it does not need your company data.'],
+ ['A small starter project','Imagine three fictional purchase lines. The ordered quantities are 8, 12 and 5, and the received quantities are 8, 10 and 4. Add the two lists to find the remaining total. The example below should print 3. This illustrates the goal of the course rather than replacing the individual lessons.'],
+ ['Plan your learning','Begin with variables to store values. Use conditions to decide which records need attention. Learn loops for repeated rows and functions for reusable checks. Finally use dictionaries to associate a product identifier with its quantity. Try changing one received quantity and predicting the output before running the code.'],
+ ['Check results before using them','The starter example only compares totals. In a real reconciliation, match lines by identifier first and check missing, duplicate and over-received lines separately; totals can hide offsetting errors. Keep practice inputs fictional and independently check expected results.']
+ ], code:'ordered = [8, 12, 5]\nreceived = [8, 10, 4]\nremaining = sum(ordered) - sum(received)\nprint(remaining)  # expected: 3',
+ links:[['/learn/python/variables/','Variables'],['/learn/python/conditions/','Conditions'],['/learn/python/lists-and-loops/','Lists and loops'],['/learn/python/functions/','Functions'],['/learn/python/dictionaries/','Dictionaries'],['https://docs.python.org/3/','Official Python documentation']]},
+ 'pdf-editing-checklist':{
+ title:'Record an independent export verification',
+ paragraphs:[
+ ['Prepare a reproducible test file','Use a fictional two-page PDF. On page one write Sample order A123 with an amount of 125.50; on page two write Approved example and a different amount. Save this source separately. Correct one value or add a note on page two without changing page one. Track the exact intended change so that an accidental change is not mistaken for success.'],
+ ['Inspect the exported copy','Open the downloaded output separately from the editor. Verify both pages are present, in order and upright. Compare the unchanged page to the original and zoom into the edited area to check the note, decimal point, text size and alignment. Test a search and copy of unchanged text in a separate reader. Searchability is different from visual correctness, and OCR can produce recognition errors.'],
+ ['Check the file and sharing boundary','Confirm the download is a PDF, opens without errors and meets the receiver’s file-size limit. Preview printing and inspect margins. If the source is password-protected, digitally signed or confidential, use an authorized workflow rather than assuming a visually correct output is safe. A white overlay cannot be relied on as redaction; original text, images and metadata may remain.'],
+ ['Decide pass or fail','Record page count, intended change, unchanged content, selectable text, output opening and print preview as separate pass/fail checks. Stop if any required property fails. Repeat from the source rather than overwriting it. For a real delivery, use the approved secure channel and keep the reviewed output separate from the original.']
+ ],links:[['/edit-pdf/','PDF Edit Online'],['/pdf-tools/','PDF tools'],['/blog/','Practical guides']]},
+ 'calculator-result-checklist':{
+ title:'Prepare reference inputs and compare expected results',
+ paragraphs:[
+ ['Choose a test case with a known answer','Begin with simple inputs rather than a complex real transaction. For a discount on ₹800 at 25%, expected savings are ₹200 and the final price is ₹600. For a reverse percentage question, write down the denominator: a rise from ₹600 to ₹800 is approximately 33.33%, not 25%.'],
+ ['Test the calculation boundaries','For interest or installment examples, a hypothetical ₹12,000 principal at zero interest over 12 equal monthly payments gives ₹1,000 per payment before other fees. Check zero, decimals and the permitted ranges. A zero denominator in a relative percentage calculation is undefined; an error is preferable to a misleading number.'],
+ ['Compare using the same assumptions','Write the currency, units, period, interest convention and rounding policy next to the input. A monthly rate is not an annual percentage, and an inclusive tax calculation must use a different formula from an exclusive one. Compare the displayed figures against independently calculated reference values, allowing only the precision explicitly used by the tool.'],
+ ['Document a discrepancy','Record the tool URL, synthetic input, expected output, actual output, display precision and whether the result can be reproduced. Keep personal, banking and customer records out of screenshots. For consequential financial decisions, confirm figures with the appropriate qualified source rather than treating an online estimate as authoritative.']
+ ],links:[['/discount-calculator/','Discount Calculator'],['/percentage-change-calculator/','Percentage Change Calculator'],['/emi-calculator/','EMI Calculator'],['/gst-calculator/','GST Calculator']]}
+ };
+ const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+ const indexedUrls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ const targets=[...Object.keys(improvements),'learn/sap-b1/finance','learn/sap-b1/purchase'];
+ for(const slug of targets){
+ const url=base+'/'+slug+'/';
+ if(indexedUrls.filter(u=>u===url).length!==1)throw Error('Search Console target must appear once in sitemap: '+url);
+ const f=path.join(root,slug,'index.html');if(!fs.existsSync(f))throw Error('Search Console target missing: '+slug);
+ const h=fs.readFileSync(f,'utf8');
+ const canon=[...h.matchAll(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/gi)].map(m=>m[1]);
+ if(canon.length!==1||canon[0]!==url||/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(h))throw Error('Search Console target must be self-canonical and indexable: '+slug);
+ }
+ if(indexedUrls.some(u=>/\.mjs(?:[?#]|$)/i.test(u)))throw Error('JavaScript module present in public sitemap');
+ for(const [slug,g] of Object.entries(improvements)){
+ const f=path.join(root,slug,'index.html');let h=fs.readFileSync(f,'utf8');
+ if(h.includes('id="ut-search-console-guide"'))continue;
+ for(const [href] of g.links)if(href.startsWith('/')&&!fs.existsSync(path.join(root,href.slice(1),'index.html')))throw Error('Editorial link target missing: '+href);
+ const block='<section id="ut-search-console-guide" style="max-width:960px;margin:24px auto;padding:12px;line-height:1.7;overflow-wrap:anywhere"><h2>'+esc(g.title)+'</h2>'+g.paragraphs.map(([head,body],i)=>'<h3>'+esc(head)+'</h3><p>'+esc(body)+'</p>'+(g.code&&i===1?'<pre><code>'+esc(g.code)+'</code></pre>':'')).join('')+'<p>Related resources: '+g.links.map(([href,text])=>'<a href="'+esc(href)+'">'+esc(text)+'</a>').join(' · ')+'</p></section>';
+ if(!/<\/main>/i.test(h))throw Error('Editorial main missing: '+slug);
+ h=h.replace(/<\/main>/i,()=>block+'</main>');fs.writeFileSync(f,h);
+ }
+ for(const [slug,href,label] of [['edit-pdf','/pdf-editing-checklist/','Checklist: verify an edited PDF before sharing'],['gst-calculator','/calculator-result-checklist/','Checklist: verify calculator results'],['emi-calculator','/calculator-result-checklist/','Checklist: verify calculator results']]){
+ const f=path.join(root,slug,'index.html');let h=fs.readFileSync(f,'utf8');
+ if(!h.includes('id="ut-checklist-link"')){
+ if(!/<\/main>/i.test(h))throw Error('Checklist link insertion target missing: '+slug);
+ h=h.replace(/<\/main>/i,()=>'<p id="ut-checklist-link"><a href="'+esc(href)+'">'+esc(label)+'</a></p></main>');fs.writeFileSync(f,h);
+ }
+ }
+ console.log('Search Console editorial guidance added: '+Object.keys(improvements).length+' pages; '+targets.length+' canonical sitemap targets checked');
+ }
+
  // Refresh the inventory from the final sitemap and final HTML, rather than an intermediate build.
  {
  const sm=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
