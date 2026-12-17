@@ -486,15 +486,30 @@ fs.writeFileSync(path.join(root,'favicon.svg'),utFavicon);
 function applyUtFavicon(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())applyUtFavicon(p);else if(e.name==='index.html'){let h=fs.readFileSync(p,'utf8');h=h.replace(/<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/gi,'');h=h.replace('</head>','<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"></head>');fs.writeFileSync(p,h);}}}
 applyUtFavicon(root);
 
-// Temporarily pause public deals without deleting source code.
-fs.mkdirSync(path.join(root,'deals'),{recursive:true});fs.writeFileSync(path.join(root,'deals','index.html'),'<!doctype html><html><head><meta name="robots" content="noindex,follow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-adsense-account" content="ca-pub-1634438933230522"><title>Deals paused | USETOOLBENCH</title></head><body><main><h1>Deals temporarily paused</h1><a href="/">Back to tools</a></main></body></html>');
-
-
-// Remove public Deals links and sitemap entries after all generators finish.
-function hideDeals(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory()){if(e.name!=='deals')hideDeals(p)}else if(e.name==='index.html'){let h=fs.readFileSync(p,'utf8');h=h.replace(/<a\b[^>]*href=["']\/deals\/?["'][^>]*>[\s\S]*?<\/a>/gi,'');fs.writeFileSync(p,h)}}}hideDeals(root);
-const dealsCleanupSitemapPath=path.join(root,'sitemap.xml');fs.writeFileSync(dealsCleanupSitemapPath,fs.readFileSync(dealsCleanupSitemapPath,'utf8').replace(/<url>\s*<loc>https:\/\/usetoolbench\.in\/deals\/?<\/loc>[\s\S]*?<\/url>/g,''));
-
-const keywordMetadata={"index.html":["Free Online PDF, Image Tools & Calculators","Edit PDFs, convert files, resize photos to KB limits and calculate GST, loans and interest with free online tools."],"resize-image-to-20kb/index.html":["Compress Image to 20KB Online Free","Reduce JPG photo or signature size to 20KB or less. Choose custom pixel dimensions, preview and download in your browser."],"resize-image-to-50kb/index.html":["Resize Image to 50KB Online Free","Compress a photo to 50KB or less for online applications. Set custom dimensions and download a JPG."],"resize-image-to-100kb/index.html":["Compress Image to 100KB Online Free","Reduce image file size to 100KB or less with a browser-based JPG compression tool."],"signature-resizer/index.html":["Signature Resizer Online – Custom KB and Pixels","Resize signature images for online forms with adjustable width, height and file size. Check official application requirements."],"passport-size-photo-maker/index.html":["Passport Size Photo Maker Online","Crop and resize a passport-style photo with adjustable pixel dimensions and JPG file size. Verify official specifications before submission."],"edit-pdf/index.html":["PDF Edit Online – Free PDF Editor","Edit supported PDF text, add annotations and download the modified PDF. Browser-based editor with a daily page limit."],"pdf-to-word/index.html":["PDF to Word Converter Online Free","Convert selectable PDF text to an editable DOCX document. Scanned text and original page layout are not preserved."],"jpg-to-png/index.html":["JPG to PNG Converter Online Free","Convert JPEG images to PNG in your browser without resizing the original image."],"compress-pdf/index.html":["Compress PDF Online – Reduce PDF File Size","Reduce PDF file size using raster compression. Inspect output quality and file size before submitting documents."],"file-size-reduce/index.html":["File Size Reducer Online – Images and ZIP","Compress supported images or create ZIP archives locally. Already compressed files may not become smaller."],"file-size-guide/index.html":["How to Reduce PDF and Image Size in KB","Learn how to resize images to 20KB, 50KB and 100KB and reduce PDF size for online forms."]};
+// Keep live deal listings paused; publish an original, non-commercial checking guide.
+ // Remove old shopping-list entry points before adding explicitly labeled guide links.
+ function hideDeals(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory()){if(e.name!=='deals')hideDeals(p)}else if(e.name==='index.html'){let h=fs.readFileSync(p,'utf8');h=h.replace(/<a\b[^>]*href=["']\/deals\/?["'][^>]*>[\s\S]*?<\/a>/gi,'');fs.writeFileSync(p,h)}}}hideDeals(root);
+ page('deals','Deal Checking Guide','Compare discounts, delivery charges, unit prices and return conditions before buying. Live shopping offers are currently paused.',`<article id="ut-deal-checking-guide">
+ <p><strong>Live offers remain paused.</strong> This educational guide helps you evaluate a price you find yourself. It does not list current offers, recommend sellers or earn commissions from a purchase. All prices below are fictional examples.</p>
+ <h2>Compare the final payable amount</h2>
+ <p>Start with the same product model, quantity and condition across sellers. Note the listed item price, the discount actually applied, delivery fees, required extras and the final payable amount shown at checkout. A bigger advertised discount is not always a better price. A voucher may have a minimum order amount, a maximum discount, an eligible payment method or an expiry date.</p>
+ <h3>Worked example: a capped coupon</h3>
+ <p>Imagine two identical items at ₹750 each. Seller A advertises 10% off with a maximum discount of ₹100, so the ₹1,500 subtotal becomes ₹1,400. Adding ₹80 delivery makes ₹1,480. Seller B lists both items for ₹1,450 including delivery. Seller B is ₹30 cheaper in this example, even though Seller A advertises a coupon. Use the <a href="/discount-calculator/">Discount Calculator</a> for the uncapped amount, then apply any actual cap and charges separately.</p>
+ <h2>Compare different pack sizes</h2>
+ <p>Convert the quantities to a common unit before comparing. A fictional 750 g pack priced at ₹420 costs ₹560 per kilogram (420 ÷ 0.75). A 1 kg pack priced at ₹500 costs ₹500 per kilogram. The smaller pack has a lower total price but a higher unit cost. Check whether a larger pack matches your actual needs; buying more than you will use can erase the apparent saving.</p>
+ <h2>Check the product and seller details</h2>
+ <ul><li>Confirm the exact model, size, included accessories and whether the item is new, used or refurbished.</li><li>Check the delivery estimate, return window, exclusions, who pays return shipping and the stated warranty.</li><li>Check whether a coupon or reward is conditional, a delayed cashback, or an immediate reduction in the payable amount.</li><li>Read the seller and platform terms before paying, and compare them to the original product listing.</li></ul>
+ <h2>Make a simple comparison record</h2>
+ <p>For each candidate, write down the product identifier, date checked, item price, discount, delivery charges, total, unit price and return conditions. Keep the same quantity and currency across the comparison. Use the <a href="/percentage-calculator/">Percentage Calculator</a> to check a percentage, and the <a href="/calculator-result-checklist/">Calculator Result Checklist</a> to verify your arithmetic. Prices, eligibility and availability may change, so revisit the seller's actual checkout before making a decision.</p>
+ <p><a href="/editorial-policy/">Editorial policy</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Report a correction</a></p>
+ </article>`);
+ for(const slug of ['tools','discount-calculator']){
+ const f=path.join(root,slug,'index.html');let h=fs.readFileSync(f,'utf8');
+ if(!/<\/main>/i.test(h))throw Error('Deal guide link target missing: '+slug);
+ h=h.replace(/<\/main>/i,'<p><a href="/deals/">Deal checking guide</a></p></main>');fs.writeFileSync(f,h);
+ }
+ 
+ const keywordMetadata={"index.html":["Free Online PDF, Image Tools & Calculators","Edit PDFs, convert files, resize photos to KB limits and calculate GST, loans and interest with free online tools."],"resize-image-to-20kb/index.html":["Compress Image to 20KB Online Free","Reduce JPG photo or signature size to 20KB or less. Choose custom pixel dimensions, preview and download in your browser."],"resize-image-to-50kb/index.html":["Resize Image to 50KB Online Free","Compress a photo to 50KB or less for online applications. Set custom dimensions and download a JPG."],"resize-image-to-100kb/index.html":["Compress Image to 100KB Online Free","Reduce image file size to 100KB or less with a browser-based JPG compression tool."],"signature-resizer/index.html":["Signature Resizer Online – Custom KB and Pixels","Resize signature images for online forms with adjustable width, height and file size. Check official application requirements."],"passport-size-photo-maker/index.html":["Passport Size Photo Maker Online","Crop and resize a passport-style photo with adjustable pixel dimensions and JPG file size. Verify official specifications before submission."],"edit-pdf/index.html":["PDF Edit Online – Free PDF Editor","Edit supported PDF text, add annotations and download the modified PDF. Browser-based editor with a daily page limit."],"pdf-to-word/index.html":["PDF to Word Converter Online Free","Convert selectable PDF text to an editable DOCX document. Scanned text and original page layout are not preserved."],"jpg-to-png/index.html":["JPG to PNG Converter Online Free","Convert JPEG images to PNG in your browser without resizing the original image."],"compress-pdf/index.html":["Compress PDF Online – Reduce PDF File Size","Reduce PDF file size using raster compression. Inspect output quality and file size before submitting documents."],"file-size-reduce/index.html":["File Size Reducer Online – Images and ZIP","Compress supported images or create ZIP archives locally. Already compressed files may not become smaller."],"file-size-guide/index.html":["How to Reduce PDF and Image Size in KB","Learn how to resize images to 20KB, 50KB and 100KB and reduce PDF size for online forms."]};
 for(const [relativeFile,[name,description]] of Object.entries(keywordMetadata)){const destination=path.join(root,relativeFile);if(!fs.existsSync(destination))continue;let html=fs.readFileSync(destination,'utf8');const heading=name+' | USETOOLBENCH';html=html.replace(/<title>[^<]*<\/title>/i,'<title>'+escSEO(heading)+'</title>').replace(/<meta\s+(?:name="(?:description|twitter:title|twitter:description)"|property="og:(?:title|description)")[^>]*>/gi,'').replace('</head>','<meta name="description" content="'+escSEO(description)+'"><meta property="og:title" content="'+escSEO(heading)+'"><meta property="og:description" content="'+escSEO(description)+'"><meta name="twitter:title" content="'+escSEO(heading)+'"><meta name="twitter:description" content="'+escSEO(description)+'"></head>');fs.writeFileSync(destination,html);}
 
 // Final homepage cleanup: preserve translation controls and the single current landing layout.
@@ -538,7 +553,7 @@ const e=id=>document.getElementById(id), cats=['Corporate','Creative','Medical',
  if(entry.isDirectory()){walk(file);continue;}
  if(entry.name!=='index.html')continue;
  const slug=path.relative(root,dir).split(path.sep).join('/');
- if(/^(admin|deals)(\/|$)/i.test(slug))continue;
+ if(/^(?:admin(?:\/|$)|deals\/)/i.test(slug))continue;
  let html=fs.readFileSync(file,'utf8');
  if(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html))continue;
  const url=origin+'/'+(slug?slug+'/':'');
@@ -569,7 +584,7 @@ const e=id=>document.getElementById(id), cats=['Corporate','Creative','Medical',
  if(e.name!=='index.html')continue;
  const slug=path.relative(root,dir).split(path.sep).join('/');
  let h=fs.readFileSync(f,'utf8');
- if(/^(admin|deals)(\/|$)/i.test(slug)||/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(h))continue;
+ if(/^(?:admin(?:\/|$)|deals\/)/i.test(slug)||/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(h))continue;
  if(!/<\/head>/i.test(h))continue;
  const url=origin+'/'+(slug?slug+'/':'');
  const heading=clean(h.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');
@@ -815,7 +830,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  function normalize(dir){
  for(const e of fs.readdirSync(dir,{withFileTypes:true})){
  const f=path.join(dir,e.name);
- if(e.isDirectory()){if(!['admin','deals','auth','account','login','api','assets','404','private'].includes(e.name.toLowerCase()))normalize(f);continue;}
+ if(e.isDirectory()){if(dir===path.join(root,'deals'))continue;if((dir===root&&e.name==='deals')||!['admin','deals','auth','account','login','api','assets','404','private'].includes(e.name.toLowerCase()))normalize(f);continue;}
  if(e.name!=='index.html')continue;
  let h=fs.readFileSync(f,'utf8');
  const slug=path.relative(root,dir).split(path.sep).join('/');
@@ -838,7 +853,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  // Preserve normal link navigation; never intercept tool operations.
  // One responsive display banner, above content, only on tool discovery pages.
  {
- const banner='<div id="ut-responsive-ad" aria-label="Advertisement" style="max-width:100%;margin:8px auto;text-align:center;overflow:hidden"><span style="display:block;font:12px system-ui;color:inherit;margin-bottom:4px">Advertisement</span><script>(function(){var w=document.documentElement.clientWidth;var size=w>=768?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=500?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:[320,50,"11b59ab3c1bea459e39ad23022618f24"];var key=size[2];window.atOptions={key:key,format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\\"false\\" src=\\"https://bauval.org/22/"+key+"\\"><"+"/script>");})();</script></div>';
+ const banner='<div id="ut-responsive-ad" aria-label="Advertisement" style="max-width:100%;margin:8px auto;text-align:center;overflow:hidden"><span style="display:block;font:12px system-ui;color:inherit;margin-bottom:4px">Advertisement</span><script>(function(){var w=document.documentElement.clientWidth;var size=w>=768?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=500?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:[320,50,"11b59ab3c1bea459e39ad23022618f24"];var key=size[2];window.atOptions={key:key,format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\\"false\\" src=\\"https://bauval.org/22/"+key+"\\"><"+"/"+"script>");})();</script></div>';
  for(const file of [path.join(root,'index.html'),path.join(root,'tools','index.html')]){
    let html=fs.readFileSync(file,'utf8');
    if(!html.includes('id="ut-responsive-ad"')){
@@ -910,7 +925,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  {
  const excluded=new Set(['admin','api','auth','account','login','about','privacy','terms','contact','disclaimer','cookie-policy','editorial-policy','help','404','private','assets','deals']);
  const escAttr=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const doc='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><script>(function(){var w=document.documentElement.clientWidth;var size=w>=728?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=468?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:w>=320?[320,50,"11b59ab3c1bea459e39ad23022618f24"]:null;if(!size)return;window.atOptions={key:size[2],format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\"false\" src=\"https://bauval.org/22/"+size[2]+"\"><"+"/script>");})();</script></body></html>';
+ const doc='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><script>(function(){var w=document.documentElement.clientWidth;var size=w>=728?[728,90,"79aac15eab41934cac3785eacc9370d0"]:w>=468?[468,60,"f0bcc9f3adcef65da32d5c24da559a50"]:w>=320?[320,50,"11b59ab3c1bea459e39ad23022618f24"]:null;if(!size)return;window.atOptions={key:size[2],format:"iframe",height:size[1],width:size[0],params:{}};document.write("<script data-cfasync=\"false\" src=\"https://bauval.org/22/"+size[2]+"\"><"+"/"+"script>");})();</script></body></html>';
  const banner='<aside id="ut-tool-display-ad" aria-label="Advertisement" style="max-width:100%;margin:16px auto;text-align:center;overflow:hidden"><span style="display:block;font:12px system-ui;margin-bottom:4px">Advertisement</span><iframe title="Display advertisement" loading="lazy" sandbox="allow-scripts" referrerpolicy="strict-origin-when-cross-origin" style="border:0;display:block;width:100%;max-width:728px;height:90px;margin:0 auto" srcdoc="'+escAttr(doc)+'"></iframe></aside>';
  let n=0;
  for(const entry of fs.readdirSync(root,{recursive:true})){
@@ -1721,6 +1736,19 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  }
  }
  console.log('Search Console editorial guidance added: '+Object.keys(improvements).length+' pages; '+targets.length+' canonical sitemap targets checked');
+ }
+
+
+ // Ensure the restored guide is public, but live listings and malformed script URLs are not.
+ {
+ const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+ const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ const dealUrl=base+'/deals/';
+ if(urls.filter(u=>u===dealUrl).length!==1||urls.some(u=>u.startsWith(dealUrl)&&u!==dealUrl))throw Error('Deal guide sitemap scope invalid');
+ if(urls.some(u=>/\/script(?:%3e|>)/i.test(u)))throw Error('Malformed script URL in sitemap');
+ const h=fs.readFileSync(path.join(root,'deals','index.html'),'utf8');
+ if(!h.includes('id="ut-deal-checking-guide"')||!h.includes('Live offers remain paused.')||!h.includes('rel="canonical" href="'+dealUrl+'"')||!h.includes('max-image-preview:large')||/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(h))throw Error('Deal guide content or indexability invalid');
+ if(!fs.readFileSync(path.join(root,'tools','index.html'),'utf8').includes('href="/deals/"'))throw Error('Deal guide missing normal internal link');
  }
 
  // Refresh the inventory from the final sitemap and final HTML, rather than an intermediate build.
