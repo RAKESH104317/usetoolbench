@@ -3281,6 +3281,1464 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  console.log('Phase 3 editorial guidance added: ' + Object.keys(phase3).length + ' pages');
 }
 
+// Phase 4 (AdSense low-value-content): deepen the remaining thin pages found in
+// the Phase 3 audit — remaining S/4HANA modules, Excel/HTML/JavaScript lessons
+// and the weakest blog guides — with distinct, task-specific guidance.
+{
+ const phase4 = {
+ "learn/sap-s4hana/aa": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sap-s4hana/fi/",
+    "Financial Accounting (FI)"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Asset Accounting (AA) covers",
+    "Asset Accounting records fixed assets from acquisition to retirement, linking each asset master to a company code, cost center, and depreciation area. It posts acquisitions, transfers, impairments, and retirements to the general ledger while keeping asset-level history for audit, tax, and management reporting."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: a machine bought for 1,000,000 with a ten-year straight-line life records 100,000 annual depreciation, ignoring residual value. Monthly posting runs spread that charge across periods, reduce net book value, and leave the original acquisition cost visible for later sale or scrapping decisions."
+   ],
+   [
+    "How to study it",
+    "Start with asset classes, number ranges, and depreciation keys before touching transactions. Trace one asset through purchase, capitalization, a depreciation run, and retirement in a sandbox, checking the accounting document each time. Then compare book, tax, and group depreciation areas to see why values differ."
+   ],
+   [
+    "Limits of this overview",
+    "This overview simplifies parallel valuation, leasing, and country-specific tax rules, which vary by S/4HANA release and deployment model. Depreciation methods and posting logic must be confirmed in official SAP documentation and tested in a sandbox before use in any real company configuration or closing process."
+   ]
+  ],
+  "title": "Asset Accounting (AA) in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/aatp": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sap-s4hana/sd/",
+    "Sales and Distribution (SD)"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Advanced Available-to-Promise (aATP) covers",
+    "Advanced Available-to-Promise checks whether a sales order can be confirmed from stock, planned receipts, and production capacity, using rules instead of simple stock totals. It supports product allocation, backorder processing, and alternative-based confirmation so scarce supply is promised fairly across customers, channels, and regions."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: demand arrives for 500 units while only 300 are available this week and 400 arrive next week. Rules may confirm 300 now, schedule 200 later, or offer a substitute product, depending on customer priority, allocation quota, and the delivery date the business protects."
+   ],
+   [
+    "How to study it",
+    "Learn basic availability checking first, then allocation and backorder processing. In a sandbox, create competing orders for limited stock, change priorities, and observe confirmation changes. Document which rule decided each result, because troubleshooting aATP means explaining the rule outcome, not just reading the confirmed quantity."
+   ],
+   [
+    "Limits of this overview",
+    "This overview omits detailed configuration for allocation, supply protection, and alternative confirmation, which differ by S/4HANA release and deployment model. Confirm supported scenarios, licensing, and behaviour in official SAP documentation and a sandbox before promising customers dates based on these concepts alone."
+   ]
+  ],
+  "title": "Advanced Available-to-Promise (aATP) in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/analytics": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Embedded Analytics covers",
+    "Embedded Analytics provides real-time reporting inside S/4HANA using CDS views, analytical queries, and Fiori apps instead of extracting data first. Finance, sales, and supply chain users filter live transactional data, drill into details, and monitor key figures without waiting for a separate warehouse load."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: a controller opens a margin report showing revenue, cost, and profit by product group for the current month. Filtering to one plant reveals an unusual cost increase, and drill-down to journal entries helps identify whether freight, material prices, or postings caused it."
+   ],
+   [
+    "How to study it",
+    "Start by understanding CDS views, annotations, and how analytical apps consume them. Compare a report result with underlying documents in a sandbox, then test filters, authorizations, and performance with realistic volumes. Learn when embedded reporting suffices and when a dedicated analytics platform is still needed."
+   ],
+   [
+    "Limits of this overview",
+    "This overview does not cover every CDS view, KPI definition, or authorization concept, and available content varies by S/4HANA release and deployment model. Confirm app availability and definitions in official SAP documentation and validate results against source documents in a sandbox."
+   ]
+  ],
+  "title": "Embedded Analytics in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/gr": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sap-s4hana/fi/",
+    "Financial Accounting (FI)"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Group Reporting (GR) covers",
+    "Group Reporting consolidates financial statements for a corporate group, collecting subsidiary data, translating currencies, and eliminating intercompany transactions and investments. It produces consolidated balance sheets and income statements while preserving an audit trail from group figures back to each legal entity submission."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: two subsidiaries sell goods to each other during the quarter, creating internal revenue and cost. During consolidation those intercompany amounts are matched and eliminated, so group revenue reflects only sales to external customers and profit is not counted twice across entities."
+   ],
+   [
+    "How to study it",
+    "Study consolidation units, versions, periods, and currency translation before elimination rules. In a sandbox, load simple trial balances for two entities, run validation and eliminations, and reconcile group totals. Understanding data collection quality matters because consolidation cannot fix inconsistent subsidiary reporting."
+   ],
+   [
+    "Limits of this overview",
+    "This overview simplifies investment consolidation, ownership changes, and disclosure requirements, which vary by S/4HANA release, deployment model, and accounting standard. Confirm supported consolidation methods in official SAP documentation and test complete closing scenarios in a sandbox before relying on group results."
+   ]
+  ],
+  "title": "Group Reporting (GR) in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/grc": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sap-s4hana/fi/",
+    "Financial Accounting (FI)"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Governance, Risk and Compliance (GRC) covers",
+    "Governance, Risk and Compliance helps control user access, segregation of duties conflicts, risk management, and internal controls. It supports access requests, periodic reviews, and audit evidence so sensitive transactions are granted deliberately and conflicts are detected before misuse or audit findings occur."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: a user requests both vendor creation and payment release access, creating a segregation of duties conflict. GRC flags the risk during approval, requires mitigation or rejection, and records the decision for auditors reviewing who approved sensitive access and why."
+   ],
+   [
+    "How to study it",
+    "Learn roles, authorizations, and segregation of duties concepts before workflow configuration. In a sandbox, run risk analysis on sample users, process an access request, and review remediation options. Understand business ownership, because technical rules only work when process owners define acceptable risk."
+   ],
+   [
+    "Limits of this overview",
+    "This overview simplifies access control, process control, and risk management scope, which vary by S/4HANA release, deployment model, and separate GRC licensing. Confirm product boundaries and integration options in official SAP documentation and test rules, workflows, and reviews in a sandbox."
+   ]
+  ],
+  "title": "Governance, Risk and Compliance (GRC) in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/mdg": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Master Data Governance (MDG) covers",
+    "Master Data Governance controls creation and change of key master data such as business partners, materials, and finance objects through workflows and validation rules. It improves data quality across systems by requiring approval, duplicate checks, and consistent attributes before distribution."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: a user requests a new supplier that already exists under a slightly different name. Duplicate checks flag the match, workflow routes the request for review, and the existing record is enriched instead of creating a second supplier for payments."
+   ],
+   [
+    "How to study it",
+    "Start with data models, change request types, and workflow roles for one object type. In a sandbox, submit, approve, and reject changes while testing validation rules and duplicate search. Then study replication to target systems and how errors are monitored and corrected."
+   ],
+   [
+    "Limits of this overview",
+    "This overview omits detailed data model extension, consolidation, mass processing, and replication configuration, which vary by S/4HANA release and deployment model. Confirm supported domains and licensing in official SAP documentation and test governance workflows with realistic data in a sandbox."
+   ]
+  ],
+  "title": "Master Data Governance (MDG) in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/ps": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sap-s4hana/co/",
+    "Controlling (CO)"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Project System (PS) covers",
+    "Project System plans and controls projects using work breakdown structures, networks, activities, budgets, and milestones. It links costs, revenues, procurement, and scheduling so engineering, construction, or internal projects can be tracked from approval through execution, settlement, and final closure."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: a plant upgrade project has design, procurement, and installation phases with an approved budget. Purchase orders and timesheets post actual costs to activities, forecasts update expected completion cost, and managers see variance before overspending becomes irreversible at project end."
+   ],
+   [
+    "How to study it",
+    "Begin with WBS structures and how costs collect and settle to assets or cost centers. Build a small project in a sandbox, add activities and dependencies, post costs, and run budget checks. Then study integration with procurement, production, and finance reporting."
+   ],
+   [
+    "Limits of this overview",
+    "This overview omits detailed scheduling, resource planning, results analysis, and industry-specific project types, which vary by S/4HANA release and deployment model. Confirm available functions and integration behaviour in official SAP documentation and test end-to-end project scenarios in a sandbox first."
+   ]
+  ],
+  "title": "Project System (PS) in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/service": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sap-s4hana/sd/",
+    "Sales and Distribution (SD)"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Service Management covers",
+    "Service Management handles service contracts, service orders, confirmations, billing, and spare parts for maintenance and customer support processes. It connects installed equipment, warranties, technicians, and service products so work can be planned, performed, costed, and invoiced consistently."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: a customer reports a faulty pump covered by warranty. A service order schedules a technician, reserves a replacement part, records labour and travel, and closes with confirmation. Billing then charges only non-covered items, while history stays linked to equipment."
+   ],
+   [
+    "How to study it",
+    "Learn equipment and functional location master data, then service order types and item categories. Trace one request in a sandbox from creation to confirmation and billing, checking cost collection each step. Compare contract-covered, warranty, and chargeable work to understand pricing differences."
+   ],
+   [
+    "Limits of this overview",
+    "This overview simplifies field service scheduling, warranty determination, and billing integration, which vary by S/4HANA release and deployment model. Confirm supported service scenarios and product scope in official SAP documentation and validate contract, costing, and billing flows in a sandbox."
+   ]
+  ],
+  "title": "Service Management in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/tm": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sap-s4hana/mm/",
+    "Materials Management (MM)"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Transportation Management (TM) covers",
+    "Transportation Management plans freight orders, selects carriers, calculates charges, and tracks shipments across road, rail, air, and ocean transport. It connects sales and purchase deliveries with capacity, routes, and settlement so logistics cost and service levels are managed together."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: three deliveries to nearby customers are combined into one freight order with a single truck route. The system proposes a carrier based on cost and transit time, calculates freight charges, and updates shipment status as pickup and delivery milestones occur."
+   ],
+   [
+    "How to study it",
+    "Start with transportation zones, lanes, and freight order types before optimisation settings. Build simple shipments in a sandbox, compare carrier selection results, and follow charge calculation to settlement. Pay attention to integration points with deliveries, warehouses, and finance because errors propagate quickly."
+   ],
+   [
+    "Limits of this overview",
+    "This overview omits advanced optimisation, dangerous goods, customs, and carrier collaboration details, which vary by S/4HANA release and deployment model. Confirm embedded versus standalone scope in official SAP documentation and test planning, execution, and settlement scenarios in a sandbox."
+   ]
+  ],
+  "title": "Transportation Management (TM) in S/4HANA: process first, screens second"
+ },
+ "learn/sap-s4hana/treasury": {
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sap-s4hana/fi/",
+    "Financial Accounting (FI)"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What Treasury and Risk Management covers",
+    "Treasury and Risk Management manages cash, liquidity, bank accounts, payments, loans, investments, and financial risk exposures. It gives finance teams visibility of cash positions and forecasts while controlling instruments such as deposits, borrowings, foreign exchange deals, and interest rate transactions."
+   ],
+   [
+    "A concrete example",
+    "Illustrative example: a company forecasts payroll, tax, and supplier payments over the next four weeks against expected customer receipts. Treasury shows a temporary cash shortfall in week three, prompting a short-term borrowing decision before payments fail or overdraft costs increase."
+   ],
+   [
+    "How to study it",
+    "Learn cash position, liquidity forecast, and bank account management before complex financial instruments. In a sandbox, trace a loan or deposit from deal entry to posting and maturity, checking valuations. Study segregation of duties because treasury processes require strong controls."
+   ],
+   [
+    "Limits of this overview",
+    "This overview simplifies valuation, hedge accounting, market data, and payment factory concepts, which vary by S/4HANA release and deployment model. Confirm instrument coverage and accounting treatment in official SAP documentation and test deals, postings, and controls thoroughly in a sandbox."
+   ]
+  ],
+  "title": "Treasury and Risk Management in S/4HANA: process first, screens second"
+ },
+ "learn/excel/basics": {
+  "links": [
+   [
+    "/learn/excel/references/",
+    "Cell references"
+   ],
+   [
+    "/learn/excel/totals/",
+    "SUM and SUBTOTAL"
+   ],
+   [
+    "/learn/excel/",
+    "Excel lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "A worksheet is a grid of rows and columns, and each cell has an address such as B3. Start formulas with an equals sign, use clear headings, and format numbers for their purpose. These habits make later sorting, filtering, charts and formulas far more reliable."
+   ],
+   [
+    "Worked example",
+    "Put quantity in B2 and price in C2, then enter =B2*C2 in D2. If quantity is 4 and price is 250, the amount is 1000. Change either input and D2 updates. Format D2 as currency or number, but keep the stored value numeric."
+   ],
+   [
+    "Common mistakes",
+    "Typing totals as fixed numbers breaks updates when inputs change. Merged headings, blank rows inside data and numbers stored as text also cause sorting problems. Avoid extra spaces, keep one record per row, and label units in headings instead of adding them to every value."
+   ],
+   [
+    "Practice task",
+    "Build a small expense sheet with date, item, quantity, price and amount. Enter eight items, calculate each amount with a formula, and total the amount column. Change one price, confirm the total updates, then sort by date without separating items from their amounts."
+   ]
+  ],
+  "title": "Excel basics: enter data, formulas and formats correctly"
+ },
+ "learn/excel/conditional": {
+  "links": [
+   [
+    "/learn/excel/totals/",
+    "SUM and SUBTOTAL"
+   ],
+   [
+    "/learn/excel/logic/",
+    "IF, AND and OR"
+   ],
+   [
+    "/learn/excel/tables/",
+    "Excel Tables"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "When this helps",
+    "SUMIF, COUNTIF and AVERAGEIF answer questions about one group inside a larger list, such as sales for one city or orders above a value. Conditional formatting highlights those same rows visually. Together they help you summarise data without deleting rows or sorting the original table."
+   ],
+   [
+    "Worked example",
+    "With cities in B2:B21 and sales in D2:D21, enter =SUMIF(B2:B21,\"Pune\",D2:D21) to total Pune sales only. Change Pune to another city to reuse the idea. Use COUNTIF with the same city range when you need the number of orders instead of their value."
+   ],
+   [
+    "Common mistakes",
+    "Ranges of different sizes, misspelled criteria and hidden spaces stop matches. Text criteria need quotation marks, while cell references do not. Conditional formatting rules also depend on the selected range, so check whether formulas shift correctly for the first and last rows before applying them."
+   ],
+   [
+    "Practice task",
+    "Make twenty sales rows with city, salesperson and amount. Calculate total sales, order count and average amount for two cities. Then highlight amounts above 10000, and verify one city total by filtering the list and adding the visible amounts with a calculator or status bar."
+   ]
+  ],
+  "title": "Excel conditional formulas: total and count only matching rows"
+ },
+ "learn/excel/dates": {
+  "links": [
+   [
+    "/learn/excel/basics/",
+    "Excel basics"
+   ],
+   [
+    "/learn/excel/errors/",
+    "Fix formula errors"
+   ],
+   [
+    "/blog/",
+    "Guides and checklists"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Excel stores dates as numbers, so you can add days, subtract dates and extract day, month or year. TODAY updates automatically, while EDATE moves by whole months. Correct date handling supports invoices, subscriptions, project deadlines, attendance records and age or service calculations."
+   ],
+   [
+    "Worked example",
+    "If an invoice date is in A2, enter =A2+30 for payment due thirty days later. For a monthly renewal, use =EDATE(A2,1), which moves 31 January to the last valid day of February. Format both results as dates, otherwise Excel may show plain serial numbers."
+   ],
+   [
+    "Common mistakes",
+    "Typing dates as text prevents subtraction and sorting. Regional formats can also swap day and month, so enter unambiguous dates and check the formula bar. TODAY changes every day; paste its value when you need a fixed record of when a report was prepared."
+   ],
+   [
+    "Practice task",
+    "List five joining dates and calculate days of service using =TODAY()-A2. Add a probation end date three months later with EDATE. Then extract month and year separately, sort by joining date, and confirm the earliest employee still shows the largest service period."
+   ]
+  ],
+  "title": "Excel date functions: calculate age, due dates and gaps"
+ },
+ "learn/excel/errors": {
+  "links": [
+   [
+    "/learn/excel/logic/",
+    "IF, AND and OR"
+   ],
+   [
+    "/learn/excel/references/",
+    "Cell references"
+   ],
+   [
+    "/learn/excel/",
+    "Excel lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Error values point to specific problems. DIV/0 means division by zero or an empty cell, VALUE means the wrong data type, REF means a deleted reference, and NAME usually means a misspelled function. Reading the code first saves random editing and protects correct formulas nearby."
+   ],
+   [
+    "Worked example",
+    "If B2 may be zero, replace =A2/B2 with =IF(B2=0,\"Check quantity\",A2/B2). The formula tests the denominator before dividing, so users see a clear message instead of DIV/0. Use IFERROR only when you understand the likely cause, not to hide every unexpected problem."
+   ],
+   [
+    "Common mistakes",
+    "Wrapping everything in IFERROR can conceal broken links and wrong totals. Deleting rows can create REF errors elsewhere, and numbers imported as text can trigger VALUE. Check precedents, spelling, brackets and cell types before changing data, and keep a copy before large repairs."
+   ],
+   [
+    "Practice task",
+    "Create formulas that deliberately produce DIV/0, VALUE and NAME errors in separate cells. Write the cause beside each one, then repair them properly. Finally, protect one division formula with an IF test and confirm it still calculates normally when the denominator is valid."
+   ]
+  ],
+  "title": "Excel formula errors: read the message and fix the cause"
+ },
+ "learn/excel/logic": {
+  "links": [
+   [
+    "/learn/excel/conditional/",
+    "Conditional formulas"
+   ],
+   [
+    "/learn/excel/errors/",
+    "Fix formula errors"
+   ],
+   [
+    "/learn/excel/",
+    "Excel lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Use IF to return one result when a test is true and another when it is false. Combine tests with AND when every condition must pass, or OR when any one condition is enough. This replaces manual checking in marks, stock, eligibility and approval lists."
+   ],
+   [
+    "Worked example",
+    "If marks are in B2 and attendance in C2, enter =IF(AND(B2>=50,C2>=75),\"Pass\",\"Review\") in D2. A learner with 68 marks and 80 percent attendance returns Pass. Change either value below its limit and the result changes to Review immediately, without editing the formula again."
+   ],
+   [
+    "Common mistakes",
+    "Writing AND as separate IF formulas makes checking harder and hides errors. Missing quotation marks around text, using a comma instead of a comparison sign, and forgetting closing brackets also cause failures. Test boundary values such as exactly 50, because >= and > give different answers."
+   ],
+   [
+    "Practice task",
+    "Create ten rows with order value and customer type. Mark orders for free delivery when value is at least 999 or the customer is Premium. Then add a second rule requiring payment received before dispatch, and check three rows by calculating the expected result manually first."
+   ]
+  ],
+  "title": "Excel logic functions: decide with IF, AND and OR"
+ },
+ "learn/excel/lookup": {
+  "links": [
+   [
+    "/learn/excel/tables/",
+    "Excel Tables"
+   ],
+   [
+    "/learn/excel/text/",
+    "Text functions"
+   ],
+   [
+    "/learn/sql/",
+    "SQL lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Lookup formulas find a matching record and return related information, such as a price for a product code or a department for an employee ID. XLOOKUP is clearest in newer Excel. VLOOKUP and INDEX with MATCH remain common in older files and shared workbooks."
+   ],
+   [
+    "Worked example",
+    "With product codes in A2:A20, prices in C2:C20 and a code to find in F2, enter =XLOOKUP(F2,A2:A20,C2:C20,\"Not found\"). Excel returns the matching price or a clear message. The code must match exactly, including leading zeros stored consistently in both places."
+   ],
+   [
+    "Common mistakes",
+    "Duplicate codes return the first match, which may not be intended. Extra spaces, text numbers and changed column order break older VLOOKUP formulas. Avoid whole-column guesses in large files, and decide what should happen when no match exists instead of leaving an unexplained error."
+   ],
+   [
+    "Practice task",
+    "Make a product list with code, name, price and stock. Look up price and stock for three codes, including one missing code. Repeat one lookup with INDEX and MATCH, then compare results and note which formula is easier to read and maintain."
+   ]
+  ],
+  "title": "Excel lookup functions: find values with XLOOKUP and INDEX-MATCH"
+ },
+ "learn/excel/references": {
+  "links": [
+   [
+    "/learn/excel/basics/",
+    "Excel basics"
+   ],
+   [
+    "/learn/excel/tables/",
+    "Excel Tables"
+   ],
+   [
+    "/learn/excel/lookup/",
+    "Lookup functions"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Relative references move when a formula is copied, which is right for row-by-row calculations. Absolute references use dollar signs to lock a row, column or both, which is right for tax rates and fixed limits. Mixed references lock only one direction for grids and tables."
+   ],
+   [
+    "Worked example",
+    "Put a tax rate of 18 percent in F1 and amounts in D2 downwards. In E2 enter =D2*$F$1, then fill down. D changes to D3, D4 and so on, while F1 stays fixed. Without dollar signs, later rows would point to empty cells."
+   ],
+   [
+    "Common mistakes",
+    "Locking everything prevents useful copying across rows, while locking nothing breaks fixed rates. Pressing F4 cycles reference types, but you must still check the result. After filling, inspect the first, middle and last formulas instead of trusting that the visible values merely look plausible."
+   ],
+   [
+    "Practice task",
+    "Create amounts for ten products and one discount rate in a separate cell. Calculate discounted prices by filling a formula down. Then build a multiplication grid using mixed references, and test one corner cell manually to confirm its row and column are correct."
+   ]
+  ],
+  "title": "Excel references: copy formulas with relative and absolute cells"
+ },
+ "learn/excel/tables": {
+  "links": [
+   [
+    "/learn/excel/lookup/",
+    "Lookup functions"
+   ],
+   [
+    "/learn/excel/conditional/",
+    "Conditional formulas"
+   ],
+   [
+    "/learn/excel/totals/",
+    "SUM and SUBTOTAL"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "An Excel Table turns a plain range into structured data with filters, banded rows and named columns. Formulas can use column names instead of cell ranges, and new rows inherit formatting and calculations. Tables make growing lists easier to sort, filter and summarise reliably."
+   ],
+   [
+    "Worked example",
+    "Select data with headings, press Ctrl+T, and name the table Sales. If it has Quantity and Price columns, add an Amount column with a structured reference multiplying the Quantity and Price values on the same row. The formula fills every row and copies to new records automatically."
+   ],
+   [
+    "Common mistakes",
+    "Blank or duplicate headings confuse structured references. Merged cells, blank rows and totals typed inside the data also cause problems. Rename columns carefully because formulas use those names, and check whether a total row is included before copying figures into another report."
+   ],
+   [
+    "Practice task",
+    "Convert fifteen order rows into a table and add an Amount column using structured references. Add two new orders at the bottom and confirm formulas and formatting extend. Filter by one city, then create a summary total that you verify against the visible rows."
+   ]
+  ],
+  "title": "Excel Tables: structured data that expands with your formulas"
+ },
+ "learn/excel/text": {
+  "links": [
+   [
+    "/learn/excel/basics/",
+    "Excel basics"
+   ],
+   [
+    "/learn/excel/lookup/",
+    "Lookup functions"
+   ],
+   [
+    "/learn/excel/",
+    "Excel lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Text functions extract, join and tidy words stored in cells. LEFT, RIGHT and MID take characters from known positions, LEN counts them, TRIM removes extra spaces, and UPPER, LOWER and PROPER standardise case. They are useful before sorting, matching or importing messy lists."
+   ],
+   [
+    "Worked example",
+    "Suppose A2 contains a name with extra spaces and mixed case. The formula =PROPER(TRIM(A2)) returns the name cleaned and capitalised. TRIM first removes leading, trailing and repeated internal spaces. PROPER then capitalises the first letter of each word, giving a clean name for certificates, invoices or mailing labels."
+   ],
+   [
+    "Common mistakes",
+    "Do not assume every name has the same length or one space. MID needs the correct starting position, and numbers stored as text may not calculate. Also, PROPER can mishandle names like McDonald, so review cleaned results before replacing the original column permanently."
+   ],
+   [
+    "Practice task",
+    "Paste twelve product codes such as DEL-1042-IN into a column. Extract the city code with LEFT, the number with MID, and the country with RIGHT. Join them in a new order using the ampersand symbol, then check a code with a different length."
+   ]
+  ],
+  "title": "Excel text functions: clean names, codes and labels"
+ },
+ "learn/excel/totals": {
+  "links": [
+   [
+    "/learn/excel/conditional/",
+    "Conditional formulas"
+   ],
+   [
+    "/learn/excel/tables/",
+    "Excel Tables"
+   ],
+   [
+    "/learn/excel/basics/",
+    "Excel basics"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "When this helps",
+    "SUM adds every number in a range, whether rows are visible or filtered out. SUBTOTAL can ignore filtered rows, making it better for reports where users change filters. Choosing correctly prevents a filtered view from showing a grand total that looks like a partial total."
+   ],
+   [
+    "Worked example",
+    "For amounts in D2:D21, =SUM(D2:D21) always adds all twenty rows. After filtering by city, =SUBTOTAL(109,D2:D21) adds only visible amounts; 109 means sum while ignoring hidden rows. Compare both after filtering to see why the label beside each total must be explicit."
+   ],
+   [
+    "Common mistakes",
+    "Including the total cell inside its own range creates a circular reference. Text amounts are ignored by SUM, so an imported column may understate the result. Also, manually hidden rows and filtered rows behave differently with some SUBTOTAL codes, so test the exact situation."
+   ],
+   [
+    "Practice task",
+    "Enter twenty expenses with category and amount. Show a grand total with SUM and a visible total with SUBTOTAL. Filter to one category, check the visible total manually, then clear the filter and confirm both totals agree when every row is visible again."
+   ]
+  ],
+  "title": "Excel totals: use SUM and SUBTOTAL for the right rows"
+ },
+ "learn/html": {
+  "links": [
+   [
+    "/learn/html/document-structure/",
+    "Document structure"
+   ],
+   [
+    "/learn/html/semantic-layout/",
+    "Semantic layout"
+   ],
+   [
+    "/learn/javascript/",
+    "JavaScript lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "HTML describes the structure and meaning of a web page: headings, paragraphs, links, lists, images, tables and forms. Browsers use that markup to display content, while search engines and assistive technology use it to understand the page. CSS handles presentation and JavaScript adds behaviour."
+   ],
+   [
+    "Worked example",
+    "A small page section uses a main heading element for the title, a paragraph element for explanation, and an anchor element with an href address for a link. The tags name each part clearly. Opening the file in a browser shows the structure even before any styling is applied."
+   ],
+   [
+    "Common mistakes",
+    "Using headings only to make text large, skipping levels, or building layout with line breaks weakens accessibility. Missing alternative text, unclosed tags and links labelled click here also cause problems. Write meaningful structure first, then style it, instead of choosing tags for appearance."
+   ],
+   [
+    "Practice task",
+    "Create a one-page profile with a main heading, two sections, a list of skills and one external link. Open it in a browser, resize the window, and check reading order. Then view the page source and match each visible part to its element."
+   ]
+  ],
+  "title": "Learn HTML: build clear, structured web pages"
+ },
+ "learn/html/document-structure": {
+  "links": [
+   [
+    "/learn/html/semantic-layout/",
+    "Semantic layout"
+   ],
+   [
+    "/learn/html/",
+    "HTML lessons"
+   ],
+   [
+    "/learn/javascript/dom-manipulation/",
+    "DOM manipulation"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Every HTML page starts with a doctype, then an html element containing head and body. The head holds metadata such as title, character encoding and viewport settings. The body holds visible content. This predictable structure helps browsers render pages consistently across devices and screen sizes."
+   ],
+   [
+    "Worked example",
+    "Begin with the HTML doctype, add an html element with a language attribute, then place charset and title elements inside head. Put headings and paragraphs inside body. The title appears in the browser tab and search results, while the language helps screen readers choose correct pronunciation rules."
+   ],
+   [
+    "Common mistakes",
+    "Forgetting the viewport meta tag makes mobile pages zoom out awkwardly. Putting visible text in head, omitting the title, or using several body elements creates invalid markup. Character encoding should appear early so browsers interpret symbols and non-English text correctly from the start."
+   ],
+   [
+    "Practice task",
+    "Write a minimal page from memory with doctype, language, charset, viewport, title and one heading. Open it on a narrow browser window or phone. Change the title, refresh, and confirm the tab text changes while the visible heading remains separate and unchanged."
+   ]
+  ],
+  "title": "HTML document structure: doctype, head and body explained"
+ },
+ "learn/html/forms": {
+  "links": [
+   [
+    "/learn/javascript/events/",
+    "JavaScript events"
+   ],
+   [
+    "/learn/javascript/dom-manipulation/",
+    "DOM manipulation"
+   ],
+   [
+    "/learn/html/",
+    "HTML lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Forms collect information through labelled controls such as text inputs, email fields, selects, checkboxes and buttons. The label tells users and assistive technology what each field means. Correct input types bring suitable mobile keyboards and basic browser validation before data is submitted."
+   ],
+   [
+    "Worked example",
+    "Pair a label for Email with an input whose id matches the label, whose name is email, and whose type is email and required. Clicking the label focuses the field, and the browser checks for an email-shaped value. The name is the key sent with submitted data."
+   ],
+   [
+    "Common mistakes",
+    "Placeholder text is not a label because it disappears while typing. Missing name attributes mean values are not submitted, and vague error messages frustrate users. Do not rely only on browser validation; the server must still check data for safety and completeness."
+   ],
+   [
+    "Practice task",
+    "Build a contact form with name, email, topic select, message and submit button. Label every control and mark required fields clearly. Submit with an invalid email, observe the browser message, then correct it and check keyboard tab order follows the visual order."
+   ]
+  ],
+  "title": "HTML forms: labels, inputs and helpful validation"
+ },
+ "learn/html/links-and-lists": {
+  "links": [
+   [
+    "/learn/html/semantic-layout/",
+    "Semantic layout"
+   ],
+   [
+    "/learn/html/tables/",
+    "HTML tables"
+   ],
+   [
+    "/blog/",
+    "Guides and checklists"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Links use an anchor element with an href address, while lists group related items. Use unordered lists when order does not matter, ordered lists for steps or rankings, and description lists for term and definition pairs. Good link text explains the destination before clicking."
+   ],
+   [
+    "Worked example",
+    "A navigation item is a list item containing a link whose text names the destination, such as HTML tables, pointing to that lesson page. The list groups menu choices. Relative addresses keep internal links working when the site moves to another domain or folder."
+   ],
+   [
+    "Common mistakes",
+    "Link text such as here or click this gives no context when read aloud. Putting list items outside a list element is invalid, and using line breaks with dashes is harder to style. External links opening new tabs should warn users when that behaviour matters."
+   ],
+   [
+    "Practice task",
+    "Build a study page with an ordered list of five learning steps and an unordered list of resources. Link three items to internal lesson pages using descriptive text. Tab through the links with the keyboard and confirm each destination is clear without a mouse."
+   ]
+  ],
+  "title": "HTML links and lists: connect pages and organise items"
+ },
+ "learn/html/semantic-layout": {
+  "links": [
+   [
+    "/learn/html/document-structure/",
+    "Document structure"
+   ],
+   [
+    "/learn/html/links-and-lists/",
+    "Links and lists"
+   ],
+   [
+    "/learn/html/",
+    "HTML lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Semantic elements name the purpose of page regions. Header introduces a page or section, nav contains major navigation, main holds the primary content, article is self-contained, aside is supporting material, and footer closes a section. Clear regions improve accessibility, maintenance and search understanding."
+   ],
+   [
+    "Worked example",
+    "A blog page can place the site name in header, menu links in nav, the post inside main and article, related links in aside, and copyright in footer. Screen reader users can jump between landmarks instead of listening through every repeated menu item first."
+   ],
+   [
+    "Common mistakes",
+    "Wrapping everything in div elements hides meaning, while using section for every styled box adds noise. A page should normally have one visible main element. Headings inside regions still need a logical order; semantic tags do not replace a clear heading hierarchy."
+   ],
+   [
+    "Practice task",
+    "Sketch a news page and label header, nav, main, article, aside and footer before coding. Build it with short placeholder text and headings. Then navigate by headings or landmarks if your browser tools allow, and check the order still makes sense without styling."
+   ]
+  ],
+  "title": "Semantic HTML layout: header, nav, main and footer"
+ },
+ "learn/html/tables": {
+  "links": [
+   [
+    "/learn/html/forms/",
+    "HTML forms"
+   ],
+   [
+    "/learn/html/links-and-lists/",
+    "Links and lists"
+   ],
+   [
+    "/learn/excel/tables/",
+    "Excel Tables"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Tables are for data that belongs in rows and columns, such as prices, schedules or results. Caption names the table, heading cells mark headings, data cells hold values, and scope connects headings to rows or columns. Proper headings let assistive technology announce context for each value."
+   ],
+   [
+    "Worked example",
+    "A fees table uses a caption naming it Course fees, column headings Course and Fee, then rows such as HTML and 499. A screen reader can announce the course and fee heading together, instead of reading isolated numbers whose meaning depends only on visual position."
+   ],
+   [
+    "Common mistakes",
+    "Using tables for page layout breaks responsive design and reading order. Missing captions, heading cells styled as ordinary data, and merged cells used carelessly make data hard to follow. Keep tables simple, align numbers consistently, and allow horizontal scrolling on narrow screens when necessary."
+   ],
+   [
+    "Practice task",
+    "Create a timetable with day, subject, start time and room for six classes. Add a caption and scoped headings. Narrow the browser window, check the table remains readable, and read one row aloud with its headings to confirm every value has clear context."
+   ]
+  ],
+  "title": "HTML tables: present rows and columns accessibly"
+ },
+ "learn/javascript/array-methods": {
+  "links": [
+   [
+    "/learn/javascript/functions/",
+    "JavaScript functions"
+   ],
+   [
+    "/learn/javascript/json/",
+    "Working with JSON"
+   ],
+   [
+    "/learn/javascript/",
+    "JavaScript lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "Array methods process lists without manual loops for common tasks. Map transforms every item, filter keeps matching items, find returns the first match, and reduce combines items into one value. They suit product lists, marks, orders and search results returned from APIs or forms."
+   ],
+   [
+    "Worked example",
+    "Given prices 100, 250 and 80, filtering for values of at least 100 returns 100 and 250. Mapping those values to add tax then produces the taxed prices. Chaining is readable when each step is simple, but check intermediate results while learning so errors are easy to locate."
+   ],
+   [
+    "Common mistakes",
+    "Map and filter return new arrays; forgetting to store the result leaves the original unchanged. Reduce needs a sensible starting value, especially for totals. Mutating objects inside map can affect original data, so create new objects when you need an independent copy."
+   ],
+   [
+    "Practice task",
+    "Create eight products with name, price and stock. Filter in-stock items, map them to names, find one product by name, and reduce prices to a total. Log each stage separately and compare the total with a manual sum before combining steps."
+   ]
+  ],
+  "title": "JavaScript array methods: map, filter, find and reduce"
+ },
+ "learn/javascript/data-types": {
+  "links": [
+   [
+    "/learn/javascript/functions/",
+    "JavaScript functions"
+   ],
+   [
+    "/learn/javascript/json/",
+    "Working with JSON"
+   ],
+   [
+    "/learn/javascript/",
+    "JavaScript lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "JavaScript values include strings for text, numbers for calculation, booleans for true or false, arrays for ordered lists, objects for named properties, and null or undefined for missing values. Knowing the type explains why adding text and numbers can produce surprising results."
+   ],
+   [
+    "Worked example",
+    "Adding the string 5 and the number 2 returns the string 52 because one value is text, so JavaScript joins them. Converting the string to a number first returns 7. Use typeof to inspect form values, which are strings even when users type digits."
+   ],
+   [
+    "Common mistakes",
+    "Comparing values with loose equality allows type conversion and hidden surprises; strict equality is usually safer. Treating null and undefined as identical in every check can mask bugs. Also, floating point arithmetic means 0.1 plus 0.2 is not exactly 0.3, so round money carefully."
+   ],
+   [
+    "Practice task",
+    "Create variables for a product name, price, stock count, availability and tags. Log each value with typeof. Convert a price string from a form into a number, calculate a total, and format it to two decimal places before displaying it to users."
+   ]
+  ],
+  "title": "JavaScript data types: strings, numbers, booleans and null"
+ },
+ "learn/javascript/dom-manipulation": {
+  "links": [
+   [
+    "/learn/javascript/events/",
+    "JavaScript events"
+   ],
+   [
+    "/learn/html/forms/",
+    "HTML forms"
+   ],
+   [
+    "/learn/javascript/",
+    "JavaScript lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "The Document Object Model represents page elements as objects JavaScript can read and change. Query selectors find elements, textContent updates safe text, classList changes styling states, and createElement builds new nodes. DOM skills connect calculations and data to what users actually see."
+   ],
+   [
+    "Worked example",
+    "Select the element with the message id using a query selector, then set its textContent to Saved successfully after a form action. Because textContent treats the value as text, user input cannot accidentally become markup. Check the selector matches an existing id, otherwise setting properties errors."
+   ],
+   [
+    "Common mistakes",
+    "Using innerHTML with untrusted input can inject markup and create security risks. Selecting elements before they exist, especially scripts in head without defer, returns null. Repeatedly rebuilding large lists can also lose focus, so update only changed parts when users are interacting with them."
+   ],
+   [
+    "Practice task",
+    "Build a page with a heading, paragraph and button. On click, update the paragraph text and toggle a highlight class. Add a list item from an input using createElement and textContent, then clear the input and return focus to it for the next entry."
+   ]
+  ],
+  "title": "JavaScript DOM manipulation: select and update page elements"
+ },
+ "learn/javascript/events": {
+  "links": [
+   [
+    "/learn/javascript/dom-manipulation/",
+    "DOM manipulation"
+   ],
+   [
+    "/learn/html/forms/",
+    "HTML forms"
+   ],
+   [
+    "/learn/javascript/functions/",
+    "JavaScript functions"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "When this helps",
+    "Events let pages react when users click buttons, type in fields, change selections or submit forms. Adding an event listener attaches a handler without mixing behaviour into HTML attributes. Event handling powers validation messages, filters, counters, menus and interactive tools that update without reloading the page."
+   ],
+   [
+    "Worked example",
+    "Select a button and attach a click listener that increases a counter and writes it into an output element. Each click runs the handler and updates the display. For forms, listen for submit and prevent the default action when JavaScript should validate without a full page reload."
+   ],
+   [
+    "Common mistakes",
+    "Calling a function immediately instead of passing it as a handler runs it once during setup. Forgetting to prevent the default submit reloads the page and loses state. Adding the same listener repeatedly inside another handler causes duplicate actions, so attach listeners once during initialisation where possible."
+   ],
+   [
+    "Practice task",
+    "Create a character counter for a textarea that updates on input and warns after 100 characters. Add a clear button and a form submit handler that prevents reload. Test typing, deleting, pasting text and submitting empty input to confirm messages behave sensibly."
+   ]
+  ],
+  "title": "JavaScript events: respond to clicks, input and submits"
+ },
+ "learn/javascript/functions": {
+  "links": [
+   [
+    "/learn/javascript/array-methods/",
+    "Array methods"
+   ],
+   [
+    "/learn/javascript/events/",
+    "JavaScript events"
+   ],
+   [
+    "/learn/javascript/data-types/",
+    "Data types"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "When this helps",
+    "Functions package a task so it can run many times with different inputs. Parameters receive values, the body performs steps, and return sends a result back. Small named functions are easier to test, reuse and fix than repeated blocks scattered through event handlers and page scripts."
+   ],
+   [
+    "Worked example",
+    "Define a function named total that takes price and quantity and returns their product, then call it with 250 and 4 to get 1000. Changing the inputs changes the result without copying the calculation. If a function only logs a value, other code cannot reuse it."
+   ],
+   [
+    "Common mistakes",
+    "Forgetting return gives undefined even when the calculation ran. Using global variables instead of parameters makes functions depend on hidden state. Very long functions doing validation, calculation and display together are hard to test, so split responsibilities and name each function by its job."
+   ],
+   [
+    "Practice task",
+    "Write functions to calculate a discounted price, format rupees with two decimals, and check whether stock is low. Call each with three different inputs, including zero. Then combine them in a small summary message and verify the outputs by manual calculation."
+   ]
+  ],
+  "title": "JavaScript functions: reusable logic with inputs and returns"
+ },
+ "learn/javascript/json": {
+  "links": [
+   [
+    "/learn/javascript/data-types/",
+    "Data types"
+   ],
+   [
+    "/learn/javascript/array-methods/",
+    "Array methods"
+   ],
+   [
+    "/learn/sql/",
+    "SQL lessons"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What you will learn",
+    "JSON is a text format for structured data using objects, arrays, strings, numbers, booleans and null. APIs commonly send JSON, and browsers can store it as text. Parsing converts text into JavaScript values, while stringifying converts values back into text for sending or storage."
+   ],
+   [
+    "Worked example",
+    "JSON text naming Asha with marks 82 becomes an object after parsing, so reading its name property returns Asha and its marks property returns 82. Keys and strings need double quotes in JSON. Functions and undefined values are not valid JSON data and are dropped or cause errors."
+   ],
+   [
+    "Common mistakes",
+    "Single quotes and trailing commas are valid in some JavaScript code but not in JSON. Parsing untrusted or incomplete text without error handling can stop a script. Also, dates become strings in JSON, so convert them back to Date objects only when date calculations are needed."
+   ],
+   [
+    "Practice task",
+    "Create an object for a course with title, lessons array and published flag. Convert it to JSON text, inspect the text, then parse it back and read one lesson. Deliberately break a quote, catch the error, and show a friendly message instead of crashing."
+   ]
+  ],
+  "title": "JavaScript JSON: exchange data as structured text"
+ },
+ "blog/currency-exchange-guide": {
+  "links": [
+   [
+    "/exchange-rates/",
+    "Exchange rates"
+   ],
+   [
+    "/percentage-calculator/",
+    "Percentage calculator"
+   ],
+   [
+    "/blog/",
+    "More guides"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "Exchange rates change through the day, and the rate advertised may differ from the amount finally received after fees and margins. This guide explains mid-market rates, buying and selling prices, and conversion charges so Indian travellers, freelancers, and families receiving remittances can compare offers on the same basis."
+   ],
+   [
+    "Worked example",
+    "For illustration only, if the reference rate is Rs 88 per US dollar, converting 500 dollars gives Rs 44,000 before charges. If a provider applies Rs 86.50 and a Rs 500 fee, you receive Rs 42,750. The illustrative difference shows why the final credited amount matters more than headlines."
+   ],
+   [
+    "Common mistakes",
+    "People often compare only the displayed rate and ignore transfer fees, intermediary deductions, card conversion charges, or weekend markups. Another mistake is using an old screenshot for a payment made days later. Recheck the rate near transaction time and compare the exact amount delivered for the same sending amount."
+   ],
+   [
+    "Limits and checks",
+    "Online reference rates are not a promise that any bank, card, or money changer will offer that price. Confirm identification requirements, limits, taxes, and settlement time before paying. For large transfers, use regulated providers, retain receipts, and verify beneficiary details carefully because reversing international payments can be difficult."
+   ]
+  ],
+  "title": "Comparing currency exchange rates fairly"
+ },
+ "blog/emi-loan-guide": {
+  "links": [
+   [
+    "/emi-calculator/",
+    "EMI calculator"
+   ],
+   [
+    "/loan-calculator/",
+    "Loan calculator"
+   ],
+   [
+    "/percentage-calculator/",
+    "Percentage calculator"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "An equated monthly instalment combines principal repayment and interest into one regular payment. This guide explains how loan amount, interest rate, and tenure affect that payment, helping Indian borrowers compare home, vehicle, and personal loan offers beyond the headline EMI and understand the total amount repaid over time."
+   ],
+   [
+    "Worked example",
+    "For illustration only, a Rs 10,00,000 loan at 9 percent annual interest for five years gives an EMI of roughly Rs 20,758. Total payments would be about Rs 12,45,480, including roughly Rs 2,45,480 interest. These illustrative figures exclude processing fees, insurance, taxes, and any rate changes."
+   ],
+   [
+    "Common mistakes",
+    "Choosing the longest tenure only because the EMI looks smaller can greatly increase total interest. Borrowers also overlook processing charges, prepayment conditions, and floating-rate resets. Compare offers using total cost, fees, flexibility, and monthly affordability together, and read the sanction letter carefully before signing any loan agreement."
+   ],
+   [
+    "Limits and checks",
+    "An EMI calculator assumes a fixed rate and regular payments, so actual schedules may differ after part-prepayment, missed instalments, or rate revisions. Confirm the amortisation schedule with the lender, check charges in writing, and ensure the EMI still fits your budget if income or interest rates change."
+   ]
+  ],
+  "title": "Reading an EMI calculation correctly"
+ },
+ "blog/how-to-edit-pdf-online": {
+  "links": [
+   [
+    "/merge-pdf/",
+    "Merge PDF tool"
+   ],
+   [
+    "/split-pdf/",
+    "Split PDF tool"
+   ],
+   [
+    "/compress-pdf/",
+    "Compress PDF tool"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "Editing a PDF can mean merging, splitting, compressing, rotating, or replacing pages, rather than rewriting every line like a word-processing document. This guide helps readers choose the smallest safe operation, protect formatting and signatures, and prepare files for Indian portals that impose strict size and page requirements."
+   ],
+   [
+    "Step by step",
+    "Keep an untouched copy, identify the exact change needed, and work on a duplicate. Remove unwanted pages, add replacements in the correct order, then compress only if required. Open the result, search for key text, zoom into stamps and signatures, and check that no page is blank or rotated."
+   ],
+   [
+    "Common mistakes",
+    "A common error is repeatedly saving or compressing the same file until scans become unreadable. Others edit a signed document without realising the change may invalidate trust in it. Avoid altering official records, preserve originals, and obtain a fresh signed copy whenever content, dates, or declarations have changed."
+   ],
+   [
+    "Limits and checks",
+    "Some PDFs are scanned images without selectable text, and protected files may restrict editing. Online tools also cannot guarantee acceptance by a government, bank, or university portal. Before uploading sensitive documents, consider privacy, use trusted services, download the result promptly, and verify the final preview carefully."
+   ]
+  ],
+  "title": "Editing PDFs online without damaging the file"
+ },
+ "blog/image-optimization-web": {
+  "links": [
+   [
+    "/image-compressor/",
+    "Image compressor"
+   ],
+   [
+    "/resize-image-to-20kb/",
+    "Resize image to 20KB"
+   ],
+   [
+    "/blog/",
+    "More guides"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "Large photographs slow pages, consume mobile data, and can reduce the number of visitors who wait for content to load. This guide explains resizing, compression, and format choices for Indian websites where many readers use phones and variable networks, while keeping product photos, certificates, and screenshots clear enough to read."
+   ],
+   [
+    "Step by step",
+    "Start with the display size: a blog image shown at 800 pixels wide rarely needs a 4,000-pixel original. Resize first, then compress moderately and inspect faces, text, and edges at full size. Keep an untouched master copy separately, use descriptive filenames, and test the page on a mobile connection."
+   ],
+   [
+    "Common mistakes",
+    "Compressing repeatedly creates visible blocks and blurred text, especially in screenshots and scanned documents. Another mistake is shrinking dimensions when a portal actually requires a maximum file size, such as 20KB. Check whether the requirement is pixels, kilobytes, or both, then choose the tool that matches that exact rule."
+   ],
+   [
+    "Limits and checks",
+    "Compression cannot restore detail missing from a poor original, and aggressive settings may make identity documents unreadable or unacceptable. Always preview the final image before uploading. For important records, retain the original file, verify orientation and cropping, and confirm the uploaded preview shows every required detail clearly."
+   ]
+  ],
+  "title": "Optimising images for faster web pages"
+ },
+ "blog/online-calculator-accuracy": {
+  "links": [
+   [
+    "/percentage-calculator/",
+    "Percentage calculator"
+   ],
+   [
+    "/gst-calculator/",
+    "GST calculator"
+   ],
+   [
+    "/emi-calculator/",
+    "EMI calculator"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "Online calculators are only as reliable as their formulas, inputs, rounding, and assumptions. This guide explains how to test results, spot unrealistic outputs, and decide when a quick estimate is sufficient. It is especially useful for Indian users checking EMI, GST, percentages, investment projections, and exam or application figures."
+   ],
+   [
+    "Worked example",
+    "For illustration only, 18 percent GST on Rs 10,000 is Rs 1,800, making the total Rs 11,800. If a calculator instead shows Rs 1,525, it may be extracting tax from an inclusive amount. The illustrative check reveals why labels such as inclusive and exclusive matter before trusting any result."
+   ],
+   [
+    "Common mistakes",
+    "Users often enter annual rates where monthly rates are expected, confuse lakhs with millions, or copy results without units. Another mistake is assuming every website uses identical tax, interest, or compounding rules. Read the input labels, test a simple known case, and recalculate independently for important decisions."
+   ],
+   [
+    "Limits and checks",
+    "A calculator cannot verify your source documents, current law, lender terms, or personal circumstances. Results may be rounded and rules can change. For tax filings, loan agreements, legal deadlines, or large payments, confirm figures against official documents or qualified professional advice rather than relying solely on an estimate."
+   ]
+  ],
+  "title": "How accurate are online calculators?"
+ },
+ "blog/pdf-merge-guide": {
+  "links": [
+   [
+    "/merge-pdf/",
+    "Merge PDF tool"
+   ],
+   [
+    "/compress-pdf/",
+    "Compress PDF tool"
+   ],
+   [
+    "/split-pdf/",
+    "Split PDF tool"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "Many merge failures are not technical errors but ordering errors: annexures appear before the main letter, or scanned pages arrive rotated. This guide explains how to name files, check page counts, and preview the combined document before sharing it for admissions, tenders, job applications, or official submissions in India."
+   ],
+   [
+    "Step by step",
+    "Rename files with clear prefixes such as 01-application, 02-id-proof, and 03-certificate, then add them in that order. Check each file opens correctly, remove blank scans, and merge once. Afterwards, scroll through every page, confirm signatures and stamps are visible, and save the final PDF with a descriptive filename."
+   ],
+   [
+    "Common mistakes",
+    "A frequent mistake is merging a phone scan that is sideways or cropped, then discovering the error after uploading. Another is combining an outdated version with a corrected one. Keep only final files in one folder, delete duplicates, and compare the merged page count with the sum of the originals."
+   ],
+   [
+    "Limits and checks",
+    "Merging does not improve blurry scans, repair password-protected files, or make a large PDF acceptable to every portal. If a website sets a size limit, compress the merged file afterwards and recheck readability. For legally important documents, retain the separate originals so any single page can be replaced later."
+   ]
+  ],
+  "title": "Merging PDFs without losing page order"
+ },
+ "blog/sap-business-one-beginners": {
+  "links": [
+   [
+    "/learn/sap-b1/",
+    "Learn SAP Business One"
+   ],
+   [
+    "/gst-calculator/",
+    "GST calculator"
+   ],
+   [
+    "/blog/",
+    "More guides"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "SAP Business One is an enterprise resource planning system designed mainly for small and mid-sized businesses. This guide introduces its core modules, everyday documents, and learning sequence for Indian beginners, connecting sales, purchasing, inventory, banking, and accounting so new users understand how one transaction affects the whole company."
+   ],
+   [
+    "Step by step",
+    "Begin with company setup, business partners, and item master data, then follow a simple order-to-cash flow: sales order, delivery, invoice, and incoming payment. Next, practise purchase order, goods receipt, purchase invoice, and outgoing payment. Finally, review inventory reports and financial statements to see the accounting impact."
+   ],
+   [
+    "Common mistakes",
+    "Beginners often memorise menu paths without understanding document flow or posting dates. Others create duplicate customers, items, and warehouses, causing reporting problems later. Use consistent naming, test in a training database where available, and check quantities, prices, tax codes, and warehouses before adding any document."
+   ],
+   [
+    "Limits and checks",
+    "Menus, authorisations, tax settings, and add-ons vary by company, version, and localisation, so screens may differ from tutorials. SAP Business One should not be confused with SAP S/4HANA. Confirm processes with your implementation partner or administrator before changing live data, especially opening balances and financial postings."
+   ]
+  ],
+  "title": "SAP Business One for absolute beginners"
+ },
+ "blog/sip-investment-guide": {
+  "links": [
+   [
+    "/sip-calculator/",
+    "SIP calculator"
+   ],
+   [
+    "/percentage-calculator/",
+    "Percentage calculator"
+   ],
+   [
+    "/blog/",
+    "More guides"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "A systematic investment plan estimate shows how regular monthly contributions could grow if returns followed one assumed rate. This guide separates contributions from hypothetical growth, explains why actual mutual fund returns vary, and helps Indian readers compare amounts, durations, and assumptions without treating a calculator result as a promise."
+   ],
+   [
+    "Worked example",
+    "For illustration only, investing Rs 5,000 monthly for ten years means Rs 6,00,000 contributed. At an assumed 12 percent annual return, a calculator might estimate about Rs 11.6 lakh, but that figure is illustrative, not guaranteed. Changing the assumed return or stopping contributions early would produce a materially different result."
+   ],
+   [
+    "Common mistakes",
+    "Readers often compare SIP estimates using different return assumptions, which makes one option look better unfairly. Others ignore expense ratios, taxes, inflation, and the need for emergency savings. Use the same duration and assumption when comparing scenarios, and remember that past performance does not assure future returns in equity markets."
+   ],
+   [
+    "Limits and checks",
+    "A SIP calculator cannot judge fund quality, risk tolerance, asset allocation, or whether an investment suits your goals. Check the scheme documents, riskometer, exit load, and tax treatment before investing. For personal decisions involving large amounts or retirement planning, consider advice from a suitably qualified and regulated professional."
+   ]
+  ],
+  "title": "Understanding SIP estimates before you invest"
+ },
+ "blog/understanding-gst-calculations": {
+  "links": [
+   [
+    "/gst-calculator/",
+    "GST calculator"
+   ],
+   [
+    "/percentage-calculator/",
+    "Percentage calculator"
+   ],
+   [
+    "/blog/",
+    "More guides"
+   ]
+  ],
+  "paragraphs": [
+   [
+    "What this guide adds",
+    "Goods and Services Tax calculations depend on whether the starting price already includes tax. This guide explains exclusive and inclusive amounts, common rate slabs, and invoice checks for Indian shopkeepers, freelancers, and buyers, reducing errors when preparing quotations, comparing prices, or reconciling the tax shown on a bill."
+   ],
+   [
+    "Worked example",
+    "For illustration only, an exclusive price of Rs 10,000 at 18 percent GST adds Rs 1,800 tax, giving Rs 11,800 total. If Rs 11,800 is already inclusive, dividing by 1.18 returns the Rs 10,000 base. These illustrative figures assume one rate applies to the entire amount."
+   ],
+   [
+    "Common mistakes",
+    "A frequent mistake is taking 18 percent of an inclusive total, which overstates the tax component. Others apply one rate to items taxed differently or ignore discounts and delivery charges. Check each invoice line, the applicable rate, place of supply, and whether CGST, SGST, or IGST applies."
+   ],
+   [
+    "Limits and checks",
+    "GST rates, exemptions, and rules can change, and some supplies have special treatment. A calculator does not determine classification, input tax credit eligibility, or filing obligations. Verify important transactions against current official guidance and your invoice records, and seek qualified tax advice for complex or high-value matters."
+   ]
+  ],
+  "title": "Understanding GST inclusive and exclusive amounts"
+ }
+};
+ for (const [slug, g] of Object.entries(phase4)) {
+  const f = path.join(root, slug, 'index.html');
+  if (!fs.existsSync(f)) { console.warn('Phase 4 target missing: ' + slug); continue; }
+  let h = fs.readFileSync(f, 'utf8');
+  if (h.includes('id="ut-phase4-guide"')) continue;
+  g.links = g.links.filter(([href]) => !href.startsWith('/') || fs.existsSync(path.join(root, href.slice(1), 'index.html')));
+  const block = '<section id="ut-phase4-guide" style="max-width:960px;margin:24px auto;padding:20px;line-height:1.7;overflow-wrap:anywhere"><h2>' + esc(g.title) + '</h2>'
+   + g.paragraphs.map(([head, body]) => '<h3>' + esc(head) + '</h3><p>' + esc(body) + '</p>').join('')
+   + '<p>Related: ' + g.links.map(([href, label]) => '<a href="' + esc(href) + '">' + esc(label) + '</a>').join(' · ') + '</p></section>';
+  if (/<\/main>/i.test(h)) h = h.replace(/<\/main>/i, () => block + '</main>');
+  else if (/<footer\b/i.test(h)) h = h.replace(/<footer\b/i, m => block + m);
+  else h = h.replace(/<\/body>/i, () => block + '</body>');
+  fs.writeFileSync(f, h);
+ }
+ console.log('Phase 4 editorial guidance added: ' + Object.keys(phase4).length + ' pages');
+}
+
 // Refresh the inventory from the final sitemap and final HTML, rather than an intermediate build.
  {
  const sm=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
