@@ -1787,7 +1787,1501 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  if(!fs.readFileSync(path.join(root,'tools','index.html'),'utf8').includes('href="/deals/"'))throw Error('Deal guide missing normal internal link');
  }
 
- // Refresh the inventory from the final sitemap and final HTML, rather than an intermediate build.
+ 
+// Phase 3 (AdSense low-value-content): deepen the thinnest indexed pages found in
+// content-inventory.json (converters, PDF tools, remaining calculators, S/4HANA
+// module pages and trust pages) with distinct, task-specific guidance.
+{
+ const phase3 = {
+ "temperature-converter": {
+  "title": "Convert temperature without mixing up the scales",
+  "paragraphs": [
+   [
+    "When this converter helps",
+    "Use it when a recipe, weather report, device manual or lab note gives a temperature in a scale you do not normally read. Indian weather and cooking references usually use Celsius, while many imported appliances and US recipes use Fahrenheit. Converting first avoids guessing whether a setting is mild or dangerously hot."
+   ],
+   [
+    "Worked example",
+    "To convert 30 degrees Celsius to Fahrenheit, multiply by 9, divide by 5, then add 32: 30 x 9 / 5 + 32 = 86 degrees Fahrenheit. In the other direction, subtract 32 first: (86 - 32) x 5 / 9 = 30 degrees Celsius. The order matters, so check which scale you started from."
+   ],
+   [
+    "Common mistakes",
+    "A temperature difference is not converted the same way as a temperature reading. A rise of 10 Celsius degrees equals a rise of 18 Fahrenheit degrees, with no 32 added. Also remember that -40 is the one point where Celsius and Fahrenheit readings match, which is a useful sanity check."
+   ],
+   [
+    "Limits and safety",
+    "This tool converts numbers only; it cannot tell you whether food, medicine or equipment is safe at that temperature. For fever, refrigeration or industrial settings, follow the thermometer instructions and the official guidance for that situation rather than relying on a converted value alone."
+   ]
+  ],
+  "links": [
+   [
+    "/length-converter/",
+    "Length Converter"
+   ],
+   [
+    "/weight-converter/",
+    "Weight Converter"
+   ],
+   [
+    "/calculator-result-checklist/",
+    "Verify calculator results"
+   ]
+  ]
+ },
+ "length-converter": {
+  "title": "Convert length for forms, rooms and parcels",
+  "paragraphs": [
+   [
+    "When this converter helps",
+    "Length conversion comes up in application forms that ask height in centimetres, furniture listings in feet and inches, and courier parcels measured in inches. Converting into the unit the form expects prevents rejection or a wrong size estimate."
+   ],
+   [
+    "Worked example",
+    "A height of 5 feet 7 inches is 67 inches in total. One inch is exactly 2.54 centimetres, so 67 x 2.54 = 170.18 centimetres, about 1.70 metres. If a form asks for whole centimetres, enter 170 rather than rounding up to 171."
+   ],
+   [
+    "Common mistakes",
+    "Do not convert feet and inches separately and then add rounded values, because small rounding errors stack up. Convert the total inches once. Also keep area separate: a room that is 10 feet by 12 feet is 120 square feet, which needs an area conversion, not a length conversion."
+   ],
+   [
+    "Limits",
+    "The converter assumes exact unit definitions, but your measurement may not be exact. Tape position, posture and rounding on a parcel label can change the real value, so measure carefully and keep a small margin where a limit applies."
+   ]
+  ],
+  "links": [
+   [
+    "/area-converter/",
+    "Area Converter"
+   ],
+   [
+    "/temperature-converter/",
+    "Temperature Converter"
+   ],
+   [
+    "/weight-converter/",
+    "Weight Converter"
+   ]
+  ]
+ },
+ "time-converter": {
+  "title": "Convert time units for work, study and travel",
+  "paragraphs": [
+   [
+    "When this converter helps",
+    "Use it to turn minutes into hours for timesheets, seconds into minutes for video or audio length, and days into hours for deadlines. It is also handy when a course or machine cycle is quoted in a unit that does not match your schedule."
+   ],
+   [
+    "Worked example",
+    "A task lasting 150 minutes is 150 / 60 = 2.5 hours, which is 2 hours 30 minutes, not 2 hours 50 minutes. The decimal part is a fraction of an hour: 0.5 hour is 30 minutes. The same logic applies to 1.75 hours, which is 1 hour 45 minutes."
+   ],
+   [
+    "Common mistakes",
+    "Decimal time is the biggest trap. 2.30 hours does not mean 2 hours 30 minutes; it means 2 hours plus 0.30 x 60 = 18 minutes. When a payroll or billing system uses decimal hours, convert deliberately instead of copying the digits after the decimal point."
+   ],
+   [
+    "Limits",
+    "This converter handles durations, not clock times or time zones. It will not account for daylight saving changes, leap seconds or calendar months of different lengths, so use a calendar or time-zone tool for meeting times across countries."
+   ]
+  ],
+  "links": [
+   [
+    "/speed-converter/",
+    "Speed Converter"
+   ],
+   [
+    "/length-converter/",
+    "Length Converter"
+   ],
+   [
+    "/calculator-result-checklist/",
+    "Verify calculator results"
+   ]
+  ]
+ },
+ "volume-converter": {
+  "title": "Convert volume for cooking, fuel and storage",
+  "paragraphs": [
+   [
+    "When this converter helps",
+    "Volume conversion helps when a recipe uses cups, a fuel tank is quoted in gallons, or a storage box is listed in litres. Indian kitchens usually work in millilitres and litres, while imported recipes and equipment often use cups, pints or gallons."
+   ],
+   [
+    "Worked example",
+    "One litre is 1,000 millilitres, so a 1.5 litre bottle holds 1,500 millilitres. A US cup is about 237 millilitres, so 2 cups of water are roughly 474 millilitres, close to half a litre but not exactly. For baking, that small difference can matter."
+   ],
+   [
+    "Common mistakes",
+    "Gallons are not the same everywhere: a US gallon is about 3.785 litres, while an imperial gallon is about 4.546 litres. Check which gallon a manual means before converting fuel or chemical quantities. Also remember volume is not weight; a litre of oil weighs less than a litre of water."
+   ],
+   [
+    "Limits",
+    "This tool converts capacity, not density or concentration. For medicines, chemicals and fuel mixtures, follow the product label and measuring equipment rather than a general conversion, and never estimate doses from kitchen measures."
+   ]
+  ],
+  "links": [
+   [
+    "/weight-converter/",
+    "Weight Converter"
+   ],
+   [
+    "/length-converter/",
+    "Length Converter"
+   ],
+   [
+    "/temperature-converter/",
+    "Temperature Converter"
+   ]
+  ]
+ },
+ "weight-converter": {
+  "title": "Convert weight for parcels, luggage and recipes",
+  "paragraphs": [
+   [
+    "When this converter helps",
+    "Weight conversion is useful for courier charges quoted per pound, airline baggage limits in kilograms, and recipes that mix grams with ounces. Converting before you pack or post avoids surprise charges at the counter."
+   ],
+   [
+    "Worked example",
+    "One kilogram is about 2.205 pounds, so a 20 kilogram suitcase weighs about 44.1 pounds. In reverse, a 10 pound parcel is 10 / 2.205 = about 4.54 kilograms. If a courier rounds up to the next half kilogram, budget for 5 kilograms rather than 4.54."
+   ],
+   [
+    "Common mistakes",
+    "Mass and weight are treated the same in everyday conversion, but the unit on a label matters: grams and kilograms measure mass, while ounces can also mean fluid ounces for volume. Check whether a recipe means weight ounces or fluid ounces before converting."
+   ],
+   [
+    "Limits",
+    "A converter cannot fix an inaccurate scale. Weigh luggage on a hard floor, subtract the bag's own weight where needed, and leave margin under airline or courier limits because their scales and rounding rules decide the final charge."
+   ]
+  ],
+  "links": [
+   [
+    "/volume-converter/",
+    "Volume Converter"
+   ],
+   [
+    "/length-converter/",
+    "Length Converter"
+   ],
+   [
+    "/area-converter/",
+    "Area Converter"
+   ]
+  ]
+ },
+ "area-converter": {
+  "title": "Convert area for rooms, plots and flooring",
+  "paragraphs": [
+   [
+    "When this converter helps",
+    "Area conversion matters when a flat is listed in square feet, a plot in square yards or acres, and flooring is sold per square metre. Using one consistent unit lets you compare prices fairly instead of comparing unlike numbers."
+   ],
+   [
+    "Worked example",
+    "A room 12 feet by 10 feet has an area of 120 square feet. One square metre is about 10.764 square feet, so the room is 120 / 10.764 = about 11.15 square metres. If flooring costs an illustrative 900 rupees per square metre, material alone is roughly 10,000 rupees before wastage."
+   ],
+   [
+    "Common mistakes",
+    "Never convert area with a length factor. One metre is about 3.28 feet, but one square metre is about 10.76 square feet because the factor is squared. The same trap applies to square inches and square centimetres."
+   ],
+   [
+    "Limits",
+    "Carpet area, built-up area and super built-up area are property definitions, not just unit conversions. This tool converts the number you enter; it cannot tell you which definition a builder or seller used, so check the document wording."
+   ]
+  ],
+  "links": [
+   [
+    "/length-converter/",
+    "Length Converter"
+   ],
+   [
+    "/volume-converter/",
+    "Volume Converter"
+   ],
+   [
+    "/calculator-result-checklist/",
+    "Verify calculator results"
+   ]
+  ]
+ },
+ "speed-converter": {
+  "title": "Convert speed between km/h, mph and m/s",
+  "paragraphs": [
+   [
+    "When this converter helps",
+    "Speed conversion helps when a vehicle or map shows miles per hour but Indian road signs use kilometres per hour, and when science or sports data uses metres per second. Converting first keeps comparisons honest."
+   ],
+   [
+    "Worked example",
+    "To convert 60 kilometres per hour to metres per second, divide by 3.6: 60 / 3.6 = about 16.7 metres per second. To convert 60 mph to km/h, multiply by about 1.609, giving roughly 96.5 km/h, which is much faster than 60 km/h."
+   ],
+   [
+    "Common mistakes",
+    "The numbers 60 mph and 60 km/h look equal but are not; mph is the faster speed. Also, average speed is total distance divided by total time, not the average of two speeds, unless both legs take the same time."
+   ],
+   [
+    "Limits",
+    "This tool converts a speed value only. It does not estimate journey time, braking distance or safe speed for road conditions, and it should never be used while driving. Follow posted limits and local traffic rules."
+   ]
+  ],
+  "links": [
+   [
+    "/time-converter/",
+    "Time Converter"
+   ],
+   [
+    "/length-converter/",
+    "Length Converter"
+   ],
+   [
+    "/fuel-economy-calculator/",
+    "Fuel Economy Calculator"
+   ]
+  ]
+ },
+ "sales-tax-calculator": {
+  "title": "Sales tax, GST and the inclusive-price trap",
+  "paragraphs": [
+   [
+    "Why this page exists separately from GST",
+    "India replaced most indirect taxes on goods and services with GST, so a generic sales tax calculator is mainly useful for foreign invoices, imported software bills or checking a quoted tax percentage. For an Indian invoice, use the GST calculator and confirm the rate that applies to that supply."
+   ],
+   [
+    "Worked example",
+    "If a taxable amount is an illustrative 2,000 rupees and tax is 10 percent, tax is 200 rupees and the total is 2,200 rupees. If 2,200 rupees already includes 10 percent tax, divide by 1.10 to recover the 2,000 rupee base; do not subtract 10 percent of 2,200, which would give the wrong base."
+   ],
+   [
+    "Common mistakes",
+    "Adding tax and removing tax are not mirror operations on the same number. Also check whether tax is charged on the discounted price or the original price, and whether shipping or other charges are taxable in that jurisdiction."
+   ],
+   [
+    "Limits",
+    "Tax rates, exemptions and place-of-supply rules change and differ by country and product. This calculator only applies the percentage you enter; it is not tax advice and cannot decide the correct rate for a real transaction."
+   ]
+  ],
+  "links": [
+   [
+    "/gst-calculator/",
+    "GST Calculator"
+   ],
+   [
+    "/discount-calculator/",
+    "Discount Calculator"
+   ],
+   [
+    "/blog/verify-gst-emi-calculations/",
+    "Verify GST and EMI calculations"
+   ]
+  ]
+ },
+ "tip-calculator": {
+  "title": "Split a bill and tip without awkward maths",
+  "paragraphs": [
+   [
+    "When this calculator helps",
+    "Use it after a group meal to divide the bill fairly, especially when a service charge is already included or when some people ordered much more than others. Agreeing the split method before calculating avoids arguments at the table."
+   ],
+   [
+    "Worked example",
+    "For an illustrative bill of 2,400 rupees with a 10 percent tip, the tip is 240 rupees and the total is 2,640 rupees. Split equally among four people, each pays 660 rupees. If the restaurant already added a service charge, decide whether an extra tip is intended before adding one."
+   ],
+   [
+    "Common mistakes",
+    "Check whether the bill total already includes taxes and service charge; tipping on a tax-inclusive total is a choice, not a rule. Equal splits are simple but can be unfair when orders differ widely, in which case split items first and share common dishes separately."
+   ],
+   [
+    "Limits",
+    "Tipping customs vary by place and situation, and this tool cannot decide what is appropriate or whether a service charge is mandatory. Check the bill and local practice, and round cash payments in a way the group accepts."
+   ]
+  ],
+  "links": [
+   [
+    "/percentage-calculator/",
+    "Percentage Calculator"
+   ],
+   [
+    "/discount-calculator/",
+    "Discount Calculator"
+   ],
+   [
+    "/average-calculator/",
+    "Average Calculator"
+   ]
+  ]
+ },
+ "bmi-calculator": {
+  "title": "Understand BMI and what it cannot tell you",
+  "paragraphs": [
+   [
+    "What BMI means",
+    "Body mass index compares weight with height: weight in kilograms divided by height in metres squared. It is a screening number used for populations, not a diagnosis for an individual, and it does not measure body fat directly."
+   ],
+   [
+    "Worked example",
+    "For an illustrative adult weighing 70 kilograms at 1.70 metres tall, BMI is 70 / (1.70 x 1.70) = 70 / 2.89 = about 24.2. Small measurement errors matter: recording height as 1.68 metres instead would raise the result noticeably, so measure height and weight carefully."
+   ],
+   [
+    "Common mistakes",
+    "BMI can misclassify muscular athletes, older adults who have lost muscle, pregnant people and children, for whom age-and-sex percentiles are used instead. Waist size, fitness, blood pressure and medical history give information BMI alone cannot."
+   ],
+   [
+    "Limits",
+    "This calculator is educational and does not provide medical advice. If a result worries you, or you are planning weight change, discuss it with a qualified clinician who can consider your full health picture."
+   ]
+  ],
+  "links": [
+   [
+    "/percentage-calculator/",
+    "Percentage Calculator"
+   ],
+   [
+    "/calculator-result-checklist/",
+    "Verify calculator results"
+   ],
+   [
+    "/blog/",
+    "Practical guides"
+   ]
+  ]
+ },
+ "fuel-economy-calculator": {
+  "title": "Measure real fuel economy instead of trusting the brochure",
+  "paragraphs": [
+   [
+    "When this calculator helps",
+    "Use it to track what your vehicle actually consumes in city traffic, on highways, or after a service. A falling average can point to tyre pressure, driving pattern, load or a maintenance issue worth checking."
+   ],
+   [
+    "Worked example",
+    "Fill the tank, note the odometer, drive normally, then refill to the same level. If you travelled an illustrative 420 kilometres and the refill took 28 litres, economy is 420 / 28 = 15 kilometres per litre. Repeat over several fills because one short trip gives a noisy result."
+   ],
+   [
+    "Common mistakes",
+    "Do not calculate from the fuel gauge needle, which is approximate, and do not mix a partial fill with a full-tank distance. Air conditioning, passengers, luggage, idling and short trips all change consumption, so compare similar driving conditions."
+   ],
+   [
+    "Limits",
+    "This estimate assumes accurate odometer and pump readings. It cannot diagnose engine problems or guarantee savings from any product or driving trick; persistent drops or warning lights need a mechanic's inspection."
+   ]
+  ],
+  "links": [
+   [
+    "/speed-converter/",
+    "Speed Converter"
+   ],
+   [
+    "/percentage-change-calculator/",
+    "Percentage Change Calculator"
+   ],
+   [
+    "/calculator-result-checklist/",
+    "Verify calculator results"
+   ]
+  ]
+ },
+ "cagr-calculator": {
+  "title": "CAGR: the smoothed growth rate, explained honestly",
+  "paragraphs": [
+   [
+    "What CAGR means",
+    "Compound annual growth rate is the constant yearly rate that would take a starting value to an ending value over a period. It smooths out ups and downs, which makes it useful for comparing growth over different periods but hides the journey in between."
+   ],
+   [
+    "Worked example",
+    "If an illustrative investment grew from 100,000 rupees to 161,051 rupees in five years, CAGR is (161051 / 100000) raised to 1/5, minus 1, which is about 10 percent a year. That matches 100,000 growing at a steady 10 percent annually, even if real yearly returns varied."
+   ],
+   [
+    "Common mistakes",
+    "CAGR ignores money added or withdrawn during the period, so it misleads for SIPs or accounts with deposits; those need XIRR-style calculations. It also says nothing about risk, volatility, taxes, fees or inflation, all of which affect what you actually keep."
+   ],
+   [
+    "Limits",
+    "Past CAGR does not predict future returns. Use it to describe history consistently, not as a promise, and read fund or product documents for charges and risk before making investment decisions."
+   ]
+  ],
+  "links": [
+   [
+    "/sip-calculator/",
+    "SIP Calculator"
+   ],
+   [
+    "/compound-interest-calculator/",
+    "Compound Interest Calculator"
+   ],
+   [
+    "/percentage-change-calculator/",
+    "Percentage Change Calculator"
+   ]
+  ]
+ },
+ "word-counter": {
+  "title": "Count words the way editors and forms expect",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Use it for essays, application answers, abstracts and social posts with word or character limits. Counting before submission avoids last-minute cuts and helps you see whether a draft is far over or under a target."
+   ],
+   [
+    "How counting works",
+    "Words are separated by whitespace, so hyphenated compounds usually count as one word and numbers count as words too. Character counts may or may not include spaces depending on the platform, so check whether your limit is words, characters with spaces, or characters without spaces."
+   ],
+   [
+    "Worked example",
+    "The sentence 'SAP Business One helps small companies' contains six words. If a form allows 100 words and your draft shows 130, you must cut about a quarter; removing filler phrases and repeated points usually works better than deleting whole ideas at random."
+   ],
+   [
+    "Limits",
+    "Different systems count differently: some split hyphenated words, treat URLs specially or count line breaks as characters. For strict limits, paste the final text into the destination form and trust its counter over any external tool, including this one."
+   ]
+  ],
+  "links": [
+   [
+    "/case-converter/",
+    "Case Converter"
+   ],
+   [
+    "/remove-duplicate-lines/",
+    "Remove Duplicate Lines"
+   ],
+   [
+    "/json-formatter/",
+    "JSON Formatter"
+   ]
+  ]
+ },
+ "image-compressor": {
+  "title": "Compress images without ruining the details that matter",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Compression reduces photo file size for uploads, email and web pages. It is most useful when a portal rejects a large JPEG or a page loads slowly because images are far bigger than their display size."
+   ],
+   [
+    "Choose settings by purpose",
+    "For a document photo, readability of text and faces matters more than perfect colour, so moderate quality is usually enough. For a product or portfolio image, keep quality higher and reduce pixel dimensions to the size actually displayed instead of crushing quality."
+   ],
+   [
+    "Worked example",
+    "A 4000 x 3000 phone photo displayed at 800 pixels wide carries far more data than needed. Resizing to about 1200 pixels wide and saving as JPEG at moderate quality often cuts several megabytes to a few hundred kilobytes while looking the same on screen."
+   ],
+   [
+    "Limits",
+    "JPEG compression is lossy: detail removed cannot be restored, and repeated re-saving degrades the image further. Always keep the original, compress a copy, and zoom in to check text, edges and faces before submitting or publishing."
+   ]
+  ],
+  "links": [
+   [
+    "/image-resizer/",
+    "Image Resizer"
+   ],
+   [
+    "/resize-image-to-20kb/",
+    "Resize Image to 20KB"
+   ],
+   [
+    "/blog/photo-signature-size-govt-forms/",
+    "Photo and signature size guide"
+   ]
+  ]
+ },
+ "jpg-to-word": {
+  "title": "Turn a photo of a page into editable text, carefully",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "It extracts text from a JPG image of a printed page, notice or document so you can edit or search it instead of retyping. Clear, straight, well-lit images with sharp focus give the best recognition results."
+   ],
+   [
+    "Prepare the image first",
+    "Crop to the page, straighten it, and avoid shadows, glare and fingers covering text. Higher resolution helps small print, but a blurry high-resolution photo is still blurry; retaking the photo usually beats any setting change."
+   ],
+   [
+    "Check the output like a proofreader",
+    "Optical character recognition confuses similar characters, drops punctuation and mangles tables, columns and handwriting. Compare names, numbers, dates and amounts against the original line by line before using the text anywhere important."
+   ],
+   [
+    "Limits",
+    "This tool cannot guarantee accurate conversion of handwriting, stamps, signatures, complex layouts or low-quality scans, and the result is not a certified copy. Do not upload confidential documents to any tool unless you understand how the file is processed."
+   ]
+  ],
+  "links": [
+   [
+    "/photo-to-text/",
+    "Photo to Text"
+   ],
+   [
+    "/pdf-to-word/",
+    "PDF to Word"
+   ],
+   [
+    "/document-scanner/",
+    "Document Scanner"
+   ]
+  ]
+ },
+ "photo-to-text": {
+  "title": "Extract text from photos and screenshots",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Use it to copy text from a screenshot, whiteboard photo, receipt or printed notice without retyping. It works best on printed text with strong contrast between letters and background."
+   ],
+   [
+    "Get a cleaner result",
+    "Fill the frame with the text, keep the camera parallel to the page to avoid skew, and avoid reflections on screens. If one line keeps failing, crop tightly around that line and try again rather than processing the whole image repeatedly."
+   ],
+   [
+    "Worked example",
+    "A photo of a delivery notice may extract the address correctly but read a phone number's 8 as a B or drop a digit. Always verify numbers, codes, URLs and names character by character before dialling, paying or submitting anything based on extracted text."
+   ],
+   [
+    "Limits",
+    "Handwriting, decorative fonts, curved labels and mixed-language text reduce accuracy, and layout such as tables may be lost. Treat the output as a draft to correct, not as a faithful reproduction of the original document."
+   ]
+  ],
+  "links": [
+   [
+    "/jpg-to-word/",
+    "JPG to Word"
+   ],
+   [
+    "/document-scanner/",
+    "Document Scanner"
+   ],
+   [
+    "/word-counter/",
+    "Word Counter"
+   ]
+  ]
+ },
+ "visiting-card-maker": {
+  "title": "Make a simple visiting card that stays readable",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "A basic card is useful for a small shop, freelancer or job seeker who needs contact details in a clean layout without design software. Keep the information short: name, role or business, phone, email and city are usually enough."
+   ],
+   [
+    "Design for legibility",
+    "Use large enough text, strong contrast and generous spacing; a card is read at arm's length, often in poor light. Avoid long addresses, multiple phone numbers and decorative fonts that make digits hard to distinguish, especially 0 and O or 1 and l."
+   ],
+   [
+    "Check before printing",
+    "Proofread every digit of the phone number and every letter of the email address, then print one test copy at actual size. Check margins so nothing is trimmed, and confirm colours remain readable in a black-and-white photocopy if customers may copy it."
+   ],
+   [
+    "Limits",
+    "This maker produces a simple layout, not a print-shop proof. Professional printing needs correct bleed, resolution and colour settings, so confirm specifications with your printer before ordering a large batch."
+   ]
+  ],
+  "links": [
+   [
+    "/image-resizer/",
+    "Image Resizer"
+   ],
+   [
+    "/jpg-to-pdf/",
+    "JPG to PDF"
+   ],
+   [
+    "/word-counter/",
+    "Word Counter"
+   ]
+  ]
+ },
+ "url-encoder-decoder": {
+  "title": "Encode URLs safely and decode them back",
+  "paragraphs": [
+   [
+    "What URL encoding does",
+    "URLs can only carry certain characters directly, so spaces, symbols and non-English text are percent-encoded, for example a space becomes %20. Encoding a query value prevents characters like & and = from being mistaken for separators between parameters."
+   ],
+   [
+    "Worked example",
+    "A search value of 'sap b1 & sql' encoded as a query parameter becomes sap%20b1%20%26%20sql. Without encoding, the & would start a new parameter and the search would silently lose part of its meaning. Decoding reverses the process exactly."
+   ],
+   [
+    "Common mistakes",
+    "Encode each component, not the whole URL, or you will encode the :// and slashes that give the URL its structure. Also avoid double encoding: encoding an already encoded %20 gives %2520, which decodes back to %20, not to a space."
+   ],
+   [
+    "Limits",
+    "Encoding is not encryption; encoded text is trivially readable and gives no privacy. Never put passwords or secrets in URLs, because they are stored in browser history, logs and analytics even when encoded."
+   ]
+  ],
+  "links": [
+   [
+    "/base64-encoder-decoder/",
+    "Base64 Encoder and Decoder"
+   ],
+   [
+    "/json-formatter/",
+    "JSON Formatter"
+   ],
+   [
+    "/case-converter/",
+    "Case Converter"
+   ]
+  ]
+ },
+ "case-converter": {
+  "title": "Fix text case for titles, code and data",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Use it to turn shouted uppercase text into readable sentences, format headings in title case, or convert names into consistent case for spreadsheets and databases. Consistent case makes searching, sorting and duplicate detection more reliable."
+   ],
+   [
+    "Choose the right case",
+    "Sentence case suits normal writing, title case suits headings, and uppercase suits short labels or codes. For programming identifiers, camelCase and snake_case follow language conventions; converting blindly can break code that expects exact names."
+   ],
+   [
+    "Worked example",
+    "Converting 'SAP BUSINESS ONE' to title case gives 'Sap Business One', which is wrong for the acronym SAP. Automated casing cannot know proper nouns, acronyms or brand spellings, so scan the result for names like SAP, GST, India and product names before using it."
+   ],
+   [
+    "Limits",
+    "Case conversion does not fix spelling, grammar or spacing, and some languages handle letters such as German ß or Turkish i specially. For legal names and official documents, copy the exact spelling from the source instead of converting."
+   ]
+  ],
+  "links": [
+   [
+    "/word-counter/",
+    "Word Counter"
+   ],
+   [
+    "/remove-duplicate-lines/",
+    "Remove Duplicate Lines"
+   ],
+   [
+    "/url-encoder-decoder/",
+    "URL Encoder and Decoder"
+   ]
+  ]
+ },
+ "remove-duplicate-lines": {
+  "title": "Clean lists by removing repeated lines",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Use it on copied lists of emails, SKUs, keywords, names or log lines where the same entry appears many times. Removing exact duplicates makes counts, imports and comparisons trustworthy."
+   ],
+   [
+    "What counts as a duplicate",
+    "Only lines that match exactly are duplicates. 'Apple', 'apple' and 'Apple ' with a trailing space are three different lines to a strict comparison, so trim spaces and normalise case first if your list needs that level of cleaning."
+   ],
+   [
+    "Worked example",
+    "A list of 1,000 email addresses might contain 940 unique lines after deduplication, meaning 60 repeats were inflating the count. Keep a copy of the original list so you can audit what was removed if a total is questioned later."
+   ],
+   [
+    "Limits",
+    "Deduplication cannot tell whether two similar lines refer to the same person or product with different spellings, and it will not merge near-duplicates. For customer or inventory data, review similar entries manually before deleting records."
+   ]
+  ],
+  "links": [
+   [
+    "/word-counter/",
+    "Word Counter"
+   ],
+   [
+    "/case-converter/",
+    "Case Converter"
+   ],
+   [
+    "/json-formatter/",
+    "JSON Formatter"
+   ]
+  ]
+ },
+ "compress-pdf": {
+  "title": "Compress a PDF for upload limits, without losing readability",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Use it when an application portal, email or form rejects a PDF for exceeding a size limit. Scanned PDFs are usually the largest because every page is stored as an image; text-based PDFs are often small already and compress less."
+   ],
+   [
+    "How this compression behaves",
+    "This tool reduces size by rasterising pages, which means text may become part of an image and may no longer be selectable or searchable. That is acceptable for many uploads, but check the output if the receiver needs to copy text or use a screen reader."
+   ],
+   [
+    "Worked example",
+    "A ten-page scanned PDF of 8 MB with a 2 MB portal limit needs roughly a fourfold reduction. Compress once, then open the result and zoom into the smallest text and any stamp or signature. If text turns blurry, re-scan at a sensible resolution instead of compressing the same file repeatedly."
+   ],
+   [
+    "Limits",
+    "Compression cannot restore detail from a poor scan, and digitally signed PDFs may lose signature validity when modified. Keep the original, verify page count and readability, and confirm the final byte size before submitting."
+   ]
+  ],
+  "links": [
+   [
+    "/blog/compress-pdf-for-application-portals/",
+    "Compress PDF for application portals"
+   ],
+   [
+    "/merge-pdf/",
+    "Merge PDF"
+   ],
+   [
+    "/file-size-reduce/",
+    "Reduce File Size"
+   ]
+  ]
+ },
+ "merge-pdf": {
+  "title": "Merge PDFs in the right order for submission",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Merging combines certificates, ID copies, statements or chapters into one file when a portal accepts a single upload. One ordered file is easier for a reviewer than several attachments with unclear names."
+   ],
+   [
+    "Prepare before merging",
+    "Rename files in submission order, for example 01-id, 02-certificate, 03-statement, and open each one to confirm it is the correct, legible version. Remove blank or duplicate pages first, because merging faithfully preserves mistakes too."
+   ],
+   [
+    "Worked example",
+    "If a form asks for a photo ID, marksheet and address proof in one PDF under 5 MB, merge the three files in that order, check the page count equals the sum of the parts, then compress only if the merged file exceeds the limit."
+   ],
+   [
+    "Limits",
+    "Merging password-protected or digitally signed PDFs may fail or invalidate signatures, and very large files can exceed browser memory. Verify the merged output page by page and keep the originals until the submission is accepted."
+   ]
+  ],
+  "links": [
+   [
+    "/split-pdf/",
+    "Split PDF"
+   ],
+   [
+    "/compress-pdf/",
+    "Compress PDF"
+   ],
+   [
+    "/blog/pdf-merge-guide/",
+    "PDF merge guide"
+   ]
+  ]
+ },
+ "split-pdf": {
+  "title": "Split a PDF to extract only the pages you need",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Splitting extracts selected pages from a long statement, report or scanned bundle so you share only what is relevant. It also helps meet per-file size limits and keeps unrelated private pages out of an upload."
+   ],
+   [
+    "Choose pages deliberately",
+    "Note the exact page numbers from the document viewer, remembering that printed page numbers may differ from PDF page positions when covers or indexes are included. Extract, then open the result and confirm the first and last pages are the ones you intended."
+   ],
+   [
+    "Worked example",
+    "From a 40-page bank statement bundle, extracting pages 12 to 14 for one month's proof gives a small, focused file. Check that running balances or headers on those pages still make sense without the earlier pages."
+   ],
+   [
+    "Limits",
+    "Splitting does not remove hidden metadata or text layers from extracted pages, and signed documents may lose validity. Review extracted pages for personal data you did not mean to share before sending."
+   ]
+  ],
+  "links": [
+   [
+    "/merge-pdf/",
+    "Merge PDF"
+   ],
+   [
+    "/extract-pdf-pages/",
+    "Extract PDF Pages"
+   ],
+   [
+    "/compress-pdf/",
+    "Compress PDF"
+   ]
+  ]
+ },
+ "jpg-to-pdf": {
+  "title": "Convert JPG images into a clean PDF document",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Use it to turn photos of certificates, receipts or handwritten pages into one PDF for upload. Portals that reject JPG files usually accept PDF, and a single document keeps pages in order."
+   ],
+   [
+    "Photograph for readability",
+    "Place the page flat, fill the frame, keep the camera parallel and use even light without flash glare. Crop out the table and background, and retake any page where small text is blurred; conversion cannot sharpen a bad photo."
+   ],
+   [
+    "Worked example",
+    "Three certificate photos converted in order become a three-page PDF. Before uploading, open it at full size and read the smallest line on each page, confirm no page is rotated, and check the file size against the portal limit."
+   ],
+   [
+    "Limits",
+    "The result is an image-based PDF, so text is not selectable and file size can be large. Compress afterwards if needed, and remember that a converted photo is not an officially certified copy of the original document."
+   ]
+  ],
+  "links": [
+   [
+    "/pdf-to-jpg/",
+    "PDF to JPG"
+   ],
+   [
+    "/document-scanner/",
+    "Document Scanner"
+   ],
+   [
+    "/compress-pdf/",
+    "Compress PDF"
+   ]
+  ]
+ },
+ "pdf-to-jpg": {
+  "title": "Convert PDF pages to JPG images",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Use it when a form accepts only JPG, when you need a page as an image for a presentation, or when a preview thumbnail is required. Each PDF page becomes a separate image you can rename and upload individually."
+   ],
+   [
+    "Choose resolution with the destination in mind",
+    "Higher resolution keeps small text sharp but creates larger files that may exceed upload limits. For a photo-style upload, moderate resolution is enough; for a document page that must be read, prioritise legibility and check the result at full zoom."
+   ],
+   [
+    "Worked example",
+    "Converting page one of a certificate PDF to JPG for a portal that caps images at 200 KB may still produce a larger file. Resize or compress the JPG afterwards, then verify that names, dates and seal details remain readable."
+   ],
+   [
+    "Limits",
+    "JPG conversion flattens the page: links, form fields, selectable text and digital signatures do not carry over. Keep the original PDF as the authoritative copy and share images only where an image is genuinely required."
+   ]
+  ],
+  "links": [
+   [
+    "/jpg-to-pdf/",
+    "JPG to PDF"
+   ],
+   [
+    "/image-compressor/",
+    "Image Compressor"
+   ],
+   [
+    "/compress-pdf/",
+    "Compress PDF"
+   ]
+  ]
+ },
+ "pdf-to-word": {
+  "title": "Convert PDF to Word and verify what survived",
+  "paragraphs": [
+   [
+    "When this tool helps",
+    "Conversion gives you editable text from a PDF report, notice or assignment so you can quote, reformat or update it without retyping. Born-digital PDFs with real text convert far better than scanned images."
+   ],
+   [
+    "Check conversion accuracy",
+    "Compare the Word output against the PDF page by page, especially tables, columns, headers, footnotes and numbered lists. A sample with a heading, a three-column table and a list quickly reveals whether layout survived or needs manual repair."
+   ],
+   [
+    "Common problems",
+    "Scanned PDFs need OCR and can misread characters; multi-column layouts may interleave text; fonts may substitute and shift pagination. Numbers, dates and names deserve a character-level check before the document is reused."
+   ],
+   [
+    "Limits",
+    "The converted file is a working copy, not a faithful replica, and it will not preserve digital signatures or exact print layout. Keep the original PDF for records and do not upload confidential documents without understanding the processing."
+   ]
+  ],
+  "links": [
+   [
+    "/jpg-to-word/",
+    "JPG to Word"
+   ],
+   [
+    "/photo-to-text/",
+    "Photo to Text"
+   ],
+   [
+    "/pdf-editing-checklist/",
+    "PDF editing checklist"
+   ]
+  ]
+ },
+ "file-size-reduce": {
+  "title": "Reduce file size to meet an upload limit",
+  "paragraphs": [
+   [
+    "Start from the limit, not from guesswork",
+    "Read the portal instructions first: maximum size, allowed format and any dimension rules. A file under the size limit can still be rejected for the wrong format or pixel dimensions, so satisfy all three requirements together."
+   ],
+   [
+    "Worked example",
+    "If a photo must be under 50 KB and yours is 240 KB, first resize dimensions toward the required size, then reduce JPEG quality in small steps, checking the face and text after each step. Aim a little below the limit, for example 45 KB, because rounding differs between systems."
+   ],
+   [
+    "Images versus PDFs",
+    "For images, dimension reduction usually saves more than quality reduction alone. For PDFs, scanned pages dominate size, so page image resolution matters most; a text PDF that is already small may barely shrink and may not need compression at all."
+   ],
+   [
+    "Limits",
+    "Every reduction trades quality for size, and repeated compression of the same copy compounds damage. Always work from the original, verify the output opens and stays readable, and confirm the exact final size before submitting."
+   ]
+  ],
+  "links": [
+   [
+    "/compress-pdf/",
+    "Compress PDF"
+   ],
+   [
+    "/image-compressor/",
+    "Image Compressor"
+   ],
+   [
+    "/file-size-guide/",
+    "File Size Guide"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/fi": {
+  "title": "Financial Accounting (FI) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Financial Accounting (FI) covers",
+    "FI records the financial truth of the company: general ledger postings, accounts payable and receivable, bank transactions, taxes and period-end closing. Every logistics movement that has a financial impact eventually posts into FI, which is why FI and CO must reconcile."
+   ],
+   [
+    "A concrete example",
+    "When goods are received against a purchase order, inventory is debited and a goods-received/invoice-received clearing account is credited. When the supplier invoice arrives, that clearing account is debited and the vendor payable credited, so the two steps together explain both stock and liability."
+   ],
+   [
+    "How to study it",
+    "Learn the document principle first: every posting has a header and line items, debits equal credits, and posted documents are corrected by reversal, not deletion. Then practise vendor invoice, customer payment and month-end closing in that order."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/co": {
+  "title": "Controlling (CO) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Controlling (CO) covers",
+    "CO answers where money was spent inside the company: cost centres, internal orders, product costing and profitability analysis. FI records what was spent by account; CO assigns that spending to responsibility areas so managers can act on variances."
+   ],
+   [
+    "A concrete example",
+    "If a maintenance department spends an illustrative 50,000 rupees on spares, FI records the expense account while CO assigns it to the maintenance cost centre. A budget-versus-actual report in CO then shows whether that department overspent, even though FI totals are unchanged."
+   ],
+   [
+    "How to study it",
+    "Study cost elements, cost centres and internal orders before product costing. Practise explaining one FI posting from a CO point of view, because interviewers often test whether you understand the FI-CO reconciliation rather than menu paths."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/mm": {
+  "title": "Materials Management (MM) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Materials Management (MM) covers",
+    "MM covers procurement and inventory: purchase requisitions, purchase orders, goods receipts, invoice verification and stock management. It is the classic procure-to-pay process and connects tightly with FI for payables and with PP for material supply."
+   ],
+   [
+    "A concrete example",
+    "A purchase requisition for 100 units becomes a purchase order to a vendor. Goods receipt increases stock and posts the clearing entry; invoice verification then matches order, receipt and invoice quantities and prices before payment is released. That three-way match is the control heart of MM."
+   ],
+   [
+    "How to study it",
+    "Learn master data first: material master, vendor (business partner) and purchasing info records. Then walk one item through requisition, order, receipt and invoice, checking stock and accounting after each step."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/sd": {
+  "title": "Sales and Distribution (SD) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Sales and Distribution (SD) covers",
+    "SD covers order-to-cash: quotations, sales orders, delivery, picking, billing and the handover to FI for receivables. Pricing, availability checks and credit management decide whether an order can be promised and shipped profitably."
+   ],
+   [
+    "A concrete example",
+    "A customer orders 25 units at an illustrative 400 rupees each. The sales order checks stock and credit, delivery reduces inventory and posts cost of goods sold, and billing creates the receivable of 10,000 rupees plus applicable tax. Each document references the previous one, forming the document flow."
+   ],
+   [
+    "How to study it",
+    "Master the document flow and pricing procedure basics before configuration detail. Practise tracing one order from quotation to payment and explain where stock, revenue and receivable each change."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/pp": {
+  "title": "Production Planning (PP) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Production Planning (PP) covers",
+    "PP plans and executes manufacturing: bills of material, routings, MRP runs, production orders and confirmations. It balances demand from sales and forecasts against stock and capacity so materials and machines are ready when needed."
+   ],
+   [
+    "A concrete example",
+    "If demand is 500 units, stock is 120 and open orders supply 80, MRP sees a shortage of 300 and proposes planned orders. Converting one to a production order reserves components from the BOM and schedules operations from the routing."
+   ],
+   [
+    "How to study it",
+    "Learn BOM, routing and work centre master data before MRP parameters. Practise reading an MRP result and explaining why each planned order exists, rather than memorising transaction codes."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/qm": {
+  "title": "Quality Management (QM) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Quality Management (QM) covers",
+    "QM plans and records quality checks: inspection plans, inspection lots, results recording and usage decisions. It integrates with procurement, production and sales so material can be blocked, released or returned based on evidence."
+   ],
+   [
+    "A concrete example",
+    "When a batch of raw material arrives, an inspection lot is created and stock sits in quality inspection. After results are recorded within specification, the usage decision releases stock to unrestricted use; a failure can block the batch and trigger a quality notification to the vendor."
+   ],
+   [
+    "How to study it",
+    "Study inspection lot lifecycle and stock types first. Practise explaining what happens to stock at goods receipt, during inspection and after the usage decision, because that flow is the core interview topic."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/pm": {
+  "title": "Plant Maintenance (PM) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Plant Maintenance (PM) covers",
+    "PM manages equipment, functional locations, maintenance plans, notifications and work orders. Its goal is planned, documented maintenance instead of breakdown firefighting, with costs settled to cost centres or assets."
+   ],
+   [
+    "A concrete example",
+    "A pump inspected every 90 days generates a maintenance order from its plan. Technicians confirm labour and spare parts, the order collects costs, and settlement posts them to the responsible cost centre while the equipment history records what was done."
+   ],
+   [
+    "How to study it",
+    "Learn technical objects (functional location and equipment) before order processing. Practise one preventive plan and one breakdown notification, and explain how each becomes a costed work order."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/hcm": {
+  "title": "Human Capital Management (HCM) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Human Capital Management (HCM) covers",
+    "HCM covers organisational structure, personnel administration, time management and payroll preparation. In S/4HANA landscapes, core HR often sits in SAP SuccessFactors with integration back to finance for posting payroll results."
+   ],
+   [
+    "A concrete example",
+    "An employee's organisational assignment decides their cost centre. When payroll runs, salary expense and liabilities are calculated in HR and then posted to FI, so a wrong assignment sends costs to the wrong department even when pay itself is correct."
+   ],
+   [
+    "How to study it",
+    "Study organisational units, positions and employee master data first, then time and payroll concepts. Be clear about which parts live in S/4HANA versus SuccessFactors in modern landscapes, as interviewers test that boundary."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/ewm": {
+  "title": "Extended Warehouse Management (EWM) in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Extended Warehouse Management (EWM) covers",
+    "EWM manages warehouse operations in detail: storage bins, inbound and outbound processes, picking strategies, packing and physical inventory. It goes far beyond basic inventory management when a warehouse needs directed putaway and picking."
+   ],
+   [
+    "A concrete example",
+    "A delivery of 40 cartons arrives and EWM creates warehouse tasks to put each pallet into a bin suited to its size and turnover. For an outbound order, picking tasks direct staff bin by bin, and confirmation updates both warehouse and inventory stock."
+   ],
+   [
+    "How to study it",
+    "Learn warehouse structure, storage types and bins before process strategies. Practise one inbound and one outbound flow end to end, naming the documents created at each step."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/abap": {
+  "title": "ABAP Development in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What ABAP Development covers",
+    "ABAP is SAP's programming language for reports, enhancements, interfaces and forms. In S/4HANA, modern ABAP emphasises CDS views, OData services and clean-core extensibility instead of modifying standard objects."
+   ],
+   [
+    "A concrete example",
+    "A functional consultant may ask for a report of open purchase orders by vendor. A developer can build it with a CDS view joining order header and item data, expose it for Fiori, and avoid changing standard SAP code, keeping upgrades safer."
+   ],
+   [
+    "How to study it",
+    "Learn data dictionary basics, internal tables and selection screens, then CDS and RAP concepts. Practise reading functional specifications and explaining how you would test with realistic volumes, not only syntax."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/fiori": {
+  "title": "SAP Fiori in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What SAP Fiori covers",
+    "Fiori is the role-based user experience for S/4HANA: launchpad tiles, transactional apps, analytical apps and fact sheets designed to work on desktop and mobile. It replaces many classic GUI transactions for business users."
+   ],
+   [
+    "A concrete example",
+    "A purchase manager opens the My Inbox or Approve Purchase Orders app, sees pending approvals with amounts and suppliers, and approves from a phone. Behind the tile, the same business document is updated as in the classic transaction, with authorisations still enforced."
+   ],
+   [
+    "How to study it",
+    "Learn launchpad concepts, catalogs, groups and roles before app configuration. Practise mapping one classic transaction to its Fiori app and explaining what a business user gains and what authorisation still controls."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "learn/sap-s4hana/basis": {
+  "title": "Basis and System Administration in S/4HANA: process first, screens second",
+  "paragraphs": [
+   [
+    "What Basis and System Administration covers",
+    "Basis keeps the SAP system running: user administration, authorisations, transports, background jobs, system monitoring and performance. It is the foundation every functional module depends on, even though end users rarely see it."
+   ],
+   [
+    "A concrete example",
+    "A configuration change made in development reaches production through a transport request released, imported to quality for testing, then to production. If a background job fails overnight, Basis checks logs and job status before business users discover missing documents in the morning."
+   ],
+   [
+    "How to study it",
+    "Study client concept, user and role administration, and the transport landscape first. Practise explaining segregation of duties and why direct changes in production are controlled, as these are common interview and audit topics."
+   ],
+   [
+    "Limits of this overview",
+    "S/4HANA configuration, Fiori apps and available transactions vary by release, deployment (cloud or on-premise) and company customisation. Treat this page as a process map for learning, and confirm exact steps in official SAP documentation or a sandbox before touching a productive system."
+   ]
+  ],
+  "links": [
+   [
+    "/learn/sap-s4hana/",
+    "SAP S/4HANA learning path"
+   ],
+   [
+    "/learn/sap-b1/",
+    "SAP Business One"
+   ],
+   [
+    "/learn/sql/",
+    "Learn SQL"
+   ]
+  ]
+ },
+ "about": {
+  "title": "Who runs USETOOLBENCH and how it is maintained",
+  "paragraphs": [
+   [
+    "What this site is for",
+    "USETOOLBENCH provides free browser-based tools and original learning material for Indian students, job applicants, office users and small businesses: PDF and image utilities, GST and loan calculators, developer helpers, and SAP Business One, S/4HANA and SQL learning pages."
+   ],
+   [
+    "How tools are chosen and checked",
+    "Tools are added when they solve a repeated, concrete problem, such as resizing a photo to a portal limit or verifying an EMI. Calculator examples use clearly labelled illustrative numbers so readers can reproduce the arithmetic, and limitations are stated on the page rather than hidden."
+   ],
+   [
+    "What we do not claim",
+    "Financial, tax, medical and legal outputs are estimates and education, not professional advice. Learning pages use fictional practice data and do not imply SAP certification or endorsement. Where official rules matter, such as exam photo sizes or tax rates, readers should confirm with the issuing authority."
+   ],
+   [
+    "Corrections and contact",
+    "If a tool gives a wrong result or a guide is unclear, report it through the contact page with the page address and the input you used. Corrections are prioritised over new features, because a smaller set of trustworthy tools is worth more than a long list of unchecked ones."
+   ]
+  ],
+  "links": [
+   [
+    "/contact/",
+    "Contact us"
+   ],
+   [
+    "/editorial-policy/",
+    "Editorial policy"
+   ],
+   [
+    "/blog/",
+    "Practical guides"
+   ]
+  ]
+ },
+ "contact": {
+  "title": "How to contact USETOOLBENCH and get a useful reply",
+  "paragraphs": [
+   [
+    "What to include in your message",
+    "Tell us the page address, what you expected, what actually happened, and the input values or file type involved. For a calculator question, include the numbers you entered; for a tool problem, include your browser and device type. Specific reports can be reproduced and fixed; vague ones usually cannot."
+   ],
+   [
+    "What not to send",
+    "Never send passwords, payment details, identity documents or confidential business records through the contact form. If a file caused a problem, describe its type and size instead of attaching the original, and use fictional sample data when demonstrating an error."
+   ],
+   [
+    "Corrections to guides and calculators",
+    "Editorial corrections are welcome: point to the exact sentence or example that is wrong and, where possible, the authoritative source that shows the correct rule. Verified corrections are applied to the page so future readers benefit, not answered only by email."
+   ],
+   [
+    "Response expectations",
+    "USETOOLBENCH is a small independent site, so replies may take a few working days and not every suggestion can be built. Messages about broken tools, wrong results and accessibility problems are read first."
+   ]
+  ],
+  "links": [
+   [
+    "/about/",
+    "About USETOOLBENCH"
+   ],
+   [
+    "/editorial-policy/",
+    "Editorial policy"
+   ],
+   [
+    "/privacy/",
+    "Privacy policy"
+   ]
+  ]
+ },
+ "editorial-policy": {
+  "title": "How USETOOLBENCH content is created and corrected",
+  "paragraphs": [
+   [
+    "Original, task-first content",
+    "Guides and tool explanations are written for a specific task a reader is trying to complete, with worked examples using fictional or clearly labelled illustrative data. We do not publish scraped text, spun articles or pages created only to repeat a keyword."
+   ],
+   [
+    "Accuracy checks",
+    "Calculator examples are chosen so readers can verify the arithmetic by changing inputs. Learning examples state assumptions and expected outcomes. Where a rule comes from an external authority, such as an exam portal or tax department, the guide says to confirm the current rule at the source because such rules change."
+   ],
+   [
+    "AI assistance and attribution",
+    "Software and AI-assisted drafting may help prepare material, but publication does not imply professional certification, independent review or endorsement by SAP, Google or any exam body. Consequential decisions should be verified with authoritative documentation or a qualified professional."
+   ],
+   [
+    "Corrections and advertising separation",
+    "Readers can report errors through the contact page with the page address and a description of the problem; verified corrections are made on the page. Advertising, when present, is separate from tool results and educational explanations and never changes a calculated result."
+   ]
+  ],
+  "links": [
+   [
+    "/about/",
+    "About USETOOLBENCH"
+   ],
+   [
+    "/contact/",
+    "Contact us"
+   ],
+   [
+    "/blog/",
+    "Practical guides"
+   ]
+  ]
+ }
+};
+ for (const [slug, g] of Object.entries(phase3)) {
+  const f = path.join(root, slug, 'index.html');
+  if (!fs.existsSync(f)) { console.warn('Phase 3 target missing: ' + slug); continue; }
+  let h = fs.readFileSync(f, 'utf8');
+  if (h.includes('id="ut-phase3-guide"')) continue;
+  g.links = g.links.filter(([href]) => !href.startsWith('/') || fs.existsSync(path.join(root, href.slice(1), 'index.html')));
+  const block = '<section id="ut-phase3-guide" style="max-width:960px;margin:24px auto;padding:20px;line-height:1.7;overflow-wrap:anywhere"><h2>' + esc(g.title) + '</h2>'
+   + g.paragraphs.map(([head, body]) => '<h3>' + esc(head) + '</h3><p>' + esc(body) + '</p>').join('')
+   + '<p>Related: ' + g.links.map(([href, label]) => '<a href="' + esc(href) + '">' + esc(label) + '</a>').join(' · ') + '</p></section>';
+  if (/<\/main>/i.test(h)) h = h.replace(/<\/main>/i, () => block + '</main>');
+  else if (/<footer\b/i.test(h)) h = h.replace(/<footer\b/i, m => block + m);
+  else h = h.replace(/<\/body>/i, () => block + '</body>');
+  fs.writeFileSync(f, h);
+ }
+ console.log('Phase 3 editorial guidance added: ' + Object.keys(phase3).length + ' pages');
+}
+
+// Refresh the inventory from the final sitemap and final HTML, rather than an intermediate build.
  {
  const sm=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
  const urls=[...new Set([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]))];
