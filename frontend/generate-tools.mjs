@@ -1576,7 +1576,6 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  h=h.replace(/<script\b[^>]*(?:src|data-ut-optional-src)=["']https?:\/\/(?:[^/"']+\.)?(?:bauval\.org|abscloud\.org|infolinks\.com|highperformanceformat\.com|profitablecpmrate\.com)\/[^"']*["'][^>]*>[\s\S]*?<\/script>/gi,'');
  h=h.replace(/<script>\s*window\.utInitInfolinks=function\(\)\{[\s\S]*?<\/script>/gi,'');
  h=h.replace(/<h2>Infolinks advertising<\/h2><p>[\s\S]*?<\/p>/gi,'');
- h=h.replace(/<section id="ut-ad-preferences">[\s\S]*?<\/section><script>[\s\S]*?<\/script>/gi,'');
  h=h.replace(/<!--INFOLINKS_(?:OFF|ON)-->/g,'');
  // Lazy-load static images located after the first main section; keep first image eager.
  let seen=0;
