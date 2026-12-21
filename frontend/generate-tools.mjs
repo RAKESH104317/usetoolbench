@@ -4739,6 +4739,48 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  console.log('Phase 4 editorial guidance added: ' + Object.keys(phase4).length + ' pages');
 }
 
+
+// Cleanup (Search Console 21 Dec 2026): retire thin checklist pages, keep
+// valuable discovered-not-indexed pages and link to them more strongly.
+{
+ const redirects={'pdf-editing-checklist':'/blog/how-to-edit-pdf-online/','calculator-result-checklist':'/blog/online-calculator-accuracy/'};
+ // 1) Remove checklist URLs from sitemap.
+ const smFile=path.join(root,'sitemap.xml');
+ let sm=fs.readFileSync(smFile,'utf8');
+ for(const slug of Object.keys(redirects)) sm=sm.replace(new RegExp('<url><loc>https://usetoolbench\\.in/'+slug+'/<\\/loc>(?:<lastmod>[^<]*<\\/lastmod>)?<\\/url>\\n?','g'),'');
+ if(/pdf-editing-checklist|calculator-result-checklist/.test(sm)) throw Error('Checklist URL still in sitemap');
+ if(/\.mjs(?:[?#<]|$)/i.test(sm)) throw Error('JavaScript module present in sitemap');
+ fs.writeFileSync(smFile,sm);
+ // 2) Rewrite every internal checklist link to its strong replacement guide.
+ const walkAll=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){walkAll(f);continue}if(!/\.(?:html|json|txt)$/i.test(e.name))continue;let h=fs.readFileSync(f,'utf8');const before=h;
+  for(const [slug,target] of Object.entries(redirects)) h=h.split('href="/'+slug+'/"').join('href="'+target+'"').split('href="https://usetoolbench.in/'+slug+'/"').join('href="https://usetoolbench.in'+target+'"').split('"/'+slug+'/"').join('"'+target+'"').split('https://usetoolbench.in/'+slug+'/').join('https://usetoolbench.in'+target);
+  h=h.replace(/>PDF editing checklist</g,'>guide to editing PDFs safely<').replace(/>Checklist: verify an edited PDF before sharing</g,'>How to edit PDFs online safely<').replace(/>How to check an edited PDF before sharing</g,'>How to edit PDFs online safely<').replace(/>Verify text, layout, signatures and privacy before you share an edited PDF\.</g,'>Edit PDF documents in your browser with privacy and verification checks.<').replace(/>Checklist: verify calculator results</g,'>How accurate are online calculators?<').replace(/>How to verify online calculator results</g,'>How accurate are online calculators?<').replace(/>Units, simple examples and assumption checks for any online calculator\.</g,'>Units, simple examples and assumption checks for online calculator results.<').replace(/>Verify calculator results</g,'>Calculator accuracy guide<').replace(/how to verify online calculator results/g,'the calculator accuracy guide').replace(/The <a href="\/blog\/how-to-edit-pdf-online\/">PDF editing checklist<\/a> covers/g,'The <a href="/blog/how-to-edit-pdf-online/">PDF editing guide</a> covers');
+  if(h!==before) fs.writeFileSync(f,h);}};
+ walkAll(root);
+ // 3) Replace checklist pages with noindex meta-refresh redirects (GitHub Pages).
+ for(const [slug,target] of Object.entries(redirects)){
+  const dir=path.join(root,slug);fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page moved | USETOOLBENCH</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://usetoolbench.in'+target+'"><meta http-equiv="refresh" content="0; url='+target+'"></head><body><p>This page has moved to <a href="'+target+'">https://usetoolbench.in'+target+'</a>.</p></body></html>');
+ }
+ // 4) Keep JS assets out of the index without blocking the PDF editor tool.
+ fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /*.mjs$\nDisallow: /pdf-editor.mjs\nSitemap: https://usetoolbench.in/sitemap.xml\n');
+ // 5) Python landing: exactly one self-canonical (trailing-slash URL) + og:url.
+ const pyFile=path.join(root,'learn','python','index.html');let py=fs.readFileSync(pyFile,'utf8');
+ py=py.replace(/<link\s+rel=["']canonical["'][^>]*>/gi,'');
+ py=py.replace(/<meta\s+property=["']og:url["'][^>]*>/gi,'');
+ py=py.replace(/<\/head>/i,'<link rel="canonical" href="https://usetoolbench.in/learn/python/"><meta property="og:url" content="https://usetoolbench.in/learn/python/"></head>');
+ fs.writeFileSync(pyFile,py);
+ // 6) Strengthen internal links to valuable discovered-not-indexed pages.
+ const addLinks=(slug,id,items)=>{const f=path.join(root,slug,'index.html');if(!fs.existsSync(f))throw Error('Discovery hub missing: '+slug);let h=fs.readFileSync(f,'utf8');if(h.includes('id="'+id+'"'))return;const nav='<nav id="'+id+'" aria-label="More to explore" style="max-width:960px;margin:24px auto;padding:12px;line-height:1.9"><h2>More to explore</h2>'+items.map(([href,label])=>'<a href="'+href+'">'+label+'</a>').join(' · ')+'</nav>';h=/<\/main>/i.test(h)?h.replace(/<\/main>/i,()=>nav+'</main>'):h.replace(/<\/body>/i,()=>nav+'</body>');fs.writeFileSync(f,h);};
+ addLinks('tools','ut-discovery-tools',[['/base64-encoder-decoder/','Base64 Encoder and Decoder'],['/learn/sap-b1/administration/','SAP B1 Administration'],['/learn/sap-b1/crm/','SAP B1 CRM'],['/learn/sap-b1/finance/','SAP B1 Finance'],['/learn/sap-b1/purchase/','SAP B1 Purchase']]);
+ addLinks('learn/sap-b1','ut-discovery-b1',[['/learn/sap-b1/administration/','Administration'],['/learn/sap-b1/crm/','CRM'],['/learn/sap-b1/finance/','Finance'],['/learn/sap-b1/purchase/','Purchase']]);
+ addLinks('learn','ut-discovery-learn',[['/learn/python/','Python tutorial'],['/learn/sap-b1/administration/','SAP B1 Administration'],['/base64-encoder-decoder/','Base64 Encoder and Decoder']]);
+ // 7) No junk internal links.
+ const bad=[];const scan=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory()){scan(f);continue}if(!e.name.endsWith('.html'))continue;const h=fs.readFileSync(f,'utf8');if(/href=["']\/(?:USD|script(?:%3e|>))/i.test(h))bad.push(path.relative(root,f));if(/href=["']\/(?:pdf-editing-checklist|calculator-result-checklist)\//.test(h))bad.push('checklist link: '+path.relative(root,f));}};
+ scan(root);if(bad.length)throw Error('Junk/checklist internal links remain: '+bad.join(', '));
+ console.log('Not-indexed cleanup: checklists redirected, robots/python/discovery links updated');
+}
+
 // Refresh the inventory from the final sitemap and final HTML, rather than an intermediate build.
  {
  const sm=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
