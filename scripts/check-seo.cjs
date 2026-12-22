@@ -16,6 +16,7 @@ const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 if (!urls.length) fail.push('Sitemap has no URLs');
 if (new Set(urls).size !== urls.length) fail.push('Duplicate sitemap URLs');
 let checked = 0;
+const seenTitles = new Map();
 for (const url of urls) {
   let parsed;
   try { parsed = new URL(url); } catch { fail.push('Invalid sitemap URL: ' + url); continue; }
@@ -30,6 +31,12 @@ for (const url of urls) {
   const desc = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)/i)?.[1];
   const canon = [...html.matchAll(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/gi)].map(m => m[1]);
   if (!title) fail.push('Missing title: ' + url);
+  if (title && /\| USETOOLBENCH \| USETOOLBENCH/.test(title)) fail.push('Duplicated title suffix: ' + url);
+  if (title) { if (seenTitles.has(title)) fail.push('Duplicate title: ' + title + ' (' + seenTitles.get(title) + ', ' + url + ')'); else seenTitles.set(title, url); }
+  if (parsed.pathname.startsWith('/blog/') && parsed.pathname !== '/blog/') {
+    if (!/"@type":"Article"/.test(html)) fail.push('Blog Article schema missing: ' + url);
+    if (!/<meta property="og:type" content="article">/.test(html)) fail.push('Blog og:type article missing: ' + url);
+  }
   if (!desc) fail.push('Missing description: ' + url);
   if (canon.length !== 1 || canon[0] !== url) fail.push('Canonical mismatch: ' + url);
   if (!/max-image-preview:large/i.test(html)) fail.push('Discover image-preview directive missing: ' + url);
