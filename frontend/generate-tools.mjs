@@ -4763,7 +4763,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
   fs.writeFileSync(path.join(dir,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page moved | USETOOLBENCH</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://usetoolbench.in'+target+'"><meta http-equiv="refresh" content="0; url='+target+'"></head><body><p>This page has moved to <a href="'+target+'">https://usetoolbench.in'+target+'</a>.</p></body></html>');
  }
  // 4) Keep JS assets out of the index without blocking the PDF editor tool.
- fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /*.mjs$\nDisallow: /pdf-editor.mjs\nSitemap: https://usetoolbench.in/sitemap.xml\n');
+ fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: https://usetoolbench.in/sitemap.xml\n');
  // 5) Python landing: exactly one self-canonical (trailing-slash URL) + og:url.
  const pyFile=path.join(root,'learn','python','index.html');let py=fs.readFileSync(pyFile,'utf8');
  py=py.replace(/<link\s+rel=["']canonical["'][^>]*>/gi,'');

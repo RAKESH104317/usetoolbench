@@ -17,7 +17,9 @@ const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
 if(/pdf-editing-checklist|calculator-result-checklist/.test(sitemap))errors.push('Checklist URL in sitemap');
 if(/\.mjs(?:[?#<]|$)/i.test(sitemap))errors.push('JS module in sitemap');
 const robots=fs.readFileSync(path.join(root,'robots.txt'),'utf8');
-if(!/Disallow:\s*\/\*\.mjs\$/m.test(robots))errors.push('robots.txt does not disallow .mjs assets');
+// Public JavaScript must remain crawlable for rendering. Only admin is excluded.
+const disallows=[...robots.matchAll(/^\s*Disallow:\s*([^#\r\n]*)/gmi)].map(m=>m[1].trim()).filter(Boolean);
+if(!disallows.includes('/admin/')||disallows.some(p=>p!=='/admin/'))errors.push('Unexpected robots exclusions: '+disallows.join(', '));
 for(const [slug,target] of [['pdf-editing-checklist','/blog/how-to-edit-pdf-online/'],['calculator-result-checklist','/blog/online-calculator-accuracy/']]){const f=path.join(root,slug,'index.html');const h=fs.existsSync(f)?fs.readFileSync(f,'utf8'):'';if(!/noindex/i.test(h)||!h.includes('url='+target))errors.push('Checklist redirect missing: '+slug);}
 const py=fs.readFileSync(path.join(root,'learn','python','index.html'),'utf8');
 const canon=[...py.matchAll(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/gi)].map(m=>m[1]);
