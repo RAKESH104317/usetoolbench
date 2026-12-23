@@ -23,5 +23,14 @@ const py=fs.readFileSync(path.join(root,'learn','python','index.html'),'utf8');
 const canon=[...py.matchAll(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/gi)].map(m=>m[1]);
 if(canon.length!==1||canon[0]!=='https://usetoolbench.in/learn/python/')errors.push('Python canonical incorrect: '+canon.join(','));
 for(const [slug,id] of [['tools','ut-discovery-tools'],['learn/sap-b1','ut-discovery-b1'],['learn','ut-discovery-learn']]){const h=fs.readFileSync(path.join(root,slug,'index.html'),'utf8');if(!h.includes('id="'+id+'"'))errors.push('Discovery links missing: '+slug);}
+
+// SEO phase 5 guards (22 Dec 2026): no duplicated brand suffix, articles use
+// Article schema, and key guides are linked from their topic hubs.
+for(const entry of fs.readdirSync(root,{recursive:true})){const name=String(entry);if(!name.endsWith('.html'))continue;const h=fs.readFileSync(path.join(root,name),'utf8');if(/\| USETOOLBENCH \| USETOOLBENCH/.test(h))errors.push('Duplicated title suffix: '+name);}
+for(const entry of fs.readdirSync(path.join(root,'blog'),{withFileTypes:true})){if(!entry.isDirectory())continue;const h=fs.readFileSync(path.join(root,'blog',entry.name,'index.html'),'utf8');if(!h.includes('"@type":"Article"'))errors.push('Blog Article schema missing: '+entry.name);if(!/<meta property="og:type" content="article">/.test(h))errors.push('Blog og:type article missing: '+entry.name);}
+const pdfTools=fs.readFileSync(path.join(root,'pdf-tools','index.html'),'utf8');
+if(!pdfTools.includes('href="/blog/compress-pdf-for-application-portals/"'))errors.push('PDF tools hub does not link compress-pdf guide');
+const blogIndex=fs.readFileSync(path.join(root,'blog','index.html'),'utf8');
+for(const slug of ['how-to-edit-pdf-online','online-calculator-accuracy']){const n=(blogIndex.match(new RegExp('href="/blog/'+slug+'/"','g'))||[]).length;if(n!==1)errors.push('Blog index duplicate/missing guide link '+slug+': '+n);}
 if(errors.length)throw Error(errors.join('\n'));
 console.log('AdSense static safety checks passed: '+count+' HTML files');
