@@ -1,5 +1,5 @@
 require('dotenv').config();const express=require('express');const cors=require('cors');const helmet=require('helmet');const rateLimit=require('express-rate-limit');const path=require('path'),fs=require('fs');const{Pool}=require('pg');const{z}=require('zod');
-const app=express(),port=Number(process.env.PORT||3000),pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_URL&&!process.env.DATABASE_URL.includes('localhost')?{rejectUnauthorized:false}:false});
+const app=express(),port=Number(process.env.PORT||3000),pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_URL&&!process.env.DATABASE_URL.includes('localhost')?{rejectUnauthorized:false}:false,connectionTimeoutMillis:3000});
 app.disable('x-powered-by');
 app.use(helmet({contentSecurityPolicy:false}));
 app.use((req,res,next)=>{res.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');next()});
@@ -133,4 +133,26 @@ app.use(express.static(path.join(__dirname,'frontend','dist'),{dotfiles:'deny',m
 app.use((req,res)=>res.sendFile(path.join(__dirname,'frontend','dist','index.html')));
 app.use((err,req,res,next)=>{if(res.headersSent)return next(err);const status=err.status===413?413:err.status===400?400:500;res.status(status).json({error:status===413?'Request too large':status===400?'Invalid request':'Internal server error'});});
 async function init(){if(!process.env.DATABASE_URL){console.warn('DATABASE_URL not set; API will return database errors until configured.');return}const sql=fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8');for(const statement of sql.split(';').map(x=>x.trim()).filter(Boolean))await pool.query(statement);}
-init().then(async()=>{if(process.env.DATABASE_URL&&process.env.ADMIN_TOKEN){await pool.query('CREATE TABLE IF NOT EXISTS pdf_daily_allowance (ip_hash text NOT NULL, day date NOT NULL, pages integer NOT NULL, PRIMARY KEY(ip_hash,day))');const client=await pool.connect();try{await client.query('BEGIN');const result=await client.query("INSERT INTO pdf_daily_allowance(ip_hash,day,pages) VALUES($1,CURRENT_DATE,1) ON CONFLICT(ip_hash,day) DO UPDATE SET pages=EXCLUDED.pages RETURNING pages",['startup-self-test']);if(result.rows[0]?.pages!==1)throw Error('PDF quota self-test failed');console.log('PDF quota database write self-test passed');}finally{try{await client.query('ROLLBACK')}finally{client.release()}}}else{console.warn('PDF quota configuration missing')}app.listen(port,()=>console.log('DealHub Deals on '+port))}).catch(e=>{console.error('Database initialization failed',e);process.exit(1)});
+async function startServer(){
+ let databaseReady=false;
+ try{
+  if(process.env.DATABASE_URL){
+   await init();
+   if(process.env.ADMIN_TOKEN){
+    await pool.query('CREATE TABLE IF NOT EXISTS pdf_daily_allowance (ip_hash text NOT NULL, day date NOT NULL, pages integer NOT NULL, PRIMARY KEY(ip_hash,day))');
+    const client=await pool.connect();
+    try{
+     await client.query('BEGIN');
+     const result=await client.query("INSERT INTO pdf_daily_allowance(ip_hash,day,pages) VALUES($1,CURRENT_DATE,1) ON CONFLICT(ip_hash,day) DO UPDATE SET pages=EXCLUDED.pages RETURNING pages",['startup-self-test']);
+     if(result.rows[0]?.pages!==1)throw Error('PDF quota self-test failed');
+    }finally{try{await client.query('ROLLBACK')}finally{client.release()}}
+    console.log('PDF quota database write self-test passed');
+   }else console.warn('PDF quota configuration missing');
+   databaseReady=true;
+  }else console.warn('DATABASE_URL not set; database-backed APIs will fail closed.');
+ }catch(e){
+  console.error('Database unavailable; starting in degraded mode. Database-backed APIs will return 503.',e?.code||e?.message||'unknown');
+ }
+ app.listen(port,()=>console.log('DealHub Deals on '+port+' (database '+(databaseReady?'ready':'unavailable')+')'));
+}
+startServer().catch(e=>{console.error('Unexpected server startup failure',e?.message||'unknown');process.exit(1)});
