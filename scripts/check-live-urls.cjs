@@ -61,7 +61,7 @@ async function main(){
       if(r.status!==200) item.issues.push('HTTP '+r.status);
       else {
         if(!/text\/html/i.test(r.type))item.issues.push('Non-HTML response');
-        for(const tag of [...r.text.matchAll(/<a\\b[^>]*>/gi)].map(x=>x[0])){
+        for(const tag of [...r.text.matchAll(/<a\b[^>]*>/gi)].map(x=>x[0])){
           const href=attr(tag,'href').trim();
           if(!href||/^(mailto:|tel:|javascript:|#)/i.test(href))continue;
           try{
