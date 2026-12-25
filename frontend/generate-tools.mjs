@@ -4803,3 +4803,43 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  fs.writeFileSync(path.join(root,'content-inventory.json'),JSON.stringify({method:'Final sitemap HTML text estimate; excludes scripts and navigation; 300 words is a review heuristic, not an AdSense requirement or a rendered usability test',pages:rows},null,2));
  console.log('Final editorial review candidates: '+rows.filter(x=>x.review).length+' of '+rows.length);
  }
+
+
+// Final internal-link audit runs after every generated article and redirect exists.
+// The earlier content pass is retained for link repair hints; this pass is authoritative.
+{
+ const origin='https://usetoolbench.in';
+ const htmlFiles=[];
+ function walk(dir){
+  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+   const file=path.join(dir,entry.name);
+   if(entry.isDirectory()){if(entry.name!=='admin')walk(file);}
+   else if(entry.isFile()&&entry.name.endsWith('.html'))htmlFiles.push(file);
+  }
+ }
+ walk(root);
+ const broken=[];
+ let checked=0;
+ for(const file of htmlFiles){
+  const html=fs.readFileSync(file,'utf8');
+  const source='/'+path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');
+  for(const match of html.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/gi)){
+   const href=match[2].trim();
+   if(!href||/^(?:#|mailto:|tel:|javascript:|data:)/i.test(href))continue;
+   let target;
+   try{target=new URL(href,origin+source);}catch{continue;}
+   if(target.origin!==origin)continue;
+   let pathname;
+   try{pathname=decodeURIComponent(target.pathname);}catch{broken.push({source,href,reason:'invalid URL encoding'});continue;}
+   const candidate=path.resolve(root,'.'+pathname);
+   if(!candidate.startsWith(path.resolve(root)+path.sep)&&candidate!==path.resolve(root)){broken.push({source,href,reason:'path escapes output directory'});continue;}
+   const candidates=pathname.endsWith('/')?[path.join(candidate,'index.html')]:[candidate,path.join(candidate,'index.html')];
+   checked++;
+   if(!candidates.some(fs.existsSync))broken.push({source,href,reason:'target missing after generation'});
+  }
+ }
+ const report={checkedAt:new Date().toISOString(),htmlPages:htmlFiles.length,internalLinksChecked:checked,brokenInternalLinks:broken.length,broken};
+ fs.writeFileSync(path.join(path.dirname(root),'internal-link-audit.json'),JSON.stringify(report,null,2)+'\n');
+ console.log('Final generated-site internal link audit: '+JSON.stringify({htmlPages:report.htmlPages,internalLinksChecked:checked,brokenInternalLinks:broken.length}));
+ if(broken.length)throw Error('Final generated-site internal link audit failed: '+broken.slice(0,40).map(x=>x.source+' -> '+x.href).join('; '));
+}

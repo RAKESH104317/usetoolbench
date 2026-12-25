@@ -2,7 +2,7 @@ name: Public live URL audit
 on:
   workflow_dispatch:
   push:
-    branches: [fresh-rebuild]
+    branches: [fresh-rebuild, 'qa/traffic-audit-repair']
     paths:
       - 'scripts/check-live-urls.cjs'
       - '.github/workflows/public-live-audit.yml'

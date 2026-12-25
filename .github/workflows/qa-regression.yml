@@ -1,0 +1,29 @@
+name: QA regression before production deployment
+on:
+  push:
+    branches: ['qa/traffic-audit-repair']
+  pull_request:
+    branches: [fresh-rebuild]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-regression
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --prefix frontend
+      - run: npm ci
+      - run: node --check server.js
+      - run: node --check scripts/check-live-urls.cjs
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/check-seo.cjs

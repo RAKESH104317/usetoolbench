@@ -47,6 +47,10 @@ test('backend stays available in degraded mode when Postgres DNS/connection fail
   assert.equal(healthBody.ok, true);
   assert.equal(healthBody.database, false);
 
+  const readiness = await fetch('http://127.0.0.1:' + port + '/ready');
+  assert.equal(readiness.status, 503, 'readiness must expose unavailable PostgreSQL without taking liveness down');
+  assert.deepEqual(await readiness.json(), { ready: false, database: false });
+
   const allowance = await fetch('http://127.0.0.1:' + port + '/api/pdf/allowance', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
