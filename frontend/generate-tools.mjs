@@ -4822,8 +4822,8 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  let checked=0;
  for(const file of htmlFiles){
   const html=fs.readFileSync(file,'utf8');
-  const source='/'+path.relative(root,file).replace(/\\\\/g,'/').replace(/index\\.html$/,'');
-  for(const match of html.matchAll(/\\bhref\\s*=\\s*(["'])(.*?)\\1/gi)){
+  const source='/'+path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');
+  for(const match of html.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/gi)){
    const href=match[2].trim();
    if(!href||/^(?:#|mailto:|tel:|javascript:|data:)/i.test(href))continue;
    let target;
@@ -4839,7 +4839,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
   }
  }
  const report={checkedAt:new Date().toISOString(),htmlPages:htmlFiles.length,internalLinksChecked:checked,brokenInternalLinks:broken.length,broken};
- fs.writeFileSync(path.join(root,'internal-link-audit.json'),JSON.stringify(report,null,2)+'\\n');
+ fs.writeFileSync(path.join(root,'internal-link-audit.json'),JSON.stringify(report,null,2)+'\n');
  console.log('Final generated-site internal link audit: '+JSON.stringify({htmlPages:report.htmlPages,internalLinksChecked:checked,brokenInternalLinks:broken.length}));
  if(broken.length)throw Error('Final generated-site internal link audit failed: '+broken.slice(0,40).map(x=>x.source+' -> '+x.href).join('; '));
 }
