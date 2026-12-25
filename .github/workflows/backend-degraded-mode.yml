@@ -1,0 +1,28 @@
+name: Backend degraded-mode regression
+on:
+  pull_request:
+    branches: [fresh-rebuild]
+    paths:
+      - 'server.js'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/backend-degraded-mode.yml'
+permissions:
+  contents: read
+concurrency:
+  group: backend-degraded-mode-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --check server.js
+      - run: npm test
+      - run: npm run build
