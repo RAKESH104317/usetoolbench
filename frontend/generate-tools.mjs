@@ -4839,7 +4839,7 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
   }
  }
  const report={checkedAt:new Date().toISOString(),htmlPages:htmlFiles.length,internalLinksChecked:checked,brokenInternalLinks:broken.length,broken};
- fs.writeFileSync(path.join(root,'internal-link-audit.json'),JSON.stringify(report,null,2)+'\n');
+ fs.writeFileSync(path.join(path.dirname(root),'internal-link-audit.json'),JSON.stringify(report,null,2)+'\n');
  console.log('Final generated-site internal link audit: '+JSON.stringify({htmlPages:report.htmlPages,internalLinksChecked:checked,brokenInternalLinks:broken.length}));
  if(broken.length)throw Error('Final generated-site internal link audit failed: '+broken.slice(0,40).map(x=>x.source+' -> '+x.href).join('; '));
 }
