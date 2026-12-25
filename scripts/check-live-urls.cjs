@@ -43,7 +43,7 @@ async function endpoint(path, validate) {
     const r=await get(url);const issues=[];
     if(r.status!==200) issues.push('HTTP '+r.status);
     if(r.status===200) issues.push(...validate(r.text,r.type));
-    report.endpoints.push({url,status:r.status,issues});
+    report.endpoints.push({url,status:r.status,issues,edge:{cfRay:r.cfRay,cfMitigated:r.cfMitigated,cfCacheStatus:r.cfCacheStatus,server:r.server}});
     errors.push(...issues.map(i=>url+': '+i));return r.text;
   } catch(e){errors.push(url+': '+e.message);report.endpoints.push({url,issues:[e.message]});return '';}
 }
@@ -108,7 +108,7 @@ async function main(){
     errors.push(...item.issues.map(i=>item.url+': '+i));
     await wait(350);
   }
-  report.summary={sitemapURLs:unique.length,checked:report.pages.length,passed:report.pages.filter(x=>!x.issues.length).length,internalLinksFound:report.links.length,internalLinksChecked:report.links.length,brokenInternalLinks:report.links.filter(x=>x.issues.length).length,errors:errors.length,duplicateTitlePairs:report.duplicates.length};
+  report.summary={sitemapURLs:unique.length,checked:report.pages.length,passed:report.pages.filter(x=>!x.issues.length).length,internalLinksFound:report.links.length,internalLinksChecked:report.links.length,linkScanStatus:unique.length?'completed':'not_run',brokenInternalLinks:unique.length?report.links.filter(x=>x.issues.length).length:null,errors:errors.length,duplicateTitlePairs:report.duplicates.length};
 }
 main().catch(e=>errors.push(e.message)).finally(()=>{
   report.errors=errors;fs.writeFileSync('live-url-audit.json',JSON.stringify(report,null,2)+'\n');
