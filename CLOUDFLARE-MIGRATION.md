@@ -6,8 +6,9 @@ This branch adds a Cloudflare Workers API adapter for the existing static fronte
 - Bind D1 as `DB` (database ID in wrangler.toml).
 - Add Worker secrets: ADMIN_TOKEN, HF_TOKEN, GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, RESEND_API_KEY.
 - Add Worker vars: AI_ENABLED, HF_MODEL, GEMINI_FREE_MODEL, CONTACT_EMAIL, CONTACT_FROM.
-- Apply/verify the D1 schema before deploying.
-- Configure Cloudflare rate limiting for /api/ai, /api/pdf/allowance, /api/traffic/landing and /api/admin/*.
+- Apply the additive D1 migration in `migrations/0001_api_rate_limits.sql` before deploying; it adds the atomic per-IP request counter table without touching application data.
+- Confirm the existing D1 app tables/columns match the Worker queries before deploying.
+- The Worker applies atomic per-IP D1 limits (120/min global API, 30/min admin, 3/min AI, 20/min landing counter). Keep Cloudflare edge rate-limiting rules as a second layer when available.
 - Set a route for API paths only after staging tests pass. Keep existing frontend/static hosting unchanged.
 
 ## Important data migration gate
