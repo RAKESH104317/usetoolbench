@@ -1,6 +1,7 @@
 name = "usetoolbench-api"
 main = "worker.js"
 compatibility_date = "2026-12-25"
+migrations_dir = "migrations"
 
 [[d1_databases]]
 binding = "DB"
