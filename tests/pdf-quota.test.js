@@ -27,5 +27,7 @@ test('PDF quota key is a keyed digest, not a raw IP address', () => {
 test('PDF allowance endpoint derives the shared key from the server-observed client IP', () => {
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.match(server, /createPdfQuotaKey\(req\.ip,\s*process\.env\.ADMIN_TOKEN\)/);
-  assert.doesNotMatch(server, /update\('pdf-browser:'\+visitorId\)/);
+  assert.doesNotMatch(server, /visitorId/);
+  const editor = fs.readFileSync(path.join(root, 'frontend', 'public', 'pdf-editor.mjs'), 'utf8');
+  assert.doesNotMatch(editor, /pdfVisitorId|visitorId/);
 });
