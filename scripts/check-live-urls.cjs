@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const origin = 'https://usetoolbench.in';
 const backend = 'https://usetoolbench-deals.onrender.com';
-const report = { checkedAt: new Date().toISOString(), origin, backend, endpoints: [], pages: [], links: [], assets: [], blockers: [], errors: [] };
+const report = { checkedAt: new Date().toISOString(), origin, backend, endpoints: [], pages: [], links: [], assets: [], duplicates: [], blockers: [], errors: [] };
 const headers = { 'User-Agent': 'USETOOLBENCH-owner-live-audit/2.0', Accept: 'text/html,application/xml,text/plain,application/json;q=0.9,*/*;q=0.1' };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const errors = [];
@@ -41,12 +41,13 @@ function crawlerAllowed(robots, agent, pathname = '/') {
   const longest = matches.filter(r => r.path.length === matches[0].path.length);
   return longest.some(r => r.allow);
 }
-async function fetchPublic(url, attempts = 3) {
+function isCloudflareChallenge(r) { return r.status === 403 && (r.cfMitigated === 'challenge' || /Just a moment|cf-chl-/i.test(r.text || '')); }
+async function fetchPublic(url, attempts = 5) {
   let last;
   for (let i = 0; i < attempts; i++) {
     try {
       const response = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(18000) });
-      const result = { status: response.status, finalUrl: response.url, redirected: response.redirected, type: response.headers.get('content-type') || '', cacheControl: response.headers.get('cache-control'), cfCacheStatus: response.headers.get('cf-cache-status'), cfRay: response.headers.get('cf-ray'), server: response.headers.get('server'), text: await response.text() };
+      const result = { status: response.status, finalUrl: response.url, redirected: response.redirected, type: response.headers.get('content-type') || '', cacheControl: response.headers.get('cache-control'), cfCacheStatus: response.headers.get('cf-cache-status'), cfRay: response.headers.get('cf-ray'), cfMitigated: response.headers.get('cf-mitigated'), server: response.headers.get('server'), text: await response.text() };
       if ((response.status === 404 || response.status === 410 || response.status === 429 || response.status >= 500) && i < attempts - 1) {
         await sleep(response.status >= 500 || response.status === 429 ? 1500 * (i + 1) : 1200);
         continue;
@@ -63,9 +64,10 @@ async function checkEndpoint(url, validate) {
   try {
     const r = await fetchPublic(url);
     const issues = [];
-    if (r.status !== 200) issues.push('HTTP ' + r.status);
+    if (isCloudflareChallenge(r)) blockers.push('Cloudflare challenge prevented automated inspection of ' + url + '; no crawler rule was bypassed.');
+    else if (r.status !== 200) issues.push('HTTP ' + r.status);
     if (r.status === 200 && validate) issues.push(...validate(r.text, r.type));
-    report.endpoints.push({ url, status: r.status, finalUrl: r.finalUrl, redirected: r.redirected, type: r.type, issues, cacheControl: r.cacheControl, cfCacheStatus: r.cfCacheStatus, cfRay: r.cfRay });
+    report.endpoints.push({ url, status: r.status, finalUrl: r.finalUrl, redirected: r.redirected, type: r.type, issues, cacheControl: r.cacheControl, cfCacheStatus: r.cfCacheStatus, cfRay: r.cfRay, cfMitigated: r.cfMitigated });
     errors.push(...issues.map(x => url + ': ' + x));
     return r;
   } catch (e) {
@@ -101,7 +103,7 @@ async function main() {
   const sitemap = sitemapResponse?.text || '';
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(m => m[1].trim());
   const unique = [...new Set(urls)];
-  if (!unique.length) errors.push('Sitemap contains no URLs');
+  if (sitemapResponse?.status === 200 && !unique.length) errors.push('Sitemap contains no URLs');
   if (unique.length !== urls.length) errors.push('Sitemap contains duplicate URLs');
   if (unique.length > 600) blockers.push('Sitemap exceeds safe live-audit limit of 600 URLs; split into batches.');
   const seenTitles = new Map();
@@ -116,7 +118,7 @@ async function main() {
     try {
       const r = await fetchPublic(url);
       item.status = r.status; item.finalUrl = r.finalUrl; item.redirected = r.redirected;
-      if (r.status < 200 || r.status >= 300) item.issues.push('HTTP ' + r.status);
+      if (isCloudflareChallenge(r)) { item.challenge = true; blockers.push('Cloudflare challenge prevented automated page inspection: ' + url); } else if (r.status < 200 || r.status >= 300) item.issues.push('HTTP ' + r.status);
       if (r.status >= 200 && r.status < 300) {
         if (!/text\/html/i.test(r.type)) item.issues.push('Non-HTML content type');
         const head = r.text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || '';
@@ -155,7 +157,7 @@ async function main() {
     try {
       const r = await fetchPublic(url);
       item.status = r.status; item.finalUrl = r.finalUrl; item.redirected = r.redirected;
-      if (r.status === 404 || r.status === 410 || r.status >= 500 || r.status === 429) item.issues.push('Broken/transient HTTP ' + r.status);
+      if (isCloudflareChallenge(r)) { item.challenge = true; blockers.push('Cloudflare challenge prevented automated link inspection: ' + url); } else if (r.status === 404 || r.status === 410 || r.status >= 500 || r.status === 429) item.issues.push('Broken/transient HTTP ' + r.status);
       else if (r.status < 200 || r.status >= 400) item.issues.push('HTTP ' + r.status);
     } catch (e) { item.issues.push(e.message || 'Fetch failed'); }
     report.links.push(item);
