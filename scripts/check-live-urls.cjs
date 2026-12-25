@@ -1,7 +1,7 @@
 // Public production audit; no login, no ad interaction, no paid crawler.
 const fs = require('node:fs');
 const origin = 'https://usetoolbench.in';
-const report = {checkedAt: new Date().toISOString(), origin, endpoints: [], pages: [], duplicates: []};
+const report = {checkedAt: new Date().toISOString(), origin, endpoints: [], pages: [], links: [], duplicates: []};
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const headers = {'User-Agent': 'USETOOLBENCH-owner-live-audit/1.0', Accept: 'text/html,application/xml,text/plain;q=0.9,*/*;q=0.1'};
 const errors = [];
@@ -22,6 +22,15 @@ async function get(url) {
       return {status:r.status,type:r.headers.get('content-type')||'',location:r.headers.get('location'),text:await r.text()};
     } catch(e) { if(n===2) throw e; await wait(1000*2**n); }
   }
+}
+async function getFollowing(url) {
+  let current=url;
+  for(let hop=0;hop<6;hop++){
+    const r=await get(current);
+    if([301,302,303,307,308].includes(r.status)){if(!r.location)return {status:r.status,finalUrl:current};current=new URL(r.location,current).href;continue;}
+    return {status:r.status,finalUrl:current};
+  }
+  return {status:310,finalUrl:current,error:'Too many redirects'};
 }
 async function endpoint(path, validate) {
   const url=origin+path;
@@ -52,6 +61,16 @@ async function main(){
       if(r.status!==200) item.issues.push('HTTP '+r.status);
       else {
         if(!/text\/html/i.test(r.type))item.issues.push('Non-HTML response');
+        for(const tag of [...r.text.matchAll(/<a\\b[^>]*>/gi)].map(x=>x[0])){
+          const href=attr(tag,'href').trim();
+          if(!href||/^(mailto:|tel:|javascript:|#)/i.test(href))continue;
+          try{
+            const target=new URL(href,url);
+            if(target.origin!==origin||target.pathname.startsWith('/admin/'))continue;
+            target.hash='';
+            report.links.push({url:target.href,source:url,issues:[]});
+          }catch{}
+        }
         const head=r.text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
         item.title=head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim()||'';
         const metas=[...head.matchAll(/<meta\b[^>]*>/gi)].map(x=>x[0]);
@@ -74,7 +93,17 @@ async function main(){
     report.pages.push(item);errors.push(...item.issues.map(i=>url+': '+i));
     await wait(350);
   }
-  report.summary={sitemapURLs:unique.length,checked:report.pages.length,passed:report.pages.filter(x=>!x.issues.length).length,errors:errors.length,duplicateTitlePairs:report.duplicates.length};
+  report.links=[...new Map(report.links.map(x=>[x.url,x])).values()];
+  for(const item of report.links){
+    try{
+      const r=await getFollowing(item.url);
+      item.status=r.status;item.finalUrl=r.finalUrl;
+      if(r.status<200||r.status>=400)item.issues.push('HTTP '+r.status+(r.error?' '+r.error:''));
+    }catch(e){item.issues.push(e.message);}
+    errors.push(...item.issues.map(i=>item.url+': '+i));
+    await wait(200);
+  }
+  report.summary={sitemapURLs:unique.length,checked:report.pages.length,passed:report.pages.filter(x=>!x.issues.length).length,internalLinksFound:report.links.length,internalLinksChecked:report.links.length,brokenInternalLinks:report.links.filter(x=>x.issues.length).length,errors:errors.length,duplicateTitlePairs:report.duplicates.length};
 }
 main().catch(e=>errors.push(e.message)).finally(()=>{
   report.errors=errors;fs.writeFileSync('live-url-audit.json',JSON.stringify(report,null,2)+'\n');
