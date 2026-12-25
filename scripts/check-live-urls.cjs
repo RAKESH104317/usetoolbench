@@ -12,6 +12,11 @@ async function get(url) {
   for (let n=0;n<3;n++) {
     try {
       const r = await fetch(url,{headers,redirect:'manual',signal:AbortSignal.timeout(15000)});
+      if (r.status===404 && n===0) {
+        await r.body?.cancel();
+        await wait(2000);
+        continue;
+      }
       if ([429,502,503,504].includes(r.status) && n<2) {
         const retry = r.headers.get('retry-after');
         const seconds = retry && /^\d+$/.test(retry) ? Number(retry) : 2**n;
@@ -19,7 +24,7 @@ async function get(url) {
         if(seconds>30) throw new Error('Retry-After exceeds audit limit: '+seconds);
         await wait(Math.max(1000, seconds*1000)); continue;
       }
-      return {status:r.status,type:r.headers.get('content-type')||'',location:r.headers.get('location'),text:await r.text()};
+      return {status:r.status,type:r.headers.get('content-type')||'',location:r.headers.get('location'),cfRay:r.headers.get('cf-ray'),cfMitigated:r.headers.get('cf-mitigated'),cfCacheStatus:r.headers.get('cf-cache-status'),server:r.headers.get('server'),text:await r.text()};
     } catch(e) { if(n===2) throw e; await wait(1000*2**n); }
   }
 }
@@ -57,7 +62,7 @@ async function main(){
     if(u.origin!==origin||!u.pathname.endsWith('/')||u.search||u.hash||u.pathname.startsWith('/admin')) {errors.push('Unexpected sitemap URL: '+url);continue;}
     const item={url,issues:[]};
     try{
-      const r=await get(url);item.status=r.status;item.location=r.location;
+      const r=await get(url);item.status=r.status;item.location=r.location;item.edge={cfRay:r.cfRay,cfMitigated:r.cfMitigated,cfCacheStatus:r.cfCacheStatus,server:r.server};
       if(r.status!==200) item.issues.push('HTTP '+r.status);
       else {
         if(!/text\/html/i.test(r.type))item.issues.push('Non-HTML response');
@@ -91,7 +96,7 @@ async function main(){
       }
     }catch(e){item.issues.push(e.message);}
     report.pages.push(item);errors.push(...item.issues.map(i=>url+': '+i));
-    await wait(350);
+    await wait(900);
   }
   report.links=[...new Map(report.links.map(x=>[x.url,x])).values()];
   for(const item of report.links){
@@ -101,7 +106,7 @@ async function main(){
       if(r.status<200||r.status>=400)item.issues.push('HTTP '+r.status+(r.error?' '+r.error:''));
     }catch(e){item.issues.push(e.message);}
     errors.push(...item.issues.map(i=>item.url+': '+i));
-    await wait(200);
+    await wait(350);
   }
   report.summary={sitemapURLs:unique.length,checked:report.pages.length,passed:report.pages.filter(x=>!x.issues.length).length,internalLinksFound:report.links.length,internalLinksChecked:report.links.length,brokenInternalLinks:report.links.filter(x=>x.issues.length).length,errors:errors.length,duplicateTitlePairs:report.duplicates.length};
 }
