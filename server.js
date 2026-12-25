@@ -12,13 +12,11 @@ async function resolveOriginalImage(url){try{const r=await fetch(url,{redirect:"
 function admin(req,res,next){const crypto=require('crypto');const expected=process.env.ADMIN_TOKEN;const supplied=req.headers.authorization||'';if(!expected||!crypto.timingSafeEqual(crypto.createHash('sha256').update(supplied).digest(),crypto.createHash('sha256').update('Bearer '+expected).digest()))return res.status(401).json({error:'Unauthorized'});next()}
 // PDF allowance: atomic daily reservation, no document upload.
 if(process.env.RENDER==='true')app.set('trust proxy',1);
-const pdfCrypto=require('crypto');
+const { createPdfQuotaKey } = require('./lib/pdf-quota');
 app.post('/api/pdf/allowance',async(req,res)=>{
- const pages=Number(req.body.pages);if(!Number.isInteger(pages)||pages<1||pages>20)return res.status(400).json({error:'Maximum 20 PDF pages per browser per UTC day.'});
+ const pages=Number(req.body.pages);if(!Number.isInteger(pages)||pages<1||pages>20)return res.status(400).json({error:'Maximum 20 PDF pages per public IP per UTC day.'});
  if(!process.env.DATABASE_URL||!process.env.ADMIN_TOKEN)return res.status(503).json({error:'PDF allowance service is not configured.'});
- const visitorId=req.body.visitorId;
- if(typeof visitorId!=='string'||! /^[a-f0-9]{32}$/.test(visitorId))return res.status(400).json({error:'Refresh the PDF editor to initialize your browser allowance.'});
- const ip=pdfCrypto.createHmac('sha256',process.env.ADMIN_TOKEN).update('pdf-browser:'+visitorId).digest('hex');
+ const ip=createPdfQuotaKey(req.ip,process.env.ADMIN_TOKEN);
  res.set('Cache-Control','no-store');
  try{await pool.query('CREATE TABLE IF NOT EXISTS pdf_daily_allowance (ip_hash text NOT NULL, day date NOT NULL, pages integer NOT NULL, PRIMARY KEY(ip_hash,day))');
  const result=await pool.query("INSERT INTO pdf_daily_allowance(ip_hash,day,pages) VALUES($1,(now() AT TIME ZONE 'UTC')::date,$2) ON CONFLICT(ip_hash,day) DO UPDATE SET pages=pdf_daily_allowance.pages+EXCLUDED.pages WHERE pdf_daily_allowance.pages+EXCLUDED.pages<=20 RETURNING pages",[ip,pages]);

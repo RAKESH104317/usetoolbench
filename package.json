@@ -6,7 +6,7 @@
     "build": "npm --prefix frontend ci --include=dev && npm --prefix frontend run build",
     "start": "node server.js",
     "dev": "concurrently \"node server.js\" \"npm --prefix frontend run dev\"",
-    "test": "node --test tests/dealhub.test.js tests/degraded-startup.test.js"
+    "test": "node --test tests/dealhub.test.js tests/degraded-startup.test.js tests/pdf-quota.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
