@@ -1,6 +1,13 @@
 name: Public live URL audit
 on:
   workflow_dispatch:
+  push:
+    branches: [fresh-rebuild]
+    paths:
+      - 'scripts/check-live-urls.cjs'
+      - '.github/workflows/public-live-audit.yml'
+  schedule:
+    - cron: '17 */6 * * *'
   pull_request:
     branches: [fresh-rebuild]
     paths:
