@@ -11,14 +11,14 @@ test('live audit classifies successful, redirected, broken and transient respons
 });
 
 test('wildcard robots policy allows Googlebot and Bingbot at the public root', () => {
-  const robots = 'User-agent: *\\nAllow: /\\nDisallow: /admin/\\nSitemap: https://usetoolbench.in/sitemap.xml';
+  const robots = 'User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: https://usetoolbench.in/sitemap.xml';
   assert.equal(crawlerAllowed(robots, 'Googlebot', '/'), true);
   assert.equal(crawlerAllowed(robots, 'Bingbot', '/'), true);
   assert.equal(crawlerAllowed(robots, 'Googlebot', '/admin/'), false);
 });
 
 test('explicit crawler group is evaluated without accidentally inheriting unrelated wildcard blocks', () => {
-  const robots = 'User-agent: *\\nDisallow: /\\nUser-agent: Googlebot\\nAllow: /';
+  const robots = 'User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /';
   assert.equal(crawlerAllowed(robots, 'Googlebot', '/'), true);
   assert.equal(crawlerAllowed(robots, 'Bingbot', '/'), false);
 });
