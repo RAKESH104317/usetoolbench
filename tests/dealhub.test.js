@@ -17,3 +17,6 @@ test('Cloudflare Worker enforces the original 10% to 100% manual-deal discount r
 test('Cloudflare Worker applies per-IP request limits using D1',()=>{assert.match(worker,/api_rate_limits/);assert.match(worker,/CF-Connecting-IP/);});
 test('Cloudflare Worker supports both apex and www frontend CORS origins',()=>{assert.match(worker,/https:\/\/usetoolbench\.in/);assert.match(worker,/https:\/\/www\.usetoolbench\.in/);});
 test('PDF allowance is keyed by server-observed IP, not a browser identifier',()=>{assert.match(worker,/pdf-ip:/);assert.doesNotMatch(worker,/Refresh the PDF editor to initialize your browser allowance/);assert.match(fs.readFileSync(path.join(root,'frontend','public','pdf-editor.mjs'),'utf8'),/JSON\.stringify\(\{pages:pdf\.numPages\}\)/);});
+
+test('Cloudflare PDF allowance matches the existing D1 unique key and counters',()=>{assert.match(worker,/ON CONFLICT\(ip_hash,usage_date\)/);assert.match(worker,/pages_used/);});
+test('Cloudflare landing counter supplies all required D1 columns',()=>{assert.match(worker,/visitor_hash,landing_path,visit_date,ip_hash,first_seen/);});
