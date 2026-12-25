@@ -8,7 +8,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const errors = [];
 const blockers = [];
 function attr(tag, name) {
-  return tag.match(new RegExp('\\\\b' + name + '\\\\s*=\\\\s*["\\\\x27]([^"\\\\x27]*)["\\\\x27]', 'i'))?.[1] || '';
+  return tag.match(new RegExp('\\b' + name + '\\s*=\\s*["\\x27]([^"\\x27]*)["\\x27]', 'i'))?.[1] || '';
 }
 function classifyStatus(status) {
   if (status >= 200 && status < 300) return 'ok';
@@ -20,16 +20,16 @@ function classifyStatus(status) {
 function crawlerAllowed(robots, agent, pathname = '/') {
   const groups = [];
   let group = null;
-  for (const raw of robots.split(/\\r?\\n/)) {
+  for (const raw of robots.split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, '').trim();
     if (!line) continue;
-    const match = line.match(/^User-agent:\\s*(.+)$/i);
+    const match = line.match(/^User-agent:\s*(.+)$/i);
     if (match) {
       if (!group || group.hasRules) { group = { agents: [], rules: [], hasRules: false }; groups.push(group); }
       group.agents.push(match[1].trim().toLowerCase());
     } else if (group && /^(Allow|Disallow):/i.test(line)) {
       group.hasRules = true;
-      const m = line.match(/^(Allow|Disallow):\\s*(.*)$/i);
+      const m = line.match(/^(Allow|Disallow):\s*(.*)$/i);
       if (m && m[2]) group.rules.push({ allow: m[1].toLowerCase() === 'allow', path: m[2].trim() });
     }
   }
@@ -77,14 +77,14 @@ async function checkEndpoint(url, validate) {
 }
 async function main() {
   const [home, robotsResponse, sitemapResponse, pdf] = await Promise.all([
-    checkEndpoint(origin + '/', (body, type) => [/text\\/html/i.test(type) ? null : 'Homepage is not HTML', /<title[\\s>]/i.test(body) ? null : 'Homepage title missing'].filter(Boolean)),
-    checkEndpoint(origin + '/robots.txt', (body, type) => [/text\\/plain/i.test(type) ? null : 'robots.txt is not plain text', /Sitemap:\\s*https:\\/\\/usetoolbench\\.in\\/sitemap\\.xml/i.test(body) ? null : 'Canonical sitemap reference missing'].filter(Boolean)),
-    checkEndpoint(origin + '/sitemap.xml', (body, type) => [/<urlset\\b/i.test(body) && /xml/i.test(type) ? null : 'Invalid sitemap response'].filter(Boolean)),
-    checkEndpoint(origin + '/edit-pdf/', (body, type) => [/text\\/html/i.test(type) ? null : 'PDF editor is not HTML', /pdf/i.test(body) ? null : 'PDF editor content marker missing'].filter(Boolean))
+    checkEndpoint(origin + '/', (body, type) => [/text\/html/i.test(type) ? null : 'Homepage is not HTML', /<title[\s>]/i.test(body) ? null : 'Homepage title missing'].filter(Boolean)),
+    checkEndpoint(origin + '/robots.txt', (body, type) => [/text\/plain/i.test(type) ? null : 'robots.txt is not plain text', /Sitemap:\s*https:\/\/usetoolbench\.in\/sitemap\.xml/i.test(body) ? null : 'Canonical sitemap reference missing'].filter(Boolean)),
+    checkEndpoint(origin + '/sitemap.xml', (body, type) => [/<urlset\b/i.test(body) && /xml/i.test(type) ? null : 'Invalid sitemap response'].filter(Boolean)),
+    checkEndpoint(origin + '/edit-pdf/', (body, type) => [/text\/html/i.test(type) ? null : 'PDF editor is not HTML', /pdf/i.test(body) ? null : 'PDF editor content marker missing'].filter(Boolean))
   ]);
   const health = await checkEndpoint(backend + '/health', (body, type) => {
     try {
-      if (!/application\\/json/i.test(type)) return ['Health endpoint is not JSON'];
+      if (!/application\/json/i.test(type)) return ['Health endpoint is not JSON'];
       const data = JSON.parse(body);
       if (data.ok !== true) return ['Backend liveness is not healthy'];
       if (data.database !== true) blockers.push('Render backend is live but PostgreSQL readiness is false; quota and database-backed analytics remain fail-closed.');
@@ -99,7 +99,7 @@ async function main() {
     if (!allowed) errors.push('robots.txt blocks ' + bot + ' at site root');
   }
   const sitemap = sitemapResponse?.text || '';
-  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\\/loc>/gi)].map(m => m[1].trim());
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(m => m[1].trim());
   const unique = [...new Set(urls)];
   if (!unique.length) errors.push('Sitemap contains no URLs');
   if (unique.length !== urls.length) errors.push('Sitemap contains duplicate URLs');
@@ -118,25 +118,25 @@ async function main() {
       item.status = r.status; item.finalUrl = r.finalUrl; item.redirected = r.redirected;
       if (r.status < 200 || r.status >= 300) item.issues.push('HTTP ' + r.status);
       if (r.status >= 200 && r.status < 300) {
-        if (!/text\\/html/i.test(r.type)) item.issues.push('Non-HTML content type');
-        const head = r.text.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || '';
-        const title = head.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim() || '';
-        const metas = [...head.matchAll(/<meta\\b[^>]*>/gi)].map(x => x[0]);
-        const links = [...head.matchAll(/<link\\b[^>]*>/gi)].map(x => x[0]);
-        const canonical = links.filter(x => attr(x, 'rel').toLowerCase().split(/\\s+/).includes('canonical')).map(x => attr(x, 'href'));
+        if (!/text\/html/i.test(r.type)) item.issues.push('Non-HTML content type');
+        const head = r.text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || '';
+        const title = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || '';
+        const metas = [...head.matchAll(/<meta\b[^>]*>/gi)].map(x => x[0]);
+        const links = [...head.matchAll(/<link\b[^>]*>/gi)].map(x => x[0]);
+        const canonical = links.filter(x => attr(x, 'rel').toLowerCase().split(/\s+/).includes('canonical')).map(x => attr(x, 'href'));
         const description = metas.find(x => attr(x, 'name').toLowerCase() === 'description');
         item.title = title;
         item.canonical = canonical;
         if (!title) item.issues.push('Missing title');
         if (!description || !attr(description, 'content')) item.issues.push('Missing meta description');
         if (canonical.length !== 1 || canonical[0] !== url) item.issues.push('Canonical mismatch');
-        if (metas.some(x => /^(robots|googlebot)$/i.test(attr(x, 'name')) && /\\b(noindex|none)\\b/i.test(attr(x, 'content')))) item.issues.push('Sitemap page marked noindex');
+        if (metas.some(x => /^(robots|googlebot)$/i.test(attr(x, 'name')) && /\b(noindex|none)\b/i.test(attr(x, 'content')))) item.issues.push('Sitemap page marked noindex');
         if (title) {
-          const key = title.toLowerCase().replace(/\\s+/g, ' ');
+          const key = title.toLowerCase().replace(/\s+/g, ' ');
           if (seenTitles.has(key)) report.duplicates.push({ title, urls: [seenTitles.get(key), url] });
           else seenTitles.set(key, url);
         }
-        for (const tag of [...r.text.matchAll(/<a\\b[^>]*>/gi)].map(x => x[0])) {
+        for (const tag of [...r.text.matchAll(/<a\b[^>]*>/gi)].map(x => x[0])) {
           const href = attr(tag, 'href').trim();
           if (!href || /^(mailto:|tel:|javascript:|#)/i.test(href)) continue;
           try {
@@ -165,7 +165,7 @@ async function main() {
   const assetUrls = new Set();
   for (const source of [home?.text, pdf?.text]) {
     if (!source) continue;
-    for (const m of source.matchAll(/(?:src|href)=["']([^"']+\\.(?:js|css)(?:\\?[^"']*)?)["']/gi)) {
+    for (const m of source.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/gi)) {
       try { const u = new URL(m[1], origin); if (u.origin === origin) assetUrls.add(u.href); } catch {}
     }
   }
@@ -189,9 +189,9 @@ async function main() {
     blockers: blockers.length, errors: errors.length
   };
 }
-main().catch(e => errors.push(e.message || 'Audit failed')).finally(() => {
+if (require.main === module) main().catch(e => errors.push(e.message || 'Audit failed')).finally(() => {
   report.errors = errors; report.blockers = blockers;
-  fs.writeFileSync('live-url-audit.json', JSON.stringify(report, null, 2) + '\\n');
+  fs.writeFileSync('live-url-audit.json', JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report.summary || {}, null, 2));
   for (const b of blockers) console.warn('BLOCKER: ' + b);
   for (const e of errors) console.error(e);
