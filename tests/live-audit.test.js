@@ -37,3 +37,16 @@ test('live audit fails closed when errors or blockers exist', () => {
   assert.equal(auditHasBlockers(['404'], []), true);
   assert.equal(auditHasBlockers([], ['Cloudflare challenge']), true);
 });
+
+test('live audit detects SPA fallback soft-404s by mismatched homepage canonical', () => {
+  const { isSoft404 } = require('../scripts/check-live-urls.cjs');
+  const response = {
+    status: 200,
+    type: 'text/html; charset=utf-8',
+    finalUrl: 'https://usetoolbench.in/missing-tool/',
+    text: '<html><head><link rel="canonical" href="https://usetoolbench.in/"></head><body>Homepage</body></html>'
+  };
+  assert.equal(isSoft404('https://usetoolbench.in/missing-tool/', response), true);
+  assert.equal(isSoft404('https://usetoolbench.in/', response), false);
+  assert.equal(isSoft404('https://usetoolbench.in/missing-tool/', { ...response, status: 404 }), false);
+});
