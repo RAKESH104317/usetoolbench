@@ -42,6 +42,7 @@ function crawlerAllowed(robots, agent, pathname = '/') {
   return longest.some(r => r.allow);
 }
 function isCloudflareChallenge(r) { return r.status === 403 && (r.cfMitigated === 'challenge' || /Just a moment|cf-chl-/i.test(r.text || '')); }
+function auditHasBlockers(errorList = [], blockerList = []) { return errorList.length > 0 || blockerList.length > 0; }
 async function fetchPublic(url, attempts = 5) {
   let last;
   for (let i = 0; i < attempts; i++) {
@@ -197,6 +198,6 @@ if (require.main === module) main().catch(e => errors.push(e.message || 'Audit f
   console.log(JSON.stringify(report.summary || {}, null, 2));
   for (const b of blockers) console.warn('BLOCKER: ' + b);
   for (const e of errors) console.error(e);
-  if (errors.length) process.exitCode = 1;
+  if (auditHasBlockers(errors, blockers)) process.exitCode = 1;
 });
-module.exports = { classifyStatus, crawlerAllowed };
+module.exports = { classifyStatus, crawlerAllowed, isCloudflareChallenge, auditHasBlockers };
