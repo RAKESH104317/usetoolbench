@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyStatus, crawlerAllowed } = require('../scripts/check-live-urls.cjs');
+const { classifyStatus, crawlerAllowed, auditFailed } = require('../scripts/check-live-urls.cjs');
 
 test('live audit classifies successful, redirected, broken and transient responses', () => {
   assert.equal(classifyStatus(200), 'ok');
@@ -21,4 +21,9 @@ test('explicit crawler group is evaluated without accidentally inheriting unrela
   const robots = 'User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /';
   assert.equal(crawlerAllowed(robots, 'Googlebot', '/'), true);
   assert.equal(crawlerAllowed(robots, 'Bingbot', '/'), false);
+});
+
+test('live audit fails when Cloudflare or backend blockers prevent complete inspection', () => {
+  assert.equal(auditFailed({ errors: [], blockers: ['Cloudflare challenge'] }), true);
+  assert.equal(auditFailed({ errors: [], blockers: [] }), false);
 });
