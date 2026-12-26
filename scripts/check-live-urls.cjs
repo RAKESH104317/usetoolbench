@@ -197,6 +197,9 @@ if (require.main === module) main().catch(e => errors.push(e.message || 'Audit f
   console.log(JSON.stringify(report.summary || {}, null, 2));
   for (const b of blockers) console.warn('BLOCKER: ' + b);
   for (const e of errors) console.error(e);
-  if (errors.length) process.exitCode = 1;
+  if (auditHasBlockers({ errors, blockers })) process.exitCode = 1;
 });
-module.exports = { classifyStatus, crawlerAllowed };
+function auditHasBlockers(result) {
+  return (result?.errors?.length || 0) > 0 || (result?.blockers?.length || 0) > 0;
+}
+module.exports = { classifyStatus, crawlerAllowed, isCloudflareChallenge, auditHasBlockers };
