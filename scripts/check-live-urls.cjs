@@ -42,6 +42,24 @@ function crawlerAllowed(robots, agent, pathname = '/') {
   return longest.some(r => r.allow);
 }
 function isCloudflareChallenge(r) { return r.status === 403 && (r.cfMitigated === 'challenge' || /Just a moment|cf-chl-/i.test(r.text || '')); }
+function isSoft404(requestedUrl, response) {
+  if (!response || response.status < 200 || response.status >= 300 || !(response.type || '').toLowerCase().includes('text/html')) return false;
+  try {
+    const requested = new URL(requestedUrl);
+    const finalUrl = new URL(response.finalUrl || requestedUrl);
+    const html = response.text || '';
+    const lower = html.toLowerCase();
+    const headStart = lower.indexOf('<head');
+    const headOpenEnd = headStart >= 0 ? lower.indexOf('>', headStart) : -1;
+    const headEnd = headOpenEnd >= 0 ? lower.indexOf('</head>', headOpenEnd) : -1;
+    const head = headEnd >= 0 ? html.slice(headOpenEnd + 1, headEnd) : '';
+    const tags = head.split(/<link\b/i).slice(1).map(part => '<link' + part.split('>')[0] + '>');
+    const canonicalTag = tags.find(tag => attr(tag, 'rel').toLowerCase().split(/\s+/).includes('canonical'));
+    if (!canonicalTag) return false;
+    const canonical = new URL(attr(canonicalTag, 'href'), finalUrl);
+    return requested.pathname !== '/' && canonical.origin === origin && canonical.pathname === '/' && finalUrl.pathname === requested.pathname;
+  } catch { return false; }
+}
 async function fetchPublic(url, attempts = 5) {
   let last;
   for (let i = 0; i < attempts; i++) {
@@ -159,6 +177,7 @@ async function main() {
       item.status = r.status; item.finalUrl = r.finalUrl; item.redirected = r.redirected;
       if (isCloudflareChallenge(r)) { item.challenge = true; blockers.push('Cloudflare challenge prevented automated link inspection: ' + url); } else if (r.status === 404 || r.status === 410 || r.status >= 500 || r.status === 429) item.issues.push('Broken/transient HTTP ' + r.status);
       else if (r.status < 200 || r.status >= 400) item.issues.push('HTTP ' + r.status);
+      else if (isSoft404(url, r)) item.issues.push('Soft 404: server returned HTML with homepage canonical for a different path');
     } catch (e) { item.issues.push(e.message || 'Fetch failed'); }
     report.links.push(item);
     errors.push(...item.issues.map(x => url + ': ' + x));
@@ -197,6 +216,7 @@ if (require.main === module) main().catch(e => errors.push(e.message || 'Audit f
   console.log(JSON.stringify(report.summary || {}, null, 2));
   for (const b of blockers) console.warn('BLOCKER: ' + b);
   for (const e of errors) console.error(e);
-  if (errors.length) process.exitCode = 1;
+  if (auditHasBlockers(errors, blockers)) process.exitCode = 1;
 });
-module.exports = { classifyStatus, crawlerAllowed };
+function auditHasBlockers(errorsList = [], blockersList = []) { return errorsList.length > 0 || blockersList.length > 0; }
+module.exports = { classifyStatus, crawlerAllowed, isCloudflareChallenge, isSoft404, auditHasBlockers };
