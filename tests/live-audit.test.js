@@ -22,3 +22,5 @@ test('explicit crawler group is evaluated without accidentally inheriting unrela
   assert.equal(crawlerAllowed(robots, 'Googlebot', '/'), true);
   assert.equal(crawlerAllowed(robots, 'Bingbot', '/'), false);
 });
+
+test('live audit fails when Cloudflare or backend blockers prevent complete inspection', () => {\n  const { auditFailed } = require('../scripts/check-live-urls.cjs');\n  assert.equal(auditFailed({ errors: [], blockers: ['Cloudflare challenge'] }), true);\n  assert.equal(auditFailed({ errors: [], blockers: [] }), false);\n});\n
