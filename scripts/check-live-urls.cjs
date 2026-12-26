@@ -43,7 +43,7 @@ function crawlerAllowed(robots, agent, pathname = '/') {
 }
 function isCloudflareChallenge(r) { return r.status === 403 && (r.cfMitigated === 'challenge' || /Just a moment|cf-chl-/i.test(r.text || '')); }
 function isSoft404(requestedUrl, response) {
-  if (!response || response.status < 200 || response.status >= 300 || !/text\\/html/i.test(response.type || '')) return false;
+  if (!response || response.status < 200 || response.status >= 300 || !/text\/html/i.test(response.type || '')) return false;
   try {
     const requested = new URL(requestedUrl);
     const finalUrl = new URL(response.finalUrl || requestedUrl);
