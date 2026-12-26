@@ -23,4 +23,10 @@ test('explicit crawler group is evaluated without accidentally inheriting unrela
   assert.equal(crawlerAllowed(robots, 'Bingbot', '/'), false);
 });
 
-test('Cloudflare challenge is classified as an audit blocker, not a clean pass', () => {\n  assert.equal(isCloudflareChallenge({ status: 403, cfMitigated: 'challenge' }), true);\n  assert.equal(isCloudflareChallenge({ status: 403, cfMitigated: null, text: 'Just a moment...' }), true);\n  assert.equal(isCloudflareChallenge({ status: 200, cfMitigated: null, text: 'OK' }), false);\n  assert.equal(auditHasBlockers({ errors: [], blockers: ['Cloudflare challenge'] }), true);\n  assert.equal(auditHasBlockers({ errors: [], blockers: [] }), false);\n});\n
+test('Cloudflare challenge is classified as an audit blocker, not a clean pass', () => {
+  assert.equal(isCloudflareChallenge({ status: 403, cfMitigated: 'challenge' }), true);
+  assert.equal(isCloudflareChallenge({ status: 403, cfMitigated: null, text: 'Just a moment...' }), true);
+  assert.equal(isCloudflareChallenge({ status: 200, cfMitigated: null, text: 'OK' }), false);
+  assert.equal(auditHasBlockers({ errors: [], blockers: ['Cloudflare challenge'] }), true);
+  assert.equal(auditHasBlockers({ errors: [], blockers: [] }), false);
+});
