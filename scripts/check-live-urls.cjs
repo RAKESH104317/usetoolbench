@@ -43,12 +43,18 @@ function crawlerAllowed(robots, agent, pathname = '/') {
 }
 function isCloudflareChallenge(r) { return r.status === 403 && (r.cfMitigated === 'challenge' || /Just a moment|cf-chl-/i.test(r.text || '')); }
 function isSoft404(requestedUrl, response) {
-  if (!response || response.status < 200 || response.status >= 300 || !/text\/html/i.test(response.type || '')) return false;
+  if (!response || response.status < 200 || response.status >= 300 || !(response.type || '').toLowerCase().includes('text/html')) return false;
   try {
     const requested = new URL(requestedUrl);
     const finalUrl = new URL(response.finalUrl || requestedUrl);
-    const head = (response.text || '').match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || '';
-    const canonicalTag = [...head.matchAll(/<link\\b[^>]*>/gi)].map(m => m[0]).find(tag => attr(tag, 'rel').toLowerCase().split(/\\s+/).includes('canonical'));
+    const html = response.text || '';
+    const lower = html.toLowerCase();
+    const headStart = lower.indexOf('<head');
+    const headOpenEnd = headStart >= 0 ? lower.indexOf('>', headStart) : -1;
+    const headEnd = headOpenEnd >= 0 ? lower.indexOf('</head>', headOpenEnd) : -1;
+    const head = headEnd >= 0 ? html.slice(headOpenEnd + 1, headEnd) : '';
+    const tags = head.split(/<link\\b/i).slice(1).map(part => '<link' + part.split('>')[0] + '>');
+    const canonicalTag = tags.find(tag => attr(tag, 'rel').toLowerCase().split(/\\s+/).includes('canonical'));
     if (!canonicalTag) return false;
     const canonical = new URL(attr(canonicalTag, 'href'), finalUrl);
     return requested.pathname !== '/' && canonical.origin === origin && canonical.pathname === '/' && finalUrl.pathname === requested.pathname;
