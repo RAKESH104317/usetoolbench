@@ -22,3 +22,18 @@ test('explicit crawler group is evaluated without accidentally inheriting unrela
   assert.equal(crawlerAllowed(robots, 'Googlebot', '/'), true);
   assert.equal(crawlerAllowed(robots, 'Bingbot', '/'), false);
 });
+
+test('live audit detects Cloudflare challenge responses', () => {
+  const { isCloudflareChallenge } = require('../scripts/check-live-urls.cjs');
+  assert.equal(isCloudflareChallenge({ status: 403, cfMitigated: 'challenge', text: '' }), true);
+  assert.equal(isCloudflareChallenge({ status: 403, text: '<title>Just a moment...</title>' }), true);
+  assert.equal(isCloudflareChallenge({ status: 404, text: 'Not found' }), false);
+  assert.equal(isCloudflareChallenge({ status: 403, text: 'Forbidden' }), false);
+});
+
+test('live audit fails closed when errors or blockers exist', () => {
+  const { auditHasBlockers } = require('../scripts/check-live-urls.cjs');
+  assert.equal(auditHasBlockers([], []), false);
+  assert.equal(auditHasBlockers(['404'], []), true);
+  assert.equal(auditHasBlockers([], ['Cloudflare challenge']), true);
+});
