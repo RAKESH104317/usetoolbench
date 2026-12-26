@@ -53,8 +53,8 @@ function isSoft404(requestedUrl, response) {
     const headOpenEnd = headStart >= 0 ? lower.indexOf('>', headStart) : -1;
     const headEnd = headOpenEnd >= 0 ? lower.indexOf('</head>', headOpenEnd) : -1;
     const head = headEnd >= 0 ? html.slice(headOpenEnd + 1, headEnd) : '';
-    const tags = head.split(/<link\\b/i).slice(1).map(part => '<link' + part.split('>')[0] + '>');
-    const canonicalTag = tags.find(tag => attr(tag, 'rel').toLowerCase().split(/\\s+/).includes('canonical'));
+    const tags = head.split(/<link\b/i).slice(1).map(part => '<link' + part.split('>')[0] + '>');
+    const canonicalTag = tags.find(tag => attr(tag, 'rel').toLowerCase().split(/\s+/).includes('canonical'));
     if (!canonicalTag) return false;
     const canonical = new URL(attr(canonicalTag, 'href'), finalUrl);
     return requested.pathname !== '/' && canonical.origin === origin && canonical.pathname === '/' && finalUrl.pathname === requested.pathname;
