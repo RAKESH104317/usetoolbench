@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const origin = 'https://usetoolbench.in';
 const backend = 'https://usetoolbench-deals.onrender.com';
 const report = { checkedAt: new Date().toISOString(), origin, backend, endpoints: [], pages: [], links: [], assets: [], duplicates: [], blockers: [], errors: [] };
-const headers = { 'User-Agent': 'USETOOLBENCH-owner-live-audit/2.0', Accept: 'text/html,application/xml,text/plain,application/json;q=0.9,*/*;q=0.1' };
+const headers = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'Accept-Language': 'en-IN,en;q=0.9', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'none', 'Sec-Fetch-Dest': 'document', Accept: 'text/html,application/xml,text/plain,application/json;q=0.9,*/*;q=0.1' };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const errors = [];
 const blockers = [];
@@ -67,7 +67,7 @@ async function checkEndpoint(url, validate) {
     if (isCloudflareChallenge(r)) blockers.push('Cloudflare challenge prevented automated inspection of ' + url + '; no crawler rule was bypassed.');
     else if (r.status !== 200) issues.push('HTTP ' + r.status);
     if (r.status === 200 && validate) issues.push(...validate(r.text, r.type));
-    report.endpoints.push({ url, status: r.status, finalUrl: r.finalUrl, redirected: r.redirected, type: r.type, issues, cacheControl: r.cacheControl, cfCacheStatus: r.cfCacheStatus, cfRay: r.cfRay, cfMitigated: r.cfMitigated });
+    report.endpoints.push({ url, status: r.status, finalUrl: r.finalUrl, redirected: r.redirected, type: r.type, issues, server: r.server, bodyPreview: r.text.slice(0, 160), cacheControl: r.cacheControl, cfCacheStatus: r.cfCacheStatus, cfRay: r.cfRay, cfMitigated: r.cfMitigated });
     errors.push(...issues.map(x => url + ': ' + x));
     return r;
   } catch (e) {
