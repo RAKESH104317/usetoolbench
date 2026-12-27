@@ -41,6 +41,14 @@ function crawlerAllowed(robots, agent, pathname = '/') {
   const longest = matches.filter(r => r.path.length === matches[0].path.length);
   return longest.some(r => r.allow);
 }
+function auditStatus(summary, blockers = [], errors = []) {
+  if (errors.length) return 'failed';
+  if (blockers.length) return 'blocked';
+  if (!summary || !Number.isInteger(summary.sitemapURLs) || !Number.isInteger(summary.pagesChecked)) return 'blocked';
+  if (summary.sitemapURLs === 0 || summary.pagesChecked === 0) return 'blocked';
+  if (summary.pagesChecked !== summary.sitemapURLs) return 'blocked';
+  return 'passed';
+}
 function isCloudflareChallenge(r) { return r.status === 403 && (r.cfMitigated === 'challenge' || /Just a moment|cf-chl-/i.test(r.text || '')); }
 async function fetchPublic(url, attempts = 5) {
   let last;
@@ -193,10 +201,11 @@ async function main() {
 }
 if (require.main === module) main().catch(e => errors.push(e.message || 'Audit failed')).finally(() => {
   report.errors = errors; report.blockers = blockers;
+  report.status = auditStatus(report.summary, blockers, errors);
   fs.writeFileSync('live-url-audit.json', JSON.stringify(report, null, 2) + '\n');
-  console.log(JSON.stringify(report.summary || {}, null, 2));
+  console.log(JSON.stringify({ ...(report.summary || {}), status: report.status }, null, 2));
   for (const b of blockers) console.warn('BLOCKER: ' + b);
   for (const e of errors) console.error(e);
-  if (errors.length) process.exitCode = 1;
+  if (report.status !== 'passed') process.exitCode = 1;
 });
-module.exports = { classifyStatus, crawlerAllowed };
+module.exports = { classifyStatus, crawlerAllowed, auditStatus };
