@@ -78,7 +78,7 @@ async function checkEndpoint(url, validate) {
   }
 }
 async function main() {
-  const [home, robotsResponse, sitemapResponse, pdf] = await Promise.all([
+  const [home, robotsResponse, sitemapResponse, pdf, faviconIco] = await Promise.all([
     checkEndpoint(origin + '/', (body, type) => [/text\/html/i.test(type) ? null : 'Homepage is not HTML', /<title[\s>]/i.test(body) ? null : 'Homepage title missing'].filter(Boolean)),
     checkEndpoint(origin + '/robots.txt', (body, type) => [/text\/plain/i.test(type) ? null : 'robots.txt is not plain text', /Sitemap:\s*https:\/\/usetoolbench\.in\/sitemap\.xml/i.test(body) ? null : 'Canonical sitemap reference missing'].filter(Boolean)),
     checkEndpoint(origin + '/sitemap.xml', (body, type) => [/<urlset\b/i.test(body) && /xml/i.test(type) ? null : 'Invalid sitemap response'].filter(Boolean)),
