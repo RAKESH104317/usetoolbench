@@ -42,3 +42,13 @@ test('live audit fails when page inspection reports errors', () => {
   const { auditExitCode } = require('../scripts/check-live-urls.cjs');
   assert.equal(auditExitCode({ errors: ['Missing canonical'], blockers: [], summary: { sitemapURLs: 1, pagesChecked: 1 } }), 1);
 });
+
+test('live audit fails closed when sitemap inspection is partial', () => {
+  const { auditExitCode } = require('../scripts/check-live-urls.cjs');
+  assert.equal(auditExitCode({ errors: [], blockers: [], summary: { sitemapURLs: 12, pagesChecked: 11 } }), 1);
+});
+
+test('live audit fails closed when the summary is missing', () => {
+  const { auditExitCode } = require('../scripts/check-live-urls.cjs');
+  assert.equal(auditExitCode({ errors: [], blockers: [] }), 1);
+});
