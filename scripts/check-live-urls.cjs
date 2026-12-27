@@ -193,10 +193,17 @@ async function main() {
 }
 if (require.main === module) main().catch(e => errors.push(e.message || 'Audit failed')).finally(() => {
   report.errors = errors; report.blockers = blockers;
+  report.status = errors.length ? 'failed' : (auditExitCode({ errors, blockers, summary: report.summary }) !== 0) ? 'blocked' : 'passed';
   fs.writeFileSync('live-url-audit.json', JSON.stringify(report, null, 2) + '\n');
-  console.log(JSON.stringify(report.summary || {}, null, 2));
+  console.log(JSON.stringify({ ...report.summary, status: report.status }, null, 2));
   for (const b of blockers) console.warn('BLOCKER: ' + b);
   for (const e of errors) console.error(e);
-  if (errors.length) process.exitCode = 1;
+  const exitCode = auditExitCode({ errors, blockers, summary: report.summary });
+  if (exitCode !== 0) process.exitCode = exitCode;
 });
-module.exports = { classifyStatus, crawlerAllowed };
+function auditExitCode({ errors = [], blockers = [], summary } = {}) {
+  if (errors.length) return 1;
+  if (blockers.length || !summary || !Number.isInteger(summary.pagesChecked) || !Number.isInteger(summary.sitemapURLs) || summary.pagesChecked === 0 || summary.sitemapURLs === 0 || summary.pagesChecked !== summary.sitemapURLs) return 1;
+  return 0;
+}
+module.exports = { classifyStatus, crawlerAllowed, auditExitCode };
