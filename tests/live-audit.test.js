@@ -46,3 +46,27 @@ test('audit status fails when crawl errors exist', () => {
 test('audit status blocks when summary is missing after an incomplete audit', () => {
   assert.equal(auditStatus(undefined, [], []), 'blocked');
 });
+
+test('audit status blocks a challenged crawl even when there are no errors', () => {
+  assert.equal(auditStatus({ sitemapURLs: 12, pagesChecked: 0 }, ['Cloudflare challenge'], []), 'blocked');
+});
+
+test('audit status blocks an empty sitemap and zero inspected pages', () => {
+  assert.equal(auditStatus({ sitemapURLs: 0, pagesChecked: 0 }, [], []), 'blocked');
+});
+
+test('audit status blocks partial inspection', () => {
+  assert.equal(auditStatus({ sitemapURLs: 12, pagesChecked: 11 }, [], []), 'blocked');
+});
+
+test('audit status passes only a complete non-empty crawl', () => {
+  assert.equal(auditStatus({ sitemapURLs: 12, pagesChecked: 12 }, [], []), 'passed');
+});
+
+test('audit status fails when crawl errors exist', () => {
+  assert.equal(auditStatus({ sitemapURLs: 12, pagesChecked: 12 }, [], ['HTTP 500']), 'failed');
+});
+
+test('audit status blocks when the audit summary is missing', () => {
+  assert.equal(auditStatus(undefined, [], []), 'blocked');
+});
