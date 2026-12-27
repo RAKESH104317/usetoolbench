@@ -82,7 +82,8 @@ async function main() {
     checkEndpoint(origin + '/', (body, type) => [/text\/html/i.test(type) ? null : 'Homepage is not HTML', /<title[\s>]/i.test(body) ? null : 'Homepage title missing'].filter(Boolean)),
     checkEndpoint(origin + '/robots.txt', (body, type) => [/text\/plain/i.test(type) ? null : 'robots.txt is not plain text', /Sitemap:\s*https:\/\/usetoolbench\.in\/sitemap\.xml/i.test(body) ? null : 'Canonical sitemap reference missing'].filter(Boolean)),
     checkEndpoint(origin + '/sitemap.xml', (body, type) => [/<urlset\b/i.test(body) && /xml/i.test(type) ? null : 'Invalid sitemap response'].filter(Boolean)),
-    checkEndpoint(origin + '/edit-pdf/', (body, type) => [/text\/html/i.test(type) ? null : 'PDF editor is not HTML', /pdf/i.test(body) ? null : 'PDF editor content marker missing'].filter(Boolean))
+    checkEndpoint(origin + '/edit-pdf/', (body, type) => [/text\/html/i.test(type) ? null : 'PDF editor is not HTML', /pdf/i.test(body) ? null : 'PDF editor content marker missing'].filter(Boolean)),
+    checkEndpoint(origin + '/favicon.ico', (body, type) => [/image\/(x-icon|vnd\.microsoft\.icon)/i.test(type) ? null : 'ICO favicon has incorrect content type', body.length > 0 ? null : 'ICO favicon is empty'].filter(Boolean))
   ]);
   const health = await checkEndpoint(backend + '/health', (body, type) => {
     try {
