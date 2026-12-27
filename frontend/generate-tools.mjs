@@ -4843,3 +4843,47 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
  console.log('Final generated-site internal link audit: '+JSON.stringify({htmlPages:report.htmlPages,internalLinksChecked:checked,brokenInternalLinks:broken.length}));
  if(broken.length)throw Error('Final generated-site internal link audit failed: '+broken.slice(0,40).map(x=>x.source+' -> '+x.href).join('; '));
 }
+
+
+// Emit a real ICO for legacy browsers and automated link crawlers.
+{
+  const size = 16;
+  const headerBytes = 6 + 16;
+  const dibBytes = 40;
+  const xorBytes = size * size * 4;
+  const maskStride = Math.ceil(size / 32) * 4;
+  const maskBytes = maskStride * size;
+  const imageBytes = dibBytes + xorBytes + maskBytes;
+  const ico = Buffer.alloc(headerBytes + imageBytes);
+  ico.writeUInt16LE(0, 0);
+  ico.writeUInt16LE(1, 2);
+  ico.writeUInt16LE(1, 4);
+  ico.writeUInt8(size, 6);
+  ico.writeUInt8(size, 7);
+  ico.writeUInt16LE(1, 10);
+  ico.writeUInt16LE(32, 12);
+  ico.writeUInt32LE(imageBytes, 14);
+  ico.writeUInt32LE(headerBytes, 18);
+  const dib = headerBytes;
+  ico.writeUInt32LE(dibBytes, dib);
+  ico.writeInt32LE(size, dib + 4);
+  ico.writeInt32LE(size * 2, dib + 8);
+  ico.writeUInt16LE(1, dib + 12);
+  ico.writeUInt16LE(32, dib + 14);
+  ico.writeUInt32LE(0, dib + 16);
+  ico.writeUInt32LE(xorBytes + maskBytes, dib + 20);
+  const pixels = dib + dibBytes;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = (x >= 4 && x <= 5 && y >= 3 && y <= 10) ||
+        (x >= 10 && x <= 11 && y >= 3 && y <= 10) ||
+        (x >= 4 && x <= 11 && y >= 10 && y <= 12);
+      const i = pixels + ((size - 1 - y) * size + x) * 4;
+      ico[i] = u ? 190 : 48;
+      ico[i + 1] = u ? 214 : 48;
+      ico[i + 2] = u ? 85 : 18;
+      ico[i + 3] = 255;
+    }
+  }
+  fs.writeFileSync(path.join(root, 'favicon.ico'), ico);
+}
