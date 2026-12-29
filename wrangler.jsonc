@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "usetoolbench",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./frontend/dist"
+  },
+  "preview_urls": true,
+  "previews": {}
+}
