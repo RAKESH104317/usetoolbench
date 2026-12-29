@@ -387,15 +387,26 @@ const seoDescriptions={
  '/edit-pdf/':'Edit PDF online for free. Change supported PDF text, add images, signatures, shapes and highlights, then download your edited file. Daily 20-page browser allowance.',
  '/ai/':'Explore AI assistants for SAP Business One, SQL, Excel and writing. AI generation depends on service availability.',
  '/exchange-rates/':'Explore indicative international currency exchange rates in Indian rupees and daily reference rates.',
- '/tools/':'Browse and search free online calculators, PDF utilities, developer tools and practical learning resources.'
+ '/tools/':'Browse and search free online calculators, PDF utilities, developer tools and practical learning resources.',
+ '/learn/javascript/array-methods/':'Learn JavaScript array methods with clear map(), filter(), find() and reduce() examples, practical exercises, common mistakes and browser-ready code.',
+ '/learn/sap-b1/fms/':'Learn SAP Business One Formatted Search (FMS) with SQL Server examples, user-defined fields, current-form references, refresh settings and troubleshooting.',
+ '/length-converter/':'Convert meters to centimeters, feet, inches and kilometers with a free length calculator. See conversion formulas and worked examples for everyday measurements.',
+ '/savings-interest-calculator/':'Estimate savings account interest in India using average daily balance, annual interest rate and days. Includes formula, worked rupee examples and limitations.'
+};
+const seoTitles={
+ '/learn/javascript/array-methods/':'JavaScript Array Methods: map(), filter(), find() and reduce()',
+ '/learn/sap-b1/fms/':'SAP Business One Formatted Search (FMS) SQL Examples',
+ '/length-converter/':'Length Converter & Calculator: Meters, CM, Feet and Inches',
+ '/savings-interest-calculator/':'Savings Account Interest Calculator India – Daily Interest'
 };
 for(const p of seoPages){
  let html=fs.readFileSync(p.file,'utf8');
- const title=p.route==='/'?'Free Online Tools, PDF Editor & Calculators | USETOOLBENCH':p.title.replace(/&amp;/g,'&');
+ const title=seoTitles[p.route]||(p.route==='/'?'Free Online Tools, PDF Editor & Calculators | USETOOLBENCH':p.title.replace(/&amp;/g,'&'));
  const description=seoDescriptions[p.route]||((html.match(/<meta name="description" content="([^"]*)"/i)||[])[1]||'Explore '+title+' on USETOOLBENCH.');
  const meta='<meta name="description" content="'+escSEO(description.replace(/&amp;/g,'&'))+'"><meta property="og:title" content="'+escSEO(title)+'"><meta property="og:description" content="'+escSEO(description.replace(/&amp;/g,'&'))+'"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="'+escSEO(title)+'"><meta name="twitter:description" content="'+escSEO(description.replace(/&amp;/g,'&'))+'">';
  html=html.replace(/<meta\s+(?:name="(?:description|twitter:card|twitter:title|twitter:description)"|property="(?:og:title|og:description)")[^>]*>/gi,'').replace('</head>',meta+'</head>');
- if(p.route==='/')html=html.replace(/<title>[^<]*<\/title>/,'<title>'+escSEO(title)+'</title>').replace('Work smarter. Everything you need, in one place.','Free online tools for work and everyday life.');
+ html=html.replace(/<title>[^<]*<\/title>/i,'<title>'+escSEO(title)+'</title>');
+ if(p.route==='/')html=html.replace('Work smarter. Everything you need, in one place.','Free online tools for work and everyday life.');
  if(p.route!=='/'&&p.route!=='/ai/'&&p.route!=='/exchange-rates/'&&p.route!=='/deals/'&&p.route!=='/tools/'&&!['/about/','/privacy/','/terms/'].includes(p.route)){
  const group=p.route.startsWith('/learn/')?seoPages.filter(q=>q.route.startsWith('/learn/sap-b1/sql-')):pdfTools.some(t=>'/'+t[0]+'/'===p.route)?seoPages.filter(q=>pdfTools.some(t=>'/'+t[0]+'/'===q.route)):seoPages.filter(q=>data.some(t=>'/'+t[0]+'/'===q.route));
  const related=group.filter(q=>q.route!==p.route).slice(0,5);
