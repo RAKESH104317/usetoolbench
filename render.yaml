@@ -24,6 +24,8 @@ services:
         sync: false
       - key: HF_MODEL
         value: deepseek-ai/DeepSeek-V4.1-Flash:cheapest
+      - key: HF_IMAGE_MODEL
+        value: black-forest-labs/FLUX.1-schnell
 
 databases:
   - name: usetoolbench-db

@@ -46,7 +46,7 @@ app.post('/api/admin/feed-deals',admin,async(req,res)=>{const p=schema.safeParse
 app.patch('/api/admin/deals/:id',admin,async(req,res)=>{const keys=['name','brand','category','image_url','product_url','original_price','current_price','previous_price','coupon_code','coupon_min_order','coupon_type','expiry_at','verified','enabled'];const e=Object.entries(req.body).filter(([k])=>keys.includes(k));if(!e.length)return res.status(400).json({error:'No editable fields'});const set=e.map(([k],i)=>`${k}=$${i+1}`).join(','),v=e.map(([,x])=>x);v.push(req.params.id);const r=await pool.query(`UPDATE deals SET ${set},updated_at=NOW(),last_checked_at=NOW() WHERE id=$${v.length} RETURNING *`,v);if(!r.rowCount)return res.status(404).json({error:'Not found'});if(req.body.current_price!=null)await pool.query('INSERT INTO price_history(deal_id,price) VALUES($1,$2)',[req.params.id,req.body.current_price]);res.json(map(r.rows[0]))});
 app.delete('/api/admin/deals/:id',admin,async(req,res)=>{await pool.query('DELETE FROM deals WHERE id=$1',[req.params.id]);res.status(204).end()});app.get('/api/admin/price-history/:id',admin,async(req,res)=>res.json((await pool.query('SELECT * FROM price_history WHERE deal_id=$1 ORDER BY checked_at DESC',[req.params.id])).rows));app.get('/api/admin/notifications',admin,async(req,res)=>res.json((await pool.query('SELECT * FROM notification_logs ORDER BY created_at DESC LIMIT 100')).rows));
 
-const aiModes={coding:'Help write and debug programming code; explain assumptions and include safe examples',email:'Draft a professional email',writing:'Draft clear professional writing',grammar:'Correct grammar while preserving meaning',summary:'Summarize the supplied text accurately',sql:'Generate SQL Server SELECT queries; explain assumptions and never execute queries',sap:'Explain SAP Business One workflows and SQL Server troubleshooting; flag uncertainty and recommend testing in a sandbox',excel:'Suggest Excel formulas and explain cell references',resume:'Draft resume content without inventing experience'};
+const aiModes={chat:'Answer clearly, ask a brief clarifying question when necessary, and distinguish facts from uncertainty',pdf:'Summarize document text, extract key facts and dates, and answer questions only from the supplied text',coding:'Help write and debug programming code; explain assumptions and include safe examples',email:'Draft a professional email',writing:'Draft clear professional writing',grammar:'Correct grammar while preserving meaning',summary:'Summarize the supplied text accurately',sql:'Generate SQL Server SELECT queries; explain assumptions and never execute queries',sap:'Explain SAP Business One workflows and SQL Server troubleshooting; flag uncertainty and recommend testing in a sandbox',excel:'Suggest Excel formulas and explain cell references',resume:'Draft resume content without inventing experience'};
 // Enable alternative providers only with explicitly configured free-tier credentials.
 function aiProviders(){const e=process.env;return [
 {name:'Gemini',key:e.GEMINI_API_KEY,url:'https://generativelanguage.googleapis.com/v1beta/models',model:e.GEMINI_FREE_MODEL||'gemini-2.5-flash-lite'},
@@ -57,7 +57,7 @@ function aiProviders(){const e=process.env;return [
 let aiDay='',aiCount=0;
 app.post('/api/ai',rateLimit({windowMs:60000,max:3}),async(req,res)=>{
  if(process.env.AI_ENABLED!=='true'||!aiProviders().length)return res.status(503).json({error:'AI service is not enabled yet.'});
- const p=z.object({mode:z.enum(['email','writing','grammar','summary','sql','sap','excel','resume','coding']),input:z.string().trim().min(1).max(4000)}).safeParse(req.body);
+ const p=z.object({mode:z.enum(['chat','pdf','email','writing','grammar','summary','sql','sap','excel','resume','coding']),input:z.string().trim().min(1).max(4000)}).safeParse(req.body);
  if(!p.success)return res.status(400).json({error:'Choose a tool and enter 1–4000 characters.'});
  const day=new Date().toISOString().slice(0,10);if(day!==aiDay){aiDay=day;aiCount=0;}
  const cap=Math.min(100,Math.max(1,Number(process.env.AI_DAILY_LIMIT)||20));if(aiCount>=cap)return res.status(429).json({error:'Daily AI limit reached.'});aiCount++;
@@ -91,6 +91,23 @@ app.post('/api/ai',rateLimit({windowMs:60000,max:3}),async(req,res)=>{
  return res.status(503).json({error:'All configured AI providers are currently unavailable or out of quota. Please try again later.'});
 });
 
+// AI image generation uses a server-side Hugging Face token; credentials never reach the browser.
+app.post('/api/ai/image',rateLimit({windowMs:60000,max:2}),async(req,res)=>{
+ res.set('Cache-Control','no-store');
+ if(process.env.AI_ENABLED!=='true'||!process.env.HF_TOKEN)return res.status(503).json({error:'Image generation is not configured. Add the server-side HF_TOKEN in Render.'});
+ const parsed=z.object({prompt:z.string().trim().min(5).max(1000)}).safeParse(req.body);
+ if(!parsed.success)return res.status(400).json({error:'Enter an image prompt between 5 and 1,000 characters.'});
+ const model=process.env.HF_IMAGE_MODEL||'black-forest-labs/FLUX.1-schnell';
+ try{
+  const upstream=await fetch('https://router.huggingface.co/hf-inference/models/'+encodeURIComponent(model),{method:'POST',headers:{Authorization:'Bearer '+process.env.HF_TOKEN,'Content-Type':'application/json',Accept:'image/*'},body:JSON.stringify({inputs:parsed.data.prompt,options:{wait_for_model:true}}),signal:AbortSignal.timeout(110000)});
+  if(!upstream.ok){console.warn('Image provider status',upstream.status);return res.status(502).json({error:upstream.status===429?'Image provider rate limit reached.':upstream.status===402?'Image provider credits exhausted.':'Image model unavailable. Check HF_IMAGE_MODEL and provider access.'});}
+  const mime=upstream.headers.get('content-type')||'image/png';
+  if(!mime.startsWith('image/'))return res.status(502).json({error:'Image provider returned an unsupported response.'});
+  const bytes=Buffer.from(await upstream.arrayBuffer());
+  if(!bytes.length||bytes.length>8*1024*1024)return res.status(502).json({error:'Generated image was empty or exceeded the 8 MB limit.'});
+  return res.json({image:bytes.toString('base64'),mimeType:mime});
+ }catch(e){console.warn('Image generation unavailable',e?.name||'request error');return res.status(502).json({error:'Image generation timed out or is temporarily unavailable.'});}
+});
 // Private Hugging Face chat: bearer authentication enforced server-side.
 const privateChatLimit=rateLimit({windowMs:60000,max:5});
 app.post('/api/admin/hf-chat',admin,privateChatLimit,async(req,res)=>{
