@@ -1,0 +1,66 @@
+name: Live HTTP audit
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [fresh-rebuild]
+  schedule:
+    - cron: '23 3 * * *'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check public sitemap, robots and internal links
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from collections import deque
+          import time
+          base = 'https://usetoolbench.in'
+          failures = []
+          def get(url):
+              for attempt in range(2):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent':'UseToolBench-QA/1.0'}), timeout=12) as r:
+                          print(r.status, url, '=>', r.url, flush=True)
+                          return r.read(4000000), r.headers.get_content_type()
+                  except Exception as e:
+                      print('attempt', attempt+1, url, str(e), flush=True)
+                      if attempt == 0: time.sleep(2)
+              failures.append(url)
+              return b'', ''
+          robots, _ = get(base+'/robots.txt')
+          if not robots or b'<html' in robots.lower(): failures.append('invalid robots response')
+          sitemap, _ = get(base+'/sitemap.xml')
+          urls = []
+          try:
+              root = ET.fromstring(sitemap)
+              if root.tag.split('}')[-1] != 'urlset': raise ValueError('expected urlset')
+              urls = [e.text for e in root.iter() if e.tag.split('}')[-1]=='loc' and e.text]
+              if not urls: raise ValueError('empty sitemap')
+          except Exception as e: failures.append('sitemap: '+str(e))
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(); self.links=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag=='a':
+                      href=dict(attrs).get('href')
+                      if href: self.links.append(href)
+          queue=deque([base+'/']+urls)
+          seen=set()
+          while queue and len(seen)<100:
+              url=urllib.parse.urldefrag(queue.popleft())[0]
+              p=urllib.parse.urlsplit(url)
+              if p.scheme!='https' or p.netloc!='usetoolbench.in' or p.query or url in seen: continue
+              seen.add(url)
+              body, kind=get(url)
+              if kind=='text/html':
+                  parser=Links(); parser.feed(body.decode('utf-8','replace'))
+                  queue.extend(urllib.parse.urljoin(url,h) for h in parser.links)
+              time.sleep(.25)
+          print('Checked',len(seen),'unique URLs; remaining queue',len(queue))
+          if failures: raise SystemExit('Failures: '+repr(failures))
+          PY
