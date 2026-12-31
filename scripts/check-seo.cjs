@@ -40,6 +40,8 @@ for (const url of urls) {
   if (!desc) fail.push('Missing description: ' + url);
   if (canon.length !== 1 || canon[0] !== url) fail.push('Canonical mismatch: ' + url);
   if (!/max-image-preview:large/i.test(html)) fail.push('Discover image-preview directive missing: ' + url);
+  if (/og:image[^>]*\.svg/i.test(html)) fail.push('og:image must be a raster image, not SVG: ' + url);
+  if (/href=["']\/(?:pdf-editing-checklist|calculator-result-checklist)\//.test(html)) fail.push('Internal link to retired checklist redirect: ' + url);
   if (!/application\/ld\+json/i.test(html)) fail.push('Missing structured data: ' + url);
   checked++;
 }
