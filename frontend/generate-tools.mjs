@@ -4906,3 +4906,36 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
   }
   fs.writeFileSync(path.join(root, 'favicon.ico'), ico);
 }
+
+
+// Light landing final pass (PR #97 follow-up): generate-tools overwrites the
+// Vite SPA index.html with this static homepage, so the React ToolsHome hero
+// in App.tsx is never served at "/". Apply the approved light landing here,
+// on the page visitors actually get, instead of relying on cache purge.
+{
+  const f = path.join(root, 'index.html');
+  let h = fs.readFileSync(f, 'utf8');
+  h = h.replace(/<h1>Free Online PDF Tools<br><span>Image Tools &amp; Calculators<\/span><\/h1>/i,
+    '<h1>Every tool you need.<br><span>One simple bench.</span></h1>');
+  if (!h.includes('id="tool-search"')) {
+    h = h.replace('<a class="lp-cta" href="/tools/">',
+      '<form id="tool-form" role="search"><input id="tool-search" type="search" aria-label="Search tools" placeholder="Search tools — try compress PDF, GST, resize photo…"></form><a class="lp-cta" href="/tools/">');
+  }
+  const lightCss = '<style>body{background:#f7f9fc!important;color:#17243a!important}'
+    + '.lp{background:linear-gradient(155deg,#edf4ff,#f8fafc 42%,#eaf8f5)!important;color:#17243a!important}'
+    + '.lp .lp-nav{background:#fff!important;border-bottom:1px solid #e2e8f0!important;backdrop-filter:none}'
+    + '.lp .lp-brand{color:#163b80!important}.lp .lp-nav nav a{color:#334155!important}'
+    + '.lp .lp-hero{background:linear-gradient(135deg,#eef4ff,#fff 65%,#e9f5f5)!important;color:#17243a!important;padding:64px 20px 56px}'
+    + '.lp .lp-hero:before{display:none}.lp .future-core,.lp .ai-world{display:none!important}'
+    + '.lp .lp-hero h1{color:#17243a!important}.lp .lp-hero h1 span{background:none;color:#2456a6!important}'
+    + '.lp .lp-hero p{color:#52647b!important}.lp .lp-hero small{color:#2456a6!important}'
+    + '.lp .lp-cta{background:#163b80!important;color:#fff!important}'
+    + '.lp .lp-secondary{background:#fff!important;color:#163b80!important;border:1px solid #c5d3e8!important}'
+    + '.lp #tool-search{display:block;width:min(100%,620px);margin:26px auto 6px;padding:18px 22px;border:1px solid #c5d3e8;border-radius:12px;background:#fff;color:#17243a;font:inherit;box-shadow:0 8px 30px #183b8010}'
+    + '.lp .lp-card{background:#fff!important;color:#17243a!important;border:1px solid #e0e7f0!important}'
+    + '.lp .lp-footer{background:#fff!important;color:#52647b!important;border-top:1px solid #e2e8f0}'
+    + '.lp .lp-footer a{color:#2456a6!important}</style>';
+  h = h.replace('</head>', lightCss + '</head>');
+  if (!h.includes('Every tool you need.')) throw Error('Light landing heading missing after final pass');
+  fs.writeFileSync(f, h);
+}
