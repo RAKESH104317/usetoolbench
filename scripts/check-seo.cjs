@@ -45,6 +45,26 @@ for (const url of urls) {
   if (!/application\/ld\+json/i.test(html)) fail.push('Missing structured data: ' + url);
   checked++;
 }
+// PR-1 flagship guards: exam preset pages in sitemap, cluster related links, presets present.
+for (const route of ['/ssc-signature-resizer/', '/ibps-photo-signature-resizer/']) {
+  if (!urls.includes(origin + route)) fail.push('Flagship preset page missing from sitemap: ' + route);
+}
+for (const route of ['/ssc-signature-resizer/', '/ibps-photo-signature-resizer/', '/resize-image-to-20kb/', '/signature-resizer/']) {
+  const file = path.join(root, route.slice(1), 'index.html');
+  if (!fs.existsSync(file)) { fail.push('Flagship page missing: ' + route); continue; }
+  const html = fs.readFileSync(file, 'utf8');
+  if (!html.includes('exam-preset')) fail.push('Exam preset buttons missing: ' + route);
+  if (!html.includes('photo-min-kb')) fail.push('Min-max range input missing: ' + route);
+  const related = html.match(/Related tools and resources[\s\S]*?<\/section>/)?.[0] || '';
+  if (/bmi-calculator|area-converter/.test(related)) fail.push('Alphabetical junk related links on flagship page: ' + route);
+  if (!/ssc-signature-resizer|ibps-photo-signature-resizer/.test(related)) fail.push('Cluster related links missing exam pages: ' + route);
+}
+const compressFile = path.join(root, 'compress-pdf', 'index.html');
+if (fs.existsSync(compressFile)) {
+  const html = fs.readFileSync(compressFile, 'utf8');
+  if (!html.includes('pdf-target')) fail.push('Compress PDF target presets missing');
+  if (!html.includes('PDF size kam')) fail.push('Compress PDF Hindi block missing');
+}
 console.log('Checked ' + checked + ' public sitemap pages.');
 if (fail.length) { console.error(fail.slice(0,80).join('\n')); console.error(fail.length + ' SEO errors'); process.exitCode = 1; }
 else console.log('SEO discovery quality gate passed.');
