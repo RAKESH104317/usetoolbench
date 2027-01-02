@@ -59,7 +59,7 @@ export const photoGuides = {
     "faqs": [
       [
         "What if my college form asks for a photo between 20KB and 50KB?",
-        "Set the maximum to 50KB, then check whether the result also meets the 20KB minimum. The tool does not guarantee a minimum size, so you may need to try another allowed setting."
+        "Set Minimum KB to 20 and Maximum KB to 50, or tap the IBPS Photo preset. Range mode keeps the result inside 20-50KB instead of only below the maximum. Note: kuch forms mein minimum size bhi hota hai (jaise IBPS photo 20-50KB); sirf 20KB se kam har form ke liye sahi nahi hai."
       ],
       [
         "Can I resize a PNG to 50KB?",
@@ -188,12 +188,60 @@ export const photoGuides = {
       ],
       [
         "Does the signature have to be exactly 20KB?",
-        "The maximum setting aims to keep the result at or below that size. If your form also specifies a minimum, check both limits after processing."
+        "Set Minimum KB and Maximum KB to your form range (for example SSC/IBPS signature 10-20KB), or tap an exam preset. Range mode checks both limits, not only the maximum."
       ],
       [
         "How can I protect my signature image?",
         "Processing occurs in your browser. Use your own trusted device, avoid sharing the file unnecessarily and upload it only to the correct official application portal."
       ]
+    ]
+  },
+  "ssc-signature-resizer": {
+    "title": "SSC Signature Resize 10-20KB Online Free",
+    "meta": "Resize your SSC signature to a 10-20KB JPG (about 6x2 cm). SSC captures your photo live in the form; only the signature is uploaded. Free, in your browser.",
+    "intro": "SSC form mein photo upload nahi hota — 2026 ke CGL/CHSL/GD notices mein photo form ke andar live camera se liya jata hai. Sirf signature upload karna hai: JPG, 10KB se 20KB ke beech, lagbhag 6 cm chauda x 2 cm uncha. Neeche preset select karo, signature photo choose karo — tool size 10-20KB range ke andar rakhega, sirf 20KB se neeche nahi. Final submit se pehle apne exam ka official notice zaroor check karo; annexure mein kuch notices 4x2 cm bhi likhte hain, portal jo mange wahi final hai.",
+    "steps": [
+      "Sign with a dark pen on plain white paper. Photograph or scan it straight-on in even light and crop tightly, leaving a small margin around the strokes.",
+      "Keep the SSC Signature preset selected: 709 x 236 pixels (about 6.0 x 2.0 cm at 300 DPI, our conversion of the notice size) with a 10-20KB range.",
+      "Choose the signature image and select Resize and compress. The tool checks both the minimum and maximum KB, not only the maximum.",
+      "Check the preview and displayed KB. Download the JPG only if the signature is clear, not blurred or miniature, and inside 10-20KB."
+    ],
+    "benefits": [
+      "Preset matches the SSC signature range, so a too-small file below 10KB is caught before upload.",
+      "Explains the live-photo rule, so you do not waste time preparing a photo file SSC will not ask for.",
+      "Processing runs in your browser; your signature image is not uploaded to our server.",
+      "Preview and exact KB are shown before download, so you can verify against your notice."
+    ],
+    "faqs": [
+      ["Signature 10KB se kam ho gaya to?", "Portal reject kar sakta hai, isliye range mode minimum bhi check karta hai. If the image itself is smaller than 10KB, the tool adds harmless JPEG comment metadata so the file reaches the minimum without changing how the signature looks; the result message tells you when this happens."],
+      ["Capital letters mein sign karun?", "No. Do your normal signature; do not write your name in capital letters. Blurred or very small signatures can be rejected."],
+      ["SSC photo bhi resize karna hai?", "In the 2026 SSC notices the photograph is captured live through webcam or mobile inside the application form, so there is no photo file to upload. Keep your camera ready and follow the on-screen instructions."],
+      ["6x2 cm ya 4x2 cm — which is correct?", "The main notice paragraph and portal screen say about 6.0 x 2.0 cm, while an annexure in some notices says about 4.0 x 2.0 cm. Both agree on JPG and 10-20KB. Follow your own exam notice and the portal upload screen if they differ."],
+      ["Is this an official SSC tool?", "No. USETOOLBENCH is not affiliated with SSC. Always confirm the current notice on the official SSC website before submitting."]
+    ]
+  },
+  "ibps-photo-signature-resizer": {
+    "title": "IBPS Photo and Signature Resizer Online Free",
+    "meta": "Resize IBPS photo to 200x230 pixels, 20-50KB JPG and signature to 140x60 pixels, 10-20KB JPG. Min-max range checked in your browser, free.",
+    "intro": "IBPS PO/Clerk form ke liye photo 200x230 pixels, 20-50KB JPG aur signature 140x60 pixels, 10-20KB JPG chahiye (CRP notification Annexure III). Signature kaale pen se safed kagaz par, CAPITAL LETTERS mein nahi. Ek-ek preset dabao, file choose karo, preview aur KB dono check karke download karo. Photo 20KB se kam hua to bhi reject ho sakta hai — isliye ye tool minimum size bhi rakhta hai.",
+    "steps": [
+      "Tap the IBPS Photo preset (200 x 230 pixels, 20-50KB), choose a recent passport-style colour photo, then select Resize and compress.",
+      "Check the preview: face clear, light background, no cap or dark glasses. Confirm the KB is between 20 and 50, then download the JPG.",
+      "Tap the IBPS Signature preset (140 x 60 pixels, 10-20KB), choose your black-ink signature image on white paper, and process it the same way.",
+      "Download the signature JPG only if every stroke is visible and the size is inside 10-20KB. Repeat from the original if anything looks faded."
+    ],
+    "benefits": [
+      "Both IBPS presets in one place, with minimum and maximum KB enforced — not just a size ceiling.",
+      "Catches the common trap where a photo under 20KB is rejected even though it is 'small enough'.",
+      "Thumb impression (240 x 240, 20-50KB) and declaration presets are also available in the preset row.",
+      "Files are processed in your browser and previewed before download."
+    ],
+    "faqs": [
+      ["Photo 20KB se kam ho gaya to chalega?", "No. IBPS Annexure III asks for 20-50KB, so below 20KB is outside the range. Range mode keeps the result at or above the minimum; if needed it adds harmless JPEG comment metadata and tells you in the result message."],
+      ["Signature capital letters mein chalega?", "No. IBPS states signature in CAPITAL LETTERS will not be accepted. Sign normally with a black ink pen on white paper."],
+      ["Thumb impression and declaration size?", "Annexure III: left thumb impression 240 x 240 pixels, 20-50KB; hand-written declaration 800 x 400 pixels, 50-100KB, in your own handwriting and not in capital letters. Presets for both are in the row above the tool."],
+      ["Live photo bhi hota hai IBPS mein?", "Some IBPS cycles also capture a live photograph through webcam or mobile during registration, separate from the uploaded photo. Follow the instructions in your cycle's notification."],
+      ["Is this an official IBPS tool?", "No. USETOOLBENCH is not affiliated with IBPS. Confirm sizes in Annexure III of your own CRP notification before submitting."]
     ]
   }
 };
