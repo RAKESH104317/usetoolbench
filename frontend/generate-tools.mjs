@@ -4916,7 +4916,9 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
   const f = path.join(root, 'index.html');
   let h = fs.readFileSync(f, 'utf8');
   h = h.replace(/<h1>Free Online PDF Tools<br><span>Image Tools &amp; Calculators<\/span><\/h1>/i,
-    '<h1>Every tool you need.<br><span>One simple bench.</span></h1>');
+    '<h1>Every tool you need to work<br><span>with PDFs in one place</span></h1>');
+  h = h.replace(/<p>Prepare application photos and PDFs[^<]*<\/p>/i,
+    '<p>Merge, split, compress, convert and edit PDFs free in your browser — no sign-up. Exam photo tools, image utilities and calculators are right below.</p>');
   if (!h.includes('id="tool-search"')) {
     h = h.replace('<a class="lp-cta" href="/tools/">',
       '<form id="tool-form" role="search"><input id="tool-search" type="search" aria-label="Search tools" placeholder="Search tools — try compress PDF, GST, resize photo…"></form><a class="lp-cta" href="/tools/">');
@@ -4936,6 +4938,53 @@ for (const file of fs.readdirSync(root, { recursive: true })) {
     + '.lp .lp-footer{background:#fff!important;color:#52647b!important;border-top:1px solid #e2e8f0}'
     + '.lp .lp-footer a{color:#2456a6!important}</style>';
   h = h.replace('</head>', lightCss + '</head>');
-  if (!h.includes('Every tool you need.')) throw Error('Light landing heading missing after final pass');
+  if (!h.includes('Every tool you need to work')) throw Error('Light landing heading missing after final pass');
+
+  // PDF-first tool grid (original layout/text; only routes that exist on
+  // this site are listed). Category tabs filter the cards in place.
+  const pdfTools = [
+    ['organize', '/merge-pdf/', 'Merge PDF', 'Join several PDF files into one document in the order you choose.'],
+    ['organize', '/split-pdf/', 'Split PDF', 'Break a PDF into smaller files, page by page or by range.'],
+    ['organize', '/organize-pdf/', 'Organize PDF', 'Reorder the pages of a PDF so the document reads the way you want.'],
+    ['organize', '/extract-pdf-pages/', 'Extract PDF Pages', 'Pull out only the pages you need into a new PDF.'],
+    ['organize', '/remove-pdf-pages/', 'Remove PDF Pages', 'Delete unwanted pages and download the cleaned-up file.'],
+    ['organize', '/rotate-pdf/', 'Rotate PDF', 'Turn sideways pages upright before you share the document.'],
+    ['optimize', '/compress-pdf/', 'Compress PDF', 'Shrink file size to fit portal and email limits, with 100KB–1MB targets.'],
+    ['convert', '/pdf-to-word/', 'PDF to Word', 'Turn a PDF into an editable Word document you can keep working on.'],
+    ['convert', '/pdf-to-jpg/', 'PDF to JPG', 'Save PDF pages as JPG images for forms and sharing.'],
+    ['convert', '/jpg-to-pdf/', 'JPG to PDF', 'Combine JPG photos into a single tidy PDF file.'],
+    ['convert', '/jpg-to-word/', 'JPG to Word', 'Read text from a JPG image and get it as a Word document.'],
+    ['edit', '/edit-pdf/', 'Edit PDF', 'Add text, images, shapes and highlights directly on the page.'],
+    ['edit', '/add-pdf-watermark/', 'Add PDF Watermark', 'Stamp text or an image across your pages.'],
+    ['edit', '/add-pdf-page-numbers/', 'Add PDF Page Numbers', 'Number every page so long documents stay easy to follow.'],
+    ['edit', '/crop-pdf/', 'Crop PDF', 'Trim page margins or cut a page down to the part that matters.'],
+    ['forms', '/pdf-forms/', 'Fill PDF Forms', 'Type into form fields and download the completed PDF.'],
+    ['forms', '/document-scanner/', 'Document Scanner', 'Scan a paper document with your camera and save it as a file.'],
+    ['forms', '/photo-to-text/', 'Photo to Text', 'Copy printed text out of a photo so you can reuse it.'],
+  ];
+  const pdfCards = pdfTools.map(([cat, href, title, desc]) =>
+    '<a class="pdf-card" data-cat="' + cat + '" href="' + href + '"><strong>' + title + '</strong><span>' + desc + '</span></a>').join('');
+  const pdfTabs = [['all', 'All'], ['organize', 'Organize PDF'], ['optimize', 'Optimize PDF'], ['convert', 'Convert PDF'], ['edit', 'Edit PDF'], ['forms', 'Forms & Scan']]
+    .map(([cat, label], i) => '<button type="button" class="pdf-tab' + (i === 0 ? ' active' : '') + '" data-filter="' + cat + '" aria-pressed="' + (i === 0) + '">' + label + '</button>').join('');
+  const pdfSection = '<section class="pdf-home" aria-label="PDF tools"><div class="pdf-tabs" role="group" aria-label="PDF tool categories">' + pdfTabs + '</div>'
+    + '<div class="pdf-grid">' + pdfCards + '</div></section>'
+    + '<script>(()=>{const tabs=[...document.querySelectorAll(".pdf-tab")],cards=[...document.querySelectorAll(".pdf-card")];'
+    + 'tabs.forEach(t=>t.addEventListener("click",()=>{tabs.forEach(x=>{x.classList.toggle("active",x===t);x.setAttribute("aria-pressed",x===t)});'
+    + 'const f=t.dataset.filter;cards.forEach(c=>{c.style.display=(f==="all"||c.dataset.cat===f)?"":"none"})}))})()</script>';
+  const pdfCss = '<style>.pdf-home{max-width:1240px;margin:auto;padding:34px 20px 6px}'
+    + '.pdf-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}'
+    + '.pdf-tab{font:inherit;font-weight:650;padding:10px 18px;border-radius:99px;border:1px solid #c5d3e8;background:#fff;color:#334155;cursor:pointer}'
+    + '.pdf-tab.active{background:#163b80;color:#fff;border-color:#163b80}'
+    + '.pdf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}'
+    + '.pdf-card{display:block;background:#fff;border:1px solid #e0e7f0;border-radius:14px;padding:22px;text-decoration:none;color:#17243a;transition:transform .15s,border-color .15s}'
+    + '.pdf-card:hover{transform:translateY(-3px);border-color:#2456a6}'
+    + '.pdf-card strong{display:block;font-size:18px;margin-bottom:8px;color:#163b80}'
+    + '.pdf-card span{color:#52647b;line-height:1.55;font-size:15px}'
+    + '@media(max-width:600px){.pdf-grid{grid-template-columns:1fr 1fr;gap:10px}.pdf-card{padding:15px}.pdf-card strong{font-size:16px}}'
+    + '@media(prefers-reduced-motion:reduce){.pdf-card{transition:none}}</style>';
+  if (!h.includes('<section class="lp-body">')) throw Error('Homepage body anchor missing for PDF grid');
+  h = h.replace('<section class="lp-body">', pdfSection + '<section class="lp-body">');
+  h = h.replace('</head>', pdfCss + '</head>');
+  if (!h.includes('pdf-grid') || !h.includes('/merge-pdf/')) throw Error('PDF tool grid missing after final pass');
   fs.writeFileSync(f, h);
 }
