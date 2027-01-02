@@ -65,6 +65,15 @@ if (fs.existsSync(compressFile)) {
   if (!html.includes('pdf-target')) fail.push('Compress PDF target presets missing');
   if (!html.includes('PDF size kam')) fail.push('Compress PDF Hindi block missing');
 }
+// Flagship PDF tool guards: Hindi guide + FAQ present on top-demand pages.
+for (const route of ['/jpg-to-pdf/', '/pdf-to-word/', '/pdf-to-jpg/', '/merge-pdf/']) {
+  const file = path.join(root, route.slice(1), 'index.html');
+  if (!fs.existsSync(file)) { fail.push('Flagship PDF page missing: ' + route); continue; }
+  const html = fs.readFileSync(file, 'utf8');
+  if (!/kaise (?:banayein|karein)/.test(html)) fail.push('Flagship Hindi guide missing: ' + route);
+  if (!html.includes('Frequently asked questions')) fail.push('Flagship FAQ missing: ' + route);
+  if (!/compress-pdf|jpg-to-pdf|merge-pdf|resize-image-to-20kb/.test(html)) fail.push('Flagship cluster links missing: ' + route);
+}
 console.log('Checked ' + checked + ' public sitemap pages.');
 if (fail.length) { console.error(fail.slice(0,80).join('\n')); console.error(fail.length + ' SEO errors'); process.exitCode = 1; }
 else console.log('SEO discovery quality gate passed.');
