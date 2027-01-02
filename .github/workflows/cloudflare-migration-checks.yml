@@ -1,0 +1,25 @@
+name: Cloudflare migration checks
+
+on:
+  pull_request:
+    branches: [fresh-rebuild]
+    paths:
+      - 'worker.js'
+      - 'wrangler.toml'
+      - 'frontend/src/**'
+      - 'frontend/public/**'
+      - '.github/workflows/cloudflare-migration-checks.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --check worker.js
+      - run: npm test
+      - run: npm run build

@@ -3,7 +3,7 @@ const total = document.getElementById('traffic-total');
 
 async function showVisitCount() {
   try {
-    const response = await fetch(script.dataset.api + '/api/traffic/landing', {
+    const response = await fetch((script.dataset.api || location.origin) + '/api/traffic/landing', {
       method: 'POST',
       cache: 'no-store',
       signal: AbortSignal.timeout(30000),

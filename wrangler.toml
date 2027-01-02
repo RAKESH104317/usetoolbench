@@ -1,0 +1,9 @@
+name = "usetoolbench-api"
+main = "worker.js"
+compatibility_date = "2026-12-25"
+migrations_dir = "migrations"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "usetoolbench-db"
+database_id = "340748c1-028b-4bf1-afb9-d354ea8c3112"
