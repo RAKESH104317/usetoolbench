@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers Builds preview config.
+  // Production site is deployed via GitHub Pages; this file only lets
+  // `npx wrangler preview` (non-production branch deploy command) run.
+  "name": "usetoolbench",
+  "compatibility_date": "2026-12-31",
+  "preview_urls": true,
+  "previews": {},
+  "assets": {
+    "directory": "./frontend/dist"
+  }
+}
